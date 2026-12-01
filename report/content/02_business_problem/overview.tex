@@ -1,0 +1,33 @@
+\subsection{Domain and Organisational Context}
+\label{sub:domain_context}
+% ------------------------------------------------------------------
+% Owner: Cả nhóm
+% Mục đích: Tổ chức giả định (marketplace kiểu Olist), vì sao 3 bài toán dùng chung một DW.
+% Lấy nội dung từ:
+%   - README.md
+%   - docs/refactor_plan.md
+%   - docs/profiling.md
+% Cần có:
+%   [ ] Mô hình marketplace: customer -- seller -- carrier
+%   [ ] Bảng tóm tắt 3 bài toán (đã điền, kiểm tra lại)
+%   [ ] Phạm vi giả định: dữ liệu lịch sử, quyết định theo chu kỳ tháng/quý
+% (Xoá khối comment này khi viết xong.)
+% ------------------------------------------------------------------
+
+\TODO{Describe the organisation and why one warehouse serves three decision makers}
+
+\begin{table}[H]
+\centering
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\textwidth}{l l X X}
+\toprule
+\textbf{Problem} & \textbf{Decision maker} & \textbf{Decision supported} & \textbf{Main KPIs} \\
+\midrule
+P1 Logistics & Logistics Manager & Where to place warehouses/hubs and where to add shippers & Late rate (area), late density, late volume \\
+P2 Regional market & Expansion / Commerce Manager & Which region (zip, state) to develop & Market size (GMV), customers per seller, local share, area growth \\
+P3 Category & Category Manager & Which category to grow, maintain or review & Category share, growth, satisfaction, HHI \\
+\bottomrule
+\end{tabularx}
+\caption{The three business problems served by one data warehouse.}
+\label{tab:problems}
+\end{table}

@@ -1,0 +1,38 @@
+\subsection{Data Warehouse Design}
+\label{sub:dw_design}
+% ------------------------------------------------------------------
+% Owner: Cả nhóm (mỗi người: fact/dim mình sở hữu)
+% Mục đích: Star schema, grain, dimension, SCD2, quy ước chung. Bảng grain đã điền từ business_rules, đối chiếu với dbt.
+% Lấy nội dung từ:
+%   - docs/PROJECT_PLAN.md mục 3.3
+%   - docs/business_rules.md (BR-W*, BR-CW*, BR-P2-1, BR-P3-2)
+%   - dbt docs
+% Cần có:
+%   [ ] ERD / star schema
+%   [ ] Bus matrix (fact × dim)
+%   [ ] Quy ước: BR-W1 surrogate key, BR-W2 unknown member -1, BR-W11 cờ 0/1
+%   [ ] Xác nhận lại grain từng fact với code dbt trước khi nộp
+% (Xoá khối comment này khi viết xong.)
+% ------------------------------------------------------------------
+
+\TODO{Star schema, bus matrix, conventions}
+
+\begin{table}[H]
+\centering
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\textwidth}{l X l}
+\toprule
+\textbf{Fact} & \textbf{Grain (one row per \dots)} & \textbf{Main users} \\
+\midrule
+\texttt{fact\_order\_item} & order item & P2, P3 \\
+\texttt{fact\_order\_fulfillment} & order (lags, distance, late flags) & P1, P2 \\
+\texttt{fact\_review} & (review, order) & P1, P3 \\
+\texttt{fact\_geo\_month} & customer zip $\times$ purchase month (sparse) & P2 \\
+\texttt{fact\_category\_month} & category $\times$ customer state $\times$ purchase month (sparse) & P3 \\
+\bottomrule
+\end{tabularx}
+\caption{Fact tables and their grain (to be verified against the dbt models).}
+\label{tab:facts}
+\end{table}
+
+\NaviEdFigure{image/ch03/erd_star_schema.png}{Star schema of the data warehouse.}{fig:erd}

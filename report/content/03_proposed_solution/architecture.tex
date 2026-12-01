@@ -1,0 +1,34 @@
+\subsection{Data Processing Architecture}
+\label{sub:architecture}
+% ------------------------------------------------------------------
+% Owner: Cả nhóm (Cẩn: ingestion/Airflow, Hiếu: staging, Vinh: warehouse)
+% Mục đích: Kiến trúc end-to-end Azure Blob/Azurite → PostgreSQL raw/stg/dw/bi, dbt, Airflow.
+% Lấy nội dung từ:
+%   - README.md
+%   - implementation.md
+%   - airflow/dags/olist_pipeline
+%   - ingestion/
+%   - dbt/olist_dw/
+% Cần có:
+%   [ ] Sơ đồ kiến trúc 1 trang
+%   [ ] Luồng dữ liệu và lịch chạy DAG
+%   [ ] Rule làm sạch staging (BR-S1..S7), nguyên tắc 'không xoá dòng, gắn _dq_issue'
+%   [ ] dbt test và lineage (ảnh chụp từ make docs-serve)
+% (Xoá khối comment này khi viết xong.)
+% ------------------------------------------------------------------
+
+\TODO{Architecture overview}
+
+\NaviEdFigure{image/ch03/architecture_overview.png}{End-to-end architecture: lake, raw, staging, warehouse, serving.}{fig:architecture}
+
+\subsubsection{Ingestion Layer}
+\TODO{Landing, Azure Blob (Azurite), load to raw (append-only, batch id)}
+
+\subsubsection{Processing and Storage Layer}
+\TODO{dbt staging, intermediate, warehouse; PostgreSQL schemas}
+
+\subsubsection{Serving and Consumption Layer}
+\TODO{bi views, ML tables, Power BI}
+
+\subsubsection{Orchestration}
+\TODO{Airflow DAG olist\_pipeline; one task per ML problem}

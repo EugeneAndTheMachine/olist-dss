@@ -1,0 +1,62 @@
+% Support source characters and breakable reference URLs in pdfLaTeX.
+\usepackage{xurl}
+\DeclareUnicodeCharacter{2192}{\ensuremath{\rightarrow}}
+\DeclareUnicodeCharacter{2260}{\ensuremath{\neq}}
+\DeclareUnicodeCharacter{2264}{\ensuremath{\leq}}
+\DeclareUnicodeCharacter{2265}{\ensuremath{\geq}}
+\numberwithin{table}{section}
+\captionsetup[table]{position=bottom,labelfont=bf}
+\setlength{\LTleft}{\fill}
+\setlength{\LTright}{\fill}
+% Display chapter labels without changing existing heading fonts or sizes.
+\makeatletter
+\newif\ifappendixmode
+\renewcommand{\@seccntformat}[1]{%
+  \ifstrequal{#1}{section}{\ifappendixmode\thesection.\else Chapter \thesection.\fi\quad}{\csname the#1\endcsname\quad}}
+\makeatother
+% Missing images are safe: replace each frame by adding its mapped JPG file.
+\newcommand{\NaviEdFigure}[3]{%
+  \begin{figure}[H]
+    \centering
+    \IfFileExists{#1}{%
+      \includegraphics[width=0.98\linewidth,height=0.70\textheight,keepaspectratio]{#1}%
+    }{%
+      \fbox{\parbox[c][0.20\textheight][c]{0.92\linewidth}{%
+        \centering\texttt{\detokenize{#1}}}}%
+    }
+    \caption{#2}\label{#3}
+  \end{figure}%
+}
+% Navigation labels follow the Vietnamese Final Report template.
+\addto\captionsvietnamese{%
+  \renewcommand{\contentsname}{Mục lục}%
+  \renewcommand{\listfigurename}{Danh mục hình}%
+  \renewcommand{\listtablename}{Danh mục bảng}%
+}
+
+% Final table rule cannot split the last data row from its caption.
+\newcommand{\NaviEdFinalRule}{\noalign{\nobreak\hrule height\arrayrulewidth\nobreak}}
+
+
+% ------------------------------------------------------------------
+% Added for the CO4031 project report
+% ------------------------------------------------------------------
+% Draft switch: \drafttrue shows red TODO notes; set \draftfalse in main.tex for the submission build.
+\newif\ifdraft
+\drafttrue
+\newcommand{\TODO}[1]{\ifdraft{\color{red}\textbf{[TODO: #1]}}\fi}
+
+% Appendices are numbered "Appendix 1.", "Appendix 2." (the assignment asks for "Appendix 1. Teamwork report").
+\usepackage{tocloft}
+\newcommand{\startappendices}{%
+  \clearpage
+  \phantomsection
+  \appendix
+  \appendixmodetrue
+  \setcounter{section}{0}%
+  \renewcommand{\thesection}{Appendix \arabic{section}}%
+  \renewcommand{\thesubsection}{A\arabic{section}.\arabic{subsection}}%
+  \renewcommand{\thefigure}{A\arabic{section}.\arabic{figure}}%
+  \renewcommand{\thetable}{A\arabic{section}.\arabic{table}}%
+  \addtocontents{toc}{\protect\setlength{\cftsecnumwidth}{6.2em}}%
+}
