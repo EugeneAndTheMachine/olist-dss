@@ -1,0 +1,43 @@
+\documentclass[a4paper]{article}
+\input{style/include.tex}
+% Draft mode (red TODO notes visible). Set \draftfalse for the version you submit.
+\drafttrue
+
+\begin{document}
+\selectlanguage{english}
+\input{style/header_footer.tex}
+\input{style/cover.tex}
+
+% --- Front matter
+\pagenumbering{roman}
+
+% --- Member contributions (summary; full report is Appendix 1)
+\section*{Team Member Contributions}
+\input{style/member.tex}
+\clearpage
+
+% --- Table of contents, list of figures and tables
+\tableofcontents
+\clearpage
+\listoffigures
+\listoftables
+\clearpage
+
+% --- Main report: 6 chapters required by the project description
+\pagenumbering{arabic}
+\input{content/content.tex}
+
+% --- References
+\phantomsection
+\addcontentsline{toc}{section}{References}
+\bibliographystyle{unsrt}
+% Remove \nocite once these entries are cited in the text.
+\nocite{olist_dataset,kimball_toolkit,dbt_docs}
+\bibliography{style/references}
+\clearpage
+
+% --- Appendices (Appendix 1 = Teamwork report is mandatory)
+\startappendices
+\input{content/appendices.tex}
+
+\end{document}
