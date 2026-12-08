@@ -1,31 +1,38 @@
-\subsection{Problem 3: Best-Selling Categories}
+\subsection{Problem 3: Category Demand}
 \label{sub:p3}
-% ------------------------------------------------------------------
-% Owner: Xuân Vinh (P3)
-% Mục đích: Định nghĩa bài toán đúng 3 yếu tố đề bài yêu cầu: context in an organization, decision makers, expected goals.
-% Lấy nội dung từ:
-%   - docs/refactor_plan.md (mục P3)
-%   - docs/business_rules.md (mục P3)
-%   - docs/kpi_dictionary.md (mục P3)
-% Cần có:
-%   [ ] Context: tình huống vận hành dẫn tới bài toán
-%   [ ] Decision makers: Category Manager; quyết định: nên phát triển / duy trì / xem lại hạng mục nào
-%   [ ] Expected goals: mục tiêu đo được, gắn với KPI
-%   [ ] KPI chính: Category share, growth, satisfaction, HHI
-%   [ ] 2--3 câu hỏi quyết định mà dashboard phải trả lời
-% (Xoá khối comment này khi viết xong.)
-% ------------------------------------------------------------------
-
-\TODO{Problem statement}
 
 \subsubsection{Context in the Organisation}
-\TODO{Operational situation}
+
+The platform sells products in 73 categories (plus a group of products without a category), which we map to about 11 category groups. Categories differ in size, growth, customer satisfaction, delivery performance and dependence on a few sellers. Seller concentration can be high: in the last 12 months of the window, the Herfindahl--Hirschman index (HHI) of seller GMV was 0.555 for computers and 0.426 for office furniture, which means that a small number of sellers dominate these categories. A category may therefore sell well and still be risky or poorly rated.
+
+Two features of the data limit the analysis. First, orders contain 1.14 items on average, so there are too few multi-category baskets for market-basket analysis, and we do not attempt cross-selling rules. Second, the dataset has no cost data, so profit cannot be measured. We use the freight-to-price ratio and the average order value as rough proxies. About 1.4\% of items belong to products without a category; we show them on the dashboard but do not rank them.
 
 \subsubsection{Decision Makers}
-\TODO{Who decides, what, how often}
+
+The decision maker is the \textbf{Category Manager}, who decides which categories the platform should develop (attract sellers, promote, improve quality) and which it should only maintain or review. The decision is tactical and is taken in quarterly category reviews. P3 uses the category-by-area view from P2 to see where each category is demanded.
 
 \subsubsection{Expected Goals}
-\TODO{Measurable goals tied to KPIs}
+
+\begin{description}
+  \item[G3.1] Rank categories by GMV, orders, GMV share and growth, and show seasonality and the category-by-region matrix.
+  \item[G3.2] Show customer satisfaction (average review score and low-score rate) and late rate for every category, so that growth is never read without quality.
+  \item[G3.3] Forecast monthly demand for categories with enough history and for category groups otherwise, and compare the forecasts with simple baselines.
+  \item[G3.4] Classify categories with enough volume into four portfolio classes (grow, invest selectively, maintain, review) by GMV share and growth (we require at least 100 delivered orders in 12 months; smaller categories are labelled as low volume), and flag categories that need quality improvement first or that depend on a few sellers.
+  \item[G3.5] Check how stable the classification is by changing its thresholds and by testing it on a past date.
+\end{description}
 
 \subsubsection{Decision Questions}
-\TODO{2--3 concrete questions answered by the dashboard}
+
+\textit{Dashboard (intelligence).}
+\begin{itemize}
+  \item Which categories generate most GMV, and which ones grow fastest?
+  \item Are the fast-growing categories also well rated and delivered on time?
+  \item How concentrated is the supply in each category?
+\end{itemize}
+
+\textit{Models (design and choice).}
+\begin{itemize}
+  \item Which categories are expected to grow in the next three months?
+  \item Which categories should be grown, which should be maintained and which should be reviewed?
+  \item Where should the platform fix quality before investing, and where should it recruit more sellers?
+\end{itemize}

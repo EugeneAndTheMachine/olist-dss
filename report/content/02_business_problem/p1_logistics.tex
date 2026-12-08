@@ -1,31 +1,40 @@
-\subsection{Problem 1: Late Delivery by Region}
+\subsection{Problem 1: Late Delivery by Area}
 \label{sub:p1}
-% ------------------------------------------------------------------
-% Owner: Ngọc Cẩn (P1)
-% Mục đích: Định nghĩa bài toán đúng 3 yếu tố đề bài yêu cầu: context in an organization, decision makers, expected goals.
-% Lấy nội dung từ:
-%   - docs/refactor_plan.md (mục P1)
-%   - docs/business_rules.md (mục P1)
-%   - docs/kpi_dictionary.md (mục P1)
-% Cần có:
-%   [ ] Context: tình huống vận hành dẫn tới bài toán
-%   [ ] Decision makers: Logistics Manager; quyết định: đặt kho/hub, tăng shipper ở khu vực nào
-%   [ ] Expected goals: mục tiêu đo được, gắn với KPI
-%   [ ] KPI chính: Late rate (area), Late volume, Late density, Avg delay, Transit share
-%   [ ] 2--3 câu hỏi quyết định mà dashboard phải trả lời
-% (Xoá khối comment này khi viết xong.)
-% ------------------------------------------------------------------
 
-\TODO{Problem statement}
+\subsubsection{Context in the Organization}
 
-\subsubsection{Context in the Organisation}
-\TODO{Operational situation}
+When a customer places an order, the platform shows an estimated delivery date. Across the 96{,}470 delivered orders that have a delivery date, the promise averages 23.7 days after purchase while the actual delivery takes 12.6 days on average. Even with such a generous promise, 6.77\% of delivered orders arrive after the promised date. Late delivery matters to the platform because it is a visible service failure; Chapter~\ref{sec:05_evaluation} measures how much lower the review scores of late orders are.
+
+A delivery is the result of three stages: the platform approves the order, the seller hands the parcel to the carrier, and the carrier transports it to the customer. The remedy depends on the stage in which the delay arises. A delay at the dispatch stage is a seller problem, whereas a delay in transit points to carriers, distance and the lack of nearby stock. The data contains the customer and seller locations (postal-code prefixes with coordinates) but no warehouse or courier records. Any hub or courier recommendation is therefore a scenario computed from distances and demand, not an observation.
 
 \subsubsection{Decision Makers}
-\TODO{Who decides, what, how often}
+
+The decision maker is the \textbf{Logistics Manager}. The manager makes two decisions: (D1) where to place warehouses or fulfilment hubs so that goods are closer to customers, and (D2) which areas need additional couriers. D1 is a strategic decision that is taken rarely; D2 is a tactical decision revisited monthly or quarterly, with a three-month planning horizon in our design.
 
 \subsubsection{Expected Goals}
-\TODO{Measurable goals tied to KPIs}
+
+The system should let the Logistics Manager achieve the following goals. Each goal is checked in Chapter~\ref{sec:05_evaluation}.
+
+\begin{description}
+  \item[G1.1] Measure the late rate, the late volume and the late density (late orders per $0.5^{\circ}\times0.5^{\circ}$ grid cell per month) for each state, postal-code region and grid cell, using one agreed definition of ``late''. Rank areas by late rate only when they have at least 20 delivered orders.
+  \item[G1.2] Decompose delivery time into approval, dispatch and transit, and show whether late deliveries in an area are mainly caused by sellers (dispatch late rate) or by carriers (transit share of delivery time).
+  \item[G1.3] Quantify the cost of lateness as the gap between the average review score of on-time and late orders.
+  \item[G1.4] Estimate how much the seller--customer distance and other order attributes explain late delivery, using a late-risk model that is compared with a baseline.
+  \item[G1.5] Compare hub scenarios for 1 to 8 hubs by average and 90th-percentile distance to customers, the share of demand within 300 km and an indicative predicted late rate, and rank areas for additional couriers by expected late orders under an adjustable courier productivity.
+\end{description}
 
 \subsubsection{Decision Questions}
-\TODO{2--3 concrete questions answered by the dashboard}
+
+\textit{Dashboard (intelligence).}
+\begin{itemize}
+  \item Which areas have the highest late rate and the largest number of late orders, and are these the same areas?
+  \item Is lateness in an area created at the seller (dispatch) or at the carrier (transit)?
+  \item How much lower is customer satisfaction when an order is late?
+\end{itemize}
+
+\textit{Models (design and choice).}
+\begin{itemize}
+  \item How much of the lateness is explained by distance, so that a closer hub would help?
+  \item If the company opens $k$ hubs, where should they be, and how do distance and the predicted late rate change with $k$?
+  \item In which areas should extra couriers be added first, given forecast demand and the current late rate?
+\end{itemize}

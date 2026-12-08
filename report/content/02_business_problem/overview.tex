@@ -1,33 +1,29 @@
 \subsection{Domain and Organisational Context}
 \label{sub:domain_context}
-% ------------------------------------------------------------------
-% Owner: Cả nhóm
-% Mục đích: Tổ chức giả định (marketplace kiểu Olist), vì sao 3 bài toán dùng chung một DW.
-% Lấy nội dung từ:
-%   - README.md
-%   - docs/refactor_plan.md
-%   - docs/profiling.md
-% Cần có:
-%   [ ] Mô hình marketplace: customer -- seller -- carrier
-%   [ ] Bảng tóm tắt 3 bài toán (đã điền, kiểm tra lại)
-%   [ ] Phạm vi giả định: dữ liệu lịch sử, quyết định theo chu kỳ tháng/quý
-% (Xoá khối comment này khi viết xong.)
-% ------------------------------------------------------------------
 
-\TODO{Describe the organisation and why one warehouse serves three decision makers}
+Our team assumes a marketplace operator that plays the role of Olist. Independent sellers list products on the platform, customers place orders, and a carrier delivers each order from the seller's location to the customer. The operator does not own the products, but it controls the platform: it promises a delivery date to the customer at purchase, decides which sellers and categories to promote, and chooses where to invest in logistics. Its managers work at different levels. Decisions about where to build a fulfilment hub are strategic, decisions about which regions and categories to develop are tactical and are revisited every quarter, and decisions about courier capacity are tactical to operational and are revisited every month. These cadences are our assumptions; the dataset does not state them.
+
+The three problems are different, but they share the same entities: orders, customers, sellers, products and geography. In particular, the postal-code prefix of customers and sellers links all of them. Building one warehouse with shared (conformed) dimensions lets each problem reuse the same definitions of ``sale'', ``late'' and ``area''. The problems are also linked in meaning, as Figure~\ref{fig:problem_linkage} shows. P1 explains the \textit{service quality} of each area. P2 explains the \textit{demand and supply} of each area and uses the late rate from P1 as one risk factor. P3 explains \textit{which products} are demanded and uses the category-by-area view from P2. We therefore present the problems in this order.
+
+\NaviEdFigure{image/ch02/problem_linkage.png}{Relationship between the three business problems. P1 (delivery quality) feeds P2 (regional demand and supply), which feeds P3 (category demand); all three read from one warehouse.}{fig:problem_linkage}
+
+For every problem we separate what the manager needs to \textit{see} from what the manager needs to \textit{decide}. The first part is a dashboard that describes the current situation (the intelligence phase). The second part is a model that proposes and compares actions (the design and choice phases). Table~\ref{tab:problems} lists both parts for the three problems. Sections~\ref{sub:p1}, \ref{sub:p2} and \ref{sub:p3} then define each problem with the three elements required by the project description: the context in the organisation, the decision makers and the expected goals. Each expected goal has an identifier (for example G1.2) so that Chapter~\ref{sec:05_evaluation} can check it one by one.
 
 \begin{table}[H]
 \centering
 \renewcommand{\arraystretch}{1.2}
-\begin{tabularx}{\textwidth}{l l X X}
+\small
+\begin{tabularx}{\textwidth}{l X X X}
 \toprule
-\textbf{Problem} & \textbf{Decision maker} & \textbf{Decision supported} & \textbf{Main KPIs} \\
+\textbf{Problem} & \textbf{Dashboard question (what is happening)} & \textbf{Model output (what to do)} & \textbf{Main KPIs} \\
 \midrule
-P1 Logistics & Logistics Manager & Where to place warehouses/hubs and where to add shippers & Late rate (area), late density, late volume \\
-P2 Regional market & Expansion / Commerce Manager & Which region (zip, state) to develop & Market size (GMV), customers per seller, local share, area growth \\
-P3 Category & Category Manager & Which category to grow, maintain or review & Category share, growth, satisfaction, HHI \\
+P1 Logistics & How late are deliveries in each area, and where are late deliveries concentrated? & Hub locations and courier needs per area & Late rate (area), late volume, late density, transit share \\
+P2 Regional market & How large is the market in each area, and how balanced are demand and supply? & Areas ranked for development, with a recommended action & Market size (GMV), customers per seller, local fulfilment share, area growth \\
+P3 Category & Which categories sell best, grow and satisfy customers? & Category portfolio class (grow, invest, maintain, review) with quality flags & Category GMV share, growth, satisfaction, late rate, seller concentration (HHI) \\
 \bottomrule
 \end{tabularx}
 \caption{The three business problems served by one data warehouse.}
 \label{tab:problems}
 \end{table}
+
+All three problems use the same business definitions, which are listed in \ref{app:kpi}. The ones that matter most here are: an order counts as a sale unless it is cancelled or unavailable; GMV is the sum of item prices without freight; a delivered order is late when its delivered date is after its promised date; and every ratio is the sum of its numerator divided by the sum of its denominator. To avoid unstable rates, areas and categories are ranked only when they have enough orders (at least 20 delivered orders for areas and at least 100 for categories).

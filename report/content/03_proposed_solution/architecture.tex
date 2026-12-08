@@ -1,34 +1,49 @@
-\subsection{Data Processing Architecture}
+\subsection{System Architecture}
 \label{sub:architecture}
-% ------------------------------------------------------------------
-% Owner: Cả nhóm (Cẩn: ingestion/Airflow, Hiếu: staging, Vinh: warehouse)
-% Mục đích: Kiến trúc end-to-end Azure Blob/Azurite → PostgreSQL raw/stg/dw/bi, dbt, Airflow.
-% Lấy nội dung từ:
-%   - README.md
-%   - implementation.md
-%   - airflow/dags/olist_pipeline
-%   - ingestion/
-%   - dbt/olist_dw/
-% Cần có:
-%   [ ] Sơ đồ kiến trúc 1 trang
-%   [ ] Luồng dữ liệu và lịch chạy DAG
-%   [ ] Rule làm sạch staging (BR-S1..S7), nguyên tắc 'không xoá dòng, gắn _dq_issue'
-%   [ ] dbt test và lineage (ảnh chụp từ make docs-serve)
-% (Xoá khối comment này khi viết xong.)
-% ------------------------------------------------------------------
 
-\TODO{Architecture overview}
+The system is a batch pipeline that turns the nine Olist CSV files into a dimensional warehouse, a set of analytical model outputs and a Power BI dashboard (Figure~\ref{fig:architecture}). Data are downloaded from Kaggle, stored unchanged in an object-storage data lake, loaded into PostgreSQL, transformed by dbt, and finally read by Power BI through a thin serving layer. Python programs train the analytical models from the warehouse and write their results back to a separate schema. Detailed per-layer diagrams are given in Chapter~\ref{sec:04_application}.
 
-\NaviEdFigure{image/ch03/architecture_overview.png}{End-to-end architecture: lake, raw, staging, warehouse, serving.}{fig:architecture}
+\NaviEdFigure{image/ch03/architecture_overview.png}{Simplified end-to-end architecture. Bronze, Silver and Gold refer to the medallion layers; \texttt{ml} and \texttt{meta} are side branches.}{fig:architecture}
 
-\subsubsection{Ingestion Layer}
-\TODO{Landing, Azure Blob (Azurite), load to raw (append-only, batch id)}
+Figure~\ref{fig:architecture_details} expands this overview to show how orchestration, storage and analytics fit together. Airflow coordinates the batch workflow: source files are retained in the lake, loaded into PostgreSQL's \texttt{raw} schema, and transformed by dbt through the staging and warehouse layers. Power BI reads the curated data through the thin \texttt{bi} views, while Python model packages read from the warehouse and write their outputs to \texttt{ml}; run logs and data-quality results are recorded separately in \texttt{meta}. This separation keeps the source data reproducible, the reporting interface simple and the analytical outputs traceable.
 
-\subsubsection{Processing and Storage Layer}
-\TODO{dbt staging, intermediate, warehouse; PostgreSQL schemas}
+\NaviEdFigure{image/ch03/architecture_gen.png}{Detailed system architecture showing orchestration, data movement, warehouse transformations, reporting and analytical outputs.}{fig:architecture_details}
 
-\subsubsection{Serving and Consumption Layer}
-\TODO{bi views, ML tables, Power BI}
+Table~\ref{tab:layers} lists the layers in the order that data flow through them. The lake holds the original files and is the only place where data enter the system. The \texttt{raw} schema is the Bronze layer: every column is loaded as text, rows are only appended, and each row carries a batch identifier, a load timestamp and the source file name, so that any load can be replayed or traced. The \texttt{stg} and \texttt{int} schemas form the Silver layer. Staging models deduplicate, cast types and clean one source table each; intermediate models hold logic that several facts reuse, such as the seller tier history. The \texttt{dw} schema is the Gold layer and contains the star schema of Section~\ref{sub:dw_design}. The \texttt{bi} schema contains one thin view per fact or dimension for Power BI. The \texttt{ml} schema stores model outputs, and the \texttt{meta} schema stores run logs and data-quality results.
 
-\subsubsection{Orchestration}
-\TODO{Airflow DAG olist\_pipeline; one task per ML problem}
+\begin{table}[H]
+\centering
+\renewcommand{\arraystretch}{1.2}
+\small
+\begin{tabularx}{\textwidth}{l l l X}
+\toprule
+\textbf{Layer} & \textbf{Schema} & \textbf{Built as} & \textbf{Main rules} \\
+\midrule
+Data lake & container \texttt{olist-lake} & files & Original CSV files, unchanged; Azurite locally, Azure Data Lake Storage Gen2 optionally \\
+Bronze & \texttt{raw} & table & All columns as text; append-only; \texttt{\_batch\_id}, \texttt{\_loaded\_at}, \texttt{\_source\_file} added \\
+Silver & \texttt{stg} & table & One model per source table; deduplicate on the natural key; cast types; clean text, zip codes and state codes; derive shared flags; flag problems in \texttt{\_dq\_issue} \\
+Silver & \texttt{int} & table & Reusable logic shared by several facts (for example seller tier history) \\
+Gold & \texttt{dw} & table & Star schema: eight facts and seven dimensions \\
+Serving & \texttt{bi} & view & Thin views that rename columns; no grouping and no KPI calculation; read by a read-only role \\
+Analytics & \texttt{ml} & table & Append-only results with \texttt{model\_run\_id} and model version \\
+Metadata & \texttt{meta} & table & \texttt{etl\_run\_log}, \texttt{dq\_results}, \texttt{dq\_issue\_summary}, \texttt{model\_registry} \\
+\bottomrule
+\end{tabularx}
+\caption{Warehouse layers, their schemas and main rules.}
+\label{tab:layers}
+\end{table}
+
+The staging models apply a small set of rules, each defined once as a reusable dbt macro. Empty and whitespace-only strings become \texttt{NULL}. Zip prefixes are left-padded to five digits, because 23,995 customers have prefixes that start with zero and lose it when read as numbers. City names are lowercased and stripped of accents (8,011 raw spellings reduce to 5,969), and state codes are upper-cased. Duplicate rows are removed by keeping the most recently loaded row per natural key. Derived flags such as \texttt{is\_delivered}, \texttt{is\_late} and \texttt{delay\_days} are computed once in staging so that every fact uses the same definition. Rows with impossible values are never deleted: the value is set to \texttt{NULL} only where it is impossible, and the row is marked in \texttt{\_dq\_issue}, which \texttt{meta.dq\_issue\_summary} then counts.
+
+Five principles guide the implementation.
+\begin{itemize}[leftmargin=*,itemsep=1pt]
+  \item \emph{Flag, do not delete.} Quality problems are recorded and counted, never silently removed.
+  \item \emph{Idempotent and replay-safe.} Reloading the same files or rebuilding a layer gives the same result; raw data are kept so that downstream layers can always be rebuilt.
+  \item \emph{Hashed surrogate keys.} Each key is a hash of the natural key, so that facts and dimensions can be built independently and rebuilt without key drift.
+  \item \emph{Ratios are sums over sums.} Facts store numerators and denominators; a rate is always the sum of the numerator divided by the sum of the denominator.
+  \item \emph{No KPI logic in the serving layer.} KPIs are defined once as DAX measures in Power BI, from the dictionary in Section~\ref{sub:kpi}.
+\end{itemize}
+
+Transformations run inside PostgreSQL with dbt rather than in an external ETL program. The dataset is small enough for the database engine to handle every transformation, SQL is the common skill of all four team members, and keeping the raw copy makes every rule reviewable and reversible. dbt adds version-controlled models, declarative tests and generated documentation with lineage \cite{dbt_docs}, which an ad-hoc script would have to reproduce by hand.
+
+About Orchestration, an Apache Airflow DAG named \texttt{olist\_pipeline} runs the whole chain in one fixed order: download the dataset, upload it to the lake, load \texttt{raw}, install dbt dependencies, load seed tables, run \texttt{dbt build} (staging, warehouse, serving views, with tests), run the three problem-specific model packages in parallel, write the shared recommendations, publish metadata, and generate the dbt documentation. The same sequence is available on the command line as \texttt{make all}, so the pipeline can be run without Airflow during development. Counts of models and tests are reported after the final build in Chapter~\ref{sec:05_evaluation}.

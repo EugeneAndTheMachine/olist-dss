@@ -1,18 +1,43 @@
 \subsection{Theoretical Background}
 \label{sub:theory}
-% ------------------------------------------------------------------
-% Owner: Cả nhóm
-% Mục đích: Lý thuyết nền: dimensional modelling (Kimball), kiến trúc Medallion, ELT, DSS. Lambda chỉ nêu để so sánh vì dự án là batch.
-% Lấy nội dung từ:
-%   - Kimball \& Ross \cite{kimball_toolkit}
-%   - Slide/giáo trình môn CO4031
-%   - implementation.md
-% Cần có:
-%   [ ] Star schema, grain, fact/dimension, SCD Type 2
-%   [ ] Medallion raw → staging → warehouse → serving; ELT với dbt
-%   [ ] Decision support system và vai trò của KPI/ML
-%   [ ] Lambda vs. Medallion: một đoạn, giải thích vì sao chọn batch (template có mục này)
-% (Xoá khối comment này khi viết xong.)
-% ------------------------------------------------------------------
 
-\TODO{Dimensional modelling, Medallion, ELT, DSS}
+This section reviews only the concepts that are applied later in the chapter. Table~\ref{tab:concepts} links each concept to the place where the project uses it.
+
+\paragraph{Data warehouse and dimensional modelling.}
+An operational (OLTP) database is optimised for many small, concurrent transactions on current data, whereas a data warehouse is a subject-oriented, integrated and time-variant store designed for read-heavy analysis (OLAP) over history \cite{inmon_dw}. Kimball's dimensional modelling organises such a store as a \emph{star schema}: a central \emph{fact table} holds numeric measurements of a business process, and surrounding \emph{dimension tables} hold the descriptive context used to filter and group them \cite{kimball_toolkit}. Every fact table is declared at a \emph{grain}, which states exactly what one row represents; the grain is fixed before any measure or dimension is chosen. Kimball distinguishes four fact types: a \emph{transaction} fact records one event, a \emph{periodic snapshot} summarises a period (for example, one row per entity and month), an \emph{accumulating snapshot} tracks a process with a defined start and end and is updated as milestones occur, and a \emph{factless} fact records that an event or relationship exists without any measure.
+
+\paragraph{Shared dimensions and slowly changing attributes.}
+A \emph{conformed dimension} is shared by several fact tables with identical keys and meaning, so that results from different processes can be compared; the \emph{bus matrix} lists which dimensions each fact table uses. A \emph{role-playing} dimension is a single physical dimension referenced several times by one fact (a date for purchase, approval and delivery). A \emph{junk} dimension collects low-cardinality flags and codes into one small table, and an \emph{unknown member} gives facts with a missing reference a valid key instead of a null. Attributes that change over time are handled by slowly changing dimension types: Type~1 overwrites the old value, while Type~2 closes the current row and inserts a new one with its own validity interval, so that a fact can be joined to the attribute value that held at the time of the event \cite{kimball_toolkit}.
+
+\paragraph{ELT and the medallion architecture.}
+In an ETL pipeline, data are transformed before they reach the warehouse; in ELT, raw data are loaded first and transformed inside the warehouse engine with SQL, which keeps the raw copy available for replay and audit. The medallion pattern arranges the transformed data into progressively refined layers, commonly called Bronze (raw, as received), Silver (cleaned and conformed) and Gold (modelled for consumption) \cite{armbrust_lakehouse,databricks_medallion}. Tools such as dbt express each transformation as a versioned SQL model with tests and generated lineage \cite{dbt_docs}. The Lambda architecture, which combines a batch layer with a speed layer for streaming data \cite{marz_lambda}, is not needed here: the Olist dataset is a static historical extract, so a single batch path is sufficient.
+
+\paragraph{Decision support.}
+A decision support system (DSS) helps a manager choose among alternatives by combining data, models and an interface \cite{turban_dss}. Simon describes decision making as three phases: \emph{intelligence} (finding and understanding the problem), \emph{design} (generating alternatives) and \emph{choice} (selecting among them) \cite{simon_1960}. Gorry and Scott Morton further classify decisions by their degree of structure \cite{gorry_scott_morton_1971}. In this project the dashboards serve the intelligence phase, the analytical models generate and score alternatives in the design phase, and what-if parameters let the manager explore the choice phase.
+
+\paragraph{Analytical techniques.}
+\emph{Gradient-boosted decision trees} build an ensemble of shallow trees in which each tree corrects the errors of the previous ones; LightGBM is an efficient implementation for tabular data \cite{ke_lightgbm}. \emph{K-means} partitions points into $k$ groups by minimising the within-group squared distance to the group centre \cite{macqueen_1967}, and the \emph{silhouette} coefficient compares within-group and between-group distances to help choose $k$ \cite{rousseeuw_1987}. The \emph{$p$-median} problem, a classic facility-location model, selects $p$ sites from a set of candidates to minimise the demand-weighted distance to the nearest selected site \cite{hakimi_1964}. \emph{Exponential smoothing} (ETS) forecasts a series from weighted averages of past values, with optional trend and seasonal components \cite{hyndman_ets,hyndman_fpp3}. The \emph{growth--share matrix} classifies items by market share and growth into four portfolio classes \cite{henderson_1970}, and the \emph{Herfindahl--Hirschman index} (HHI) measures concentration as the sum of squared shares \cite{rhoades_1993}.
+
+\begin{table}[H]
+\centering
+\renewcommand{\arraystretch}{1.2}
+\small
+\begin{tabularx}{\textwidth}{l X l}
+\toprule
+\textbf{Concept} & \textbf{Where it is used in this project} & \textbf{Section} \\
+\midrule
+Grain, fact types & Eight fact tables: transaction, accumulating, periodic and factless & \ref{sub:dw_design} \\
+Conformed and role-playing dimensions & Seven shared dimensions; date and geography with several roles & \ref{sub:dw_design} \\
+SCD Type 2, junk dimension, unknown member & \texttt{dim\_seller} tier history; \texttt{dim\_payment\_type}; key $-1$ & \ref{sub:dw_design} \\
+ELT, medallion layers & \texttt{raw} $\rightarrow$ \texttt{stg}/\texttt{int} $\rightarrow$ \texttt{dw} built with dbt in PostgreSQL & \ref{sub:architecture} \\
+DSS phases & Dashboards, models and what-if parameters for three managers & \ref{sub:analytics_ml} \\
+LightGBM & Late-delivery risk model (ML-1a) & \ref{sub:analytics_ml} \\
+K-means, silhouette & Hub baseline (ML-1b); area segments (ML-2b) & \ref{sub:analytics_ml} \\
+$p$-median & Hub placement (ML-1b) & \ref{sub:analytics_ml} \\
+ETS & Area and category forecasts (ML-2a, ML-3a) & \ref{sub:analytics_ml} \\
+Growth--share, HHI & Category portfolio classification (ML-3b) & \ref{sub:analytics_ml} \\
+\bottomrule
+\end{tabularx}
+\caption{Theoretical concepts and where they are applied.}
+\label{tab:concepts}
+\end{table}

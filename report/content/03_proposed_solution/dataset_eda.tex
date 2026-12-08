@@ -1,19 +1,69 @@
 \subsection{Dataset and Exploratory Data Analysis}
 \label{sub:dataset_eda}
-% ------------------------------------------------------------------
-% Owner: Cả nhóm (An: profiling; mỗi người: bảng của mình)
-% Mục đích: Mô tả 9 bảng nguồn và kết quả profiling dẫn tới các rule làm sạch.
-% Lấy nội dung từ:
-%   - docs/profiling.md (A1--A9, phát hiện 1--7)
-%   - docs/business_rules.md (cột 'Bằng chứng')
-%   - data/raw/ecom_dataset/
-% Cần có:
-%   [ ] Bảng 9 bảng: dòng, khoá, mô tả
-%   [ ] Phát hiện chính: trạng thái đơn, mốc thời gian ngược, zip bắt đầu bằng 0, review trùng, đơn nhiều seller
-%   [ ] Biểu đồ phân bố đơn theo tháng (chứng minh cửa sổ 2017-01 → 2018-08, BR-W4)
-% (Xoá khối comment này khi viết xong.)
-% ------------------------------------------------------------------
 
-\TODO{Dataset description and EDA findings}
+The project uses a single public dataset, the Brazilian e-commerce data published by Olist \cite{olist_dataset}. It contains the orders of a marketplace that connects small sellers with customers across Brazil, from the first purchase in September 2016 to the last in October 2018. The data are delivered as nine CSV files (Table~\ref{tab:sources}); together they cover the order life cycle (purchase, payment, shipment, delivery, review), the products, and the locations of customers and sellers.
 
-\NaviEdFigure{image/ch03/eda_orders_per_month.png}{Orders per month and the analysis window.}{fig:eda_orders}
+\begin{table}[H]
+\centering
+\renewcommand{\arraystretch}{1.2}
+\small
+\begin{tabularx}{\textwidth}{l r l X}
+\toprule
+\textbf{Source table} & \textbf{Rows} & \textbf{Key} & \textbf{Content and remark} \\
+\midrule
+\texttt{orders} & 99,441 & \texttt{order\_id} & Status and five timestamps (purchase, approval, carrier, delivery, estimated delivery) \\
+\texttt{order\_items} & 112,650 & \texttt{order\_id}, \texttt{order\_item\_id} & Product, seller, price, freight, shipping limit date \\
+\texttt{order\_payments} & 103,886 & \texttt{order\_id}, \texttt{payment\_sequential} & Payment type, instalments, value \\
+\texttt{order\_reviews} & 99,224 & \texttt{review\_id}, \texttt{order\_id} & 98,410 distinct \texttt{review\_id}; score and timestamps \\
+\texttt{customers} & 99,441 & \texttt{customer\_id} & 96,096 distinct \texttt{customer\_unique\_id}; zip prefix and state \\
+\texttt{sellers} & 3,095 & \texttt{seller\_id} & Zip prefix, city, state \\
+\texttt{products} & 32,951 & \texttt{product\_id} & Category (Portuguese), weight and dimensions \\
+\texttt{geolocation} & 1,000,163 & none & 19,015 distinct zip prefixes; many points per prefix \\
+\texttt{category\_translation} & 71 & category name & Portuguese to English category names \\
+\bottomrule
+\end{tabularx}
+\caption{Source tables of the Olist dataset. Row counts from the profiling run of.}
+\label{tab:sources}
+\end{table}
+
+Profiling the raw tables before modelling revealed several properties that shape the cleaning rules in the staging layer (Table~\ref{tab:dq}). The guiding rule is to \emph{flag, not delete}: a suspicious row is kept and marked, so that the effect of each rule can be measured and reversed.
+
+\begin{table}[H]
+\centering
+\renewcommand{\arraystretch}{1.2}
+\small
+\begin{tabularx}{\textwidth}{l X X}
+\toprule
+\textbf{Finding} & \textbf{Evidence} & \textbf{Consequence for the model} \\
+\midrule
+\texttt{customer\_id} is not a person & 99,441 values, but 96,096 distinct \texttt{customer\_unique\_id}; a new \texttt{customer\_id} is issued per order & \texttt{dim\_customer} is keyed on \texttt{customer\_unique\_id} \\
+Repeated review identifiers & 99,224 rows but 98,410 distinct \texttt{review\_id}; some orders have several reviews & Only the latest review of an order is used (\texttt{is\_latest\_for\_order}) \\
+Several points per zip prefix & 1,000,163 geolocation rows for 19,015 prefixes; some points lie outside Brazil & One representative location per prefix; \\
+Zip prefixes without coordinates & Some customer and seller prefixes are absent from \texttt{geolocation} & Mapped to the unknown member; distance is null \\
+Non-monotonic timestamps & 1,359 orders with carrier date before approval, 166 before purchase, 23 delivered before carrier pick-up & Negative lags are set to null and flagged \\
+Orders without items & 775 orders have no row in \texttt{order\_items} & Kept in the fulfilment fact; they contribute no sales value \\
+Payments differ from item totals & A few hundred orders: & Flagged; payments are not used for GMV \\
+Implausible shipping limit & Four items (three orders from 2017) have a shipping limit date in 2020 & Out-of-range date set to null and flagged. \\
+Missing product category & 610 products have no category & Mapped to the unknown member \\
+Sparse months at both ends & 4, 324 and 1 orders in the last months of 2016; 16 and 4 in September and October 2018 & Analysis window restricted (see below) \\
+\bottomrule
+\end{tabularx}
+\caption{Main data-quality findings and how the model responds to them.}
+\label{tab:dq}
+\end{table}
+
+\paragraph{Analysis window.}
+Monthly order counts (Figure~\ref{fig:eda_orders}) show that regular trading starts in January 2017 and that only a handful of orders exist after August 2018. The analysis therefore uses purchases from 2017-01-01 to 2018-08-31, which retains 99,092 of 99,441 orders (99.65\%) and gives 20 complete monthly observations. Volume grows until November 2017, the Black Friday month with 7,544 orders, and then stays between about 6,200 and 7,300 orders per month in 2018.
+
+\NaviEdFigure{image/ch03/eda_orders_per_month.png}{Orders per month. The shaded window (January 2017 to August 2018) is used for all analysis.}{fig:eda_orders}
+
+\paragraph{Delivery performance.}
+The mean delivery time of delivered orders is 12.6 days (median 10.2), while the promised time at purchase is 23.7 days on average (Figure~\ref{fig:eda_delivery}a). The promise is thus very conservative at platform level, and lateness is a local rather than a global problem. The late rate varies strongly by customer state, from about 21\% in Alagoas (AL) to under 3\% in Amazonas (AM) (Figure~\ref{fig:eda_delivery}b). Because the late rate is the central measure of Problem~1, its definition matters: counting an order as late when the delivery \emph{date} exceeds the estimated \emph{date} gives 6.77\%, whereas comparing full timestamps gives 8.11\%. The model fixes the date-based definition (Section~\ref{sub:kpi}).
+
+\NaviEdFigure{image/ch03/eda_delivery_late.png}{(a) Actual and promised delivery time in days; (b) share of late orders by customer state.}{fig:eda_delivery}
+
+\paragraph{Basket and customer structure.}
+Orders are small: the average is 1.14 items, 9,803 orders contain more than one item and 1,278 involve more than one seller. Only 3.12\% of customers place a second order. Two consequences follow. A market-basket analysis would rest on too few multi-item orders to give stable rules and is therefore not planned. For delivery, the order rather than the item is the natural unit, and an order with several sellers needs one \emph{primary seller} (Section~\ref{sub:dw_design}). Freight exceeds the item price for 4,124 items (3.7\%), which is why GMV is reported without freight.
+
+\paragraph{Scope decision.}
+Olist also published a marketing funnel dataset (leads and closed deals). It was considered and not used: only 380 of its 842 closed deals match a seller in the orders data, and behavioural profile attributes exist only for leads that closed, so any conclusion would be biased by selection. The warehouse is therefore built on the nine order-side tables alone. The relationships among them are given in the entity-relationship diagram in Appendix~\ref{app:dictionary}.
