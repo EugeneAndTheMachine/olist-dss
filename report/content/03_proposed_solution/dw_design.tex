@@ -1,38 +1,118 @@
 \subsection{Data Warehouse Design}
 \label{sub:dw_design}
-% ------------------------------------------------------------------
-% Owner: Cả nhóm (mỗi người: fact/dim mình sở hữu)
-% Mục đích: Star schema, grain, dimension, SCD2, quy ước chung. Bảng grain đã điền từ business_rules, đối chiếu với dbt.
-% Lấy nội dung từ:
-%   - docs/PROJECT_PLAN.md mục 3.3
-%   - docs/business_rules.md (BR-W*, BR-CW*, BR-P2-1, BR-P3-2)
-%   - dbt docs
-% Cần có:
-%   [ ] ERD / star schema
-%   [ ] Bus matrix (fact × dim)
-%   [ ] Quy ước: BR-W1 surrogate key, BR-W2 unknown member -1, BR-W11 cờ 0/1
-%   [ ] Xác nhận lại grain từng fact với code dbt trước khi nộp
-% (Xoá khối comment này khi viết xong.)
-% ------------------------------------------------------------------
 
-\TODO{Star schema, bus matrix, conventions}
+The warehouse follows Kimball's four-step process: choose the business processes, declare the grain of each, select the dimensions, and identify the measures \cite{kimball_toolkit}. It contains eight fact tables and seven dimensions. Table~\ref{tab:bus} shows which dimensions each fact uses (the bus matrix), Table~\ref{tab:facts} gives the type, grain and main measures of every fact, and Figure~\ref{fig:erd} shows the star around the central transaction fact. The complete column lists are in Appendix~\ref{app:dictionary}.
+
+\providecommand{\dotdag}{\makebox[0pt][c]{$\bullet$}\makebox[0pt][l]{\hspace{0.45em}\scriptsize$\dagger$}}
+\begin{table}[H]
+\centering
+\renewcommand{\arraystretch}{1.25}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}X l *{7}{>{\centering\arraybackslash}p{0.88cm}} >{\centering\arraybackslash}p{1.4cm}}
+\toprule
+\textbf{Business process} & \textbf{Fact table} & \textbf{Date} & \textbf{Cust.} & \textbf{Prod.} & \textbf{Seller} & \textbf{Geo.} & \textbf{Pay.} & \textbf{Status} & \textbf{Used by} \\
+\midrule
+Order sales                & \texttt{fact\_order\_item}               & $\bullet$ & $\bullet$ & $\bullet$ & $\bullet$ & $\bullet$ &           & $\bullet$ & P2, P3 \\
+Order fulfilment           & \texttt{fact\_order\_fulfillment}        & $\bullet$ & $\bullet$ &           & $\bullet$ & $\bullet$ &           & $\bullet$ & P1 \\
+Customer review            & \texttt{fact\_review}                    & $\bullet$ & $\bullet$ &           & $\bullet$ & $\bullet$ &           & $\bullet$ & P1, P3 \\
+Payment                    & \texttt{fact\_payment}                   & $\bullet$ & $\bullet$ &           &           &           & $\bullet$ & $\bullet$ & P2 \\
+Seller performance         & \texttt{fact\_seller\_month}             & $\bullet$ &           &           & $\bullet$ & $\bullet$ &           &           & P1, P2 \\
+Seller assortment          & \texttt{fact\_seller\_product\_activity} & $\bullet$ &           & $\bullet$ & $\bullet$ &           &           &           & P3 \\
+Regional market            & \texttt{fact\_geo\_month}                & $\bullet$ &           &           &           & $\bullet$ &           &           & P1, P2 \\
+Category demand            & \texttt{fact\_category\_month}           & $\bullet$ &           & \dotdag   &           & \dotdag   &           &           & P3 \\
+\bottomrule
+\end{tabularx}
+\caption{Enterprise bus matrix: rows are business processes, columns are conformed dimensions, and a dot means that the process uses the dimension. The first four rows are event-level processes; the last four are periodic snapshots. Columns: Date = \texttt{dim\_date}, Cust. = \texttt{dim\_customer}, Prod. = \texttt{dim\_product} (with \texttt{dim\_category}), Seller = \texttt{dim\_seller}, Geo. = \texttt{dim\_geography}, Pay. = \texttt{dim\_payment\_type}, Status = \texttt{dim\_order\_status}. Used by: P1 = Logistics Manager, P2 = Expansion Manager, P3 = Category Manager. $^{\dagger}$Used at a rolled-up level (category and state), a conformed subset of the full dimension. Order-level facts use the primary seller of the order, and the payment process is optional.}
+\label{tab:bus}
+\end{table}
 
 \begin{table}[H]
 \centering
 \renewcommand{\arraystretch}{1.2}
+\small
 \begin{tabularx}{\textwidth}{l X l}
 \toprule
-\textbf{Fact} & \textbf{Grain (one row per \dots)} & \textbf{Main users} \\
+\textbf{Dimension} & \textbf{Roles played} & \textbf{Fact table} \\
 \midrule
-\texttt{fact\_order\_item} & order item & P2, P3 \\
-\texttt{fact\_order\_fulfillment} & order (lags, distance, late flags) & P1, P2 \\
-\texttt{fact\_review} & (review, order) & P1, P3 \\
-\texttt{fact\_geo\_month} & customer zip $\times$ purchase month (sparse) & P2 \\
-\texttt{fact\_category\_month} & category $\times$ customer state $\times$ purchase month (sparse) & P3 \\
+\texttt{dim\_date} & purchase, approval, carrier hand-over, delivery, estimated delivery & \texttt{fact\_order\_fulfillment} \\
+\texttt{dim\_date} & purchase, shipping limit & \texttt{fact\_order\_item} \\
+\texttt{dim\_date} & review creation, review answer & \texttt{fact\_review} \\
+\texttt{dim\_date} & month (one role) & periodic snapshots \\
+\texttt{dim\_geography} & customer, seller & \texttt{fact\_order\_item}, \texttt{fact\_order\_fulfillment} \\
 \bottomrule
 \end{tabularx}
-\caption{Fact tables and their grain (to be verified against the dbt models).}
+\caption{Role-playing dimensions: one physical table referenced under several roles.}
+\label{tab:roles}
+\end{table}
+
+\begin{table}[H]
+\centering
+\renewcommand{\arraystretch}{1.2}
+\small
+\begin{tabularx}{\textwidth}{l l X X}
+\toprule
+\textbf{Fact} & \textbf{Type} & \textbf{Grain (one row per \dots)} & \textbf{Main measures and additivity} \\
+\midrule
+\texttt{fact\_order\_item} & Transaction & order item & item price, freight, item count; additive \\
+\texttt{fact\_order\_fulfillment} & Accumulating snapshot & order; five date roles are filled as milestones occur & four lags (approval, dispatch, transit, delivery), 0/1 flags, delay days, distance; flags and lags additive, distance averaged \\
+\texttt{fact\_review} & Transaction & review of an order & score sum, review count, low-score flag; additive \\
+\texttt{fact\_payment} & Transaction & payment of an order & payment value; additive \\
+\texttt{fact\_seller\_month} & Periodic snapshot & seller $\times$ month & monthly sales and delivery counts; active-seller counts are not additive over time \\
+\texttt{fact\_seller\_product\_activity} & Factless & seller $\times$ product $\times$ month & none: records that the seller sold the product \\
+\texttt{fact\_geo\_month} & Periodic snapshot & zip prefix $\times$ month (sparse) & demand side: orders, GMV, new customers, delivered and late orders, local orders; supply side: sellers, GMV sold; distinct counts additive across zips only \\
+\texttt{fact\_category\_month} & Periodic snapshot & category $\times$ customer state $\times$ month (sparse) & orders, items, GMV, late and review counts; distinct customers and sellers are non-additive \\
+\bottomrule
+\end{tabularx}
+\caption{Fact tables with type, grain and main measures.}
 \label{tab:facts}
 \end{table}
 
-\NaviEdFigure{image/ch03/erd_star_schema.png}{Star schema of the data warehouse.}{fig:erd}
+\NaviEdFigure{image/ch03/erd_star_schema.png}{Star schema around \texttt{fact\_order\_item}, showing the role-playing date and geography dimensions and the snowflaked category.}{fig:erd}
+
+\paragraph{Dimension highlights.}
+Each dimension is described only by its design decision; columns are listed in the appendix.
+\begin{itemize}[leftmargin=*,itemsep=1pt]
+  \item \texttt{dim\_date} is a calendar spine from 2016-01-01 to 2019-12-31 with weekend and Black Friday week flags. It plays up to five roles in the fulfilment fact. Its key is \texttt{YYYYMMDD}, and the unknown key $-1$ means that the event has not happened yet (for example, an order not yet delivered).
+  \item \texttt{dim\_geography} is the union of the zip prefixes in the geolocation, customer and seller tables. It has the hierarchy zip prefix $\rightarrow$ three-digit prefix $\rightarrow$ two-digit prefix $\rightarrow$ state $\rightarrow$ region, and a $0.5^{\circ}$ grid cell identifier used for hub placement. It plays two roles, customer and seller, so one fact can compare the two ends of a delivery.
+  \item \texttt{dim\_customer} is keyed on \texttt{customer\_unique\_id} (96,096 people) and keeps the location of the person's first order, so repeat customers are counted once.
+  \item \texttt{dim\_product} references \texttt{dim\_category} (category names in two languages, a group and a ranking flag). This one-level snowflake is intentional: the category is a unit of analysis in Problem~3 and its attributes would otherwise be repeated for every product.
+  \item \texttt{dim\_seller} is a Type~2 dimension on the seller tier, described below.
+  \item \texttt{dim\_payment\_type} is a junk dimension that combines the payment method with an instalment band, and \texttt{dim\_order\_status} maps each status to a group and to the flag \texttt{counts\_as\_sale}, which decides whether an order contributes to GMV.
+\end{itemize}
+
+\paragraph{Slowly changing seller tier.}
+Problem~1 explains dispatch delays by the quality of the seller, and Problem~2 counts good sellers by area. Both need the tier a seller had \emph{at the time of the order}, not the current one, so \texttt{dim\_seller} keeps one row per seller and tier period (SCD Type~2). Validity intervals are closed: the first version starts on 1900-01-01, the current version ends on 9999-12-31, and each new version starts one day after the previous one ends. A fact is joined with the condition \texttt{purchase\_date BETWEEN valid\_from AND valid\_to}, which returns exactly one version and avoids gaps and overlaps. Table~\ref{tab:scd2} illustrates the result for one seller with invented values.
+
+\begin{table}[H]
+\centering
+\renewcommand{\arraystretch}{1.2}
+\small
+\begin{tabularx}{\textwidth}{l l l l l l}
+\toprule
+\textbf{seller\_id} & \textbf{seller\_key} & \textbf{seller\_tier} & \textbf{valid\_from} & \textbf{valid\_to} & \textbf{is\_current} \\
+\midrule
+\texttt{s1} & \texttt{hash(s1, 1900-01-01)} & Not scored & 1900-01-01 & 2017-03-31 & 0 \\
+\texttt{s1} & \texttt{hash(s1, 2017-04-01)} & Bronze & 2017-04-01 & 2017-11-30 & 0 \\
+\texttt{s1} & \texttt{hash(s1, 2017-12-01)} & Silver & 2017-12-01 & 9999-12-31 & 1 \\
+\bottomrule
+\end{tabularx}
+\caption{Illustrative SCD Type~2 history of one seller. An order purchased on 2017-11-30 is joined to the Bronze row.}
+\label{tab:scd2}
+\end{table}
+
+\paragraph{Fulfilment timeline.}
+The accumulating snapshot \texttt{fact\_order\_fulfillment} turns the five timestamps of an order into measurable lags (Figure~\ref{fig:timeline}). The approval, dispatch, transit and delivery lags show where time is spent, the promised lag is the time allowed at purchase, and the delay in days is the difference between actual and estimated delivery. The same fact supports both questions of Problem~1: which areas are late, and whether the delay arises at the seller (dispatch) or at the carrier (transit).
+
+\NaviEdFigure{image/ch03/fulfilment_timeline.png}{Order timeline and the lags derived from it in \texttt{fact\_order\_fulfillment}.}{fig:timeline}
+
+\paragraph{Modelling conventions.}
+The following conventions apply to all tables.
+\begin{itemize}[leftmargin=*,itemsep=1pt]
+  \item Surrogate keys are hashes of the natural key (macro \texttt{int\_sk}), which stay stable under full rebuilds; every dimension has an unknown member with key $-1$, so a fact row is never lost through a failed join.
+  \item Flags in facts are stored as integers 0 and 1 so that they can be summed directly in SQL and DAX.
+  \item A lag that would be negative because of the timestamp problems in Table~\ref{tab:dq} is set to null, and the order is flagged.
+  \item The 1,278 orders with several sellers (1.3\%) get a \emph{primary seller}, the seller of the highest-priced item (ties broken by the smaller seller identifier), for the order-level facts. Item-level analysis still uses each item's own seller.
+  \item A review has the flag \texttt{is\_latest\_for\_order}; review KPIs use only the latest review of each order.
+  \item Dates outside the analysis window stay in the warehouse and are excluded by a filter in trend KPIs and models, so no data are lost.
+\end{itemize}

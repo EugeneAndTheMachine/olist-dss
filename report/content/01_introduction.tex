@@ -3,62 +3,63 @@
 
 \subsection{Background and Motivation}
 \label{sub:background}
-% ------------------------------------------------------------------
-% Owner: Cả nhóm
-% Mục đích: Bối cảnh TMĐT Brazil, vì sao cần kho dữ liệu + hệ hỗ trợ quyết định; đề bài là chủ đề DW/DSS.
-% Lấy nội dung từ:
-%   - README.md
-%   - PDF đề bài mục 1–3
-%   - docs/refactor_plan.md
-% Cần có:
-%   [ ] Thị trường e-commerce / marketplace; vấn đề dữ liệu phân tán, "hai quản lý hai con số"
-%   [ ] Dataset Olist (Kaggle): 9 bảng, 2016-09 → 2018-10, trích dẫn \cite{olist_dataset}
-% (Xoá khối comment này khi viết xong.)
-% ------------------------------------------------------------------
 
-\TODO{Background, motivation, dataset in one page}
+Online marketplaces record every step of a purchase: the order, the items, the payment, the shipment and the customer's review. These records are stored in operational systems that are designed for fast daily transactions, not for analysis. A manager who needs to compare regions, product categories or delivery performance over several months must therefore combine many tables by hand, and the result depends on who does the work. Inmon describes the data warehouse as the usual answer to this situation: a subject-oriented, integrated, time-variant and non-updatable collection of data that supports management decisions \cite{inmon_dw}.
+
+The cost of working without such a shared view is easy to show with our own data. The late-delivery rate of the same set of orders is 6.77\% when the delivered date is compared with the promised date at day level, and 8.11\% when the two timestamps are compared. The promised date is always stored at midnight, so the second definition marks every order delivered later on the promised day as late. Both numbers are ``correct'', but a meeting in which two people quote different figures for the same metric undermines trust in the data. Kimball and Ross list consistent information and credible data among the basic goals of a warehouse \cite{kimball_toolkit}; one agreed definition per measure is how a warehouse meets them.
+
+This project uses the public \textit{Brazilian E-Commerce Public Dataset by Olist} \cite{olist_dataset}. It contains nine tables describing 99{,}441 orders placed between September 2016 and October 2018, with 112{,}650 order items, 3{,}095 sellers, 32{,}951 products and 96{,}096 distinct customers located in all 27 Brazilian states. The raw tables are not ready for analysis. For example, a new \texttt{customer\_id} is issued for every order, one review identifier can belong to several orders, and the geolocation table holds about one million points for only 19{,}015 postal-code prefixes. A warehouse that cleans, integrates and documents these tables is therefore a prerequisite for any reliable dashboard or model.
 
 \subsection{Objectives and Scope}
 \label{sub:objectives}
-% ------------------------------------------------------------------
-% Owner: Cả nhóm
-% Mục đích: Mục tiêu đo được và phạm vi (giới hạn cửa sổ phân tích).
-% Lấy nội dung từ:
-%   - docs/business_rules.md (BR-W4: 2017-01-01 → 2018-08-31)
-%   - README.md (3 bài toán)
-% Cần có:
-%   [ ] 3--4 mục tiêu cụ thể
-%   [ ] Trong phạm vi / ngoài phạm vi (không có giá vốn, không có stream thời gian thực)
-% (Xoá khối comment này khi viết xong.)
-% ------------------------------------------------------------------
 
-\TODO{Objectives and scope (bullet list)}
+The aim of the project is to build an end-to-end data warehouse and decision support system (DSS) on the Olist data, and to show with working software how it supports three concrete management decisions. We pursue four objectives:
+
+\begin{enumerate}
+  \item[\textbf{O1}] \textbf{Warehouse.} Design and implement a layered dimensional warehouse (raw, staging, warehouse and serving layers) with documented business rules and automated tests.
+  \item[\textbf{O2}] \textbf{Decision support.} Provide, for each of three decision makers, a dashboard that describes what is happening and a model that suggests what to do.
+  \item[\textbf{O3}] \textbf{Evaluation.} Evaluate data quality, model quality and the usefulness of the recommendations, and state clearly where the data cannot support a conclusion.
+  \item[\textbf{O4}] \textbf{Reproducibility.} Make the whole pipeline runnable from a clean machine with a small number of commands.
+\end{enumerate}
+
+\noindent\textbf{In scope.} The nine e-commerce tables; a Kimball-style star schema; a Power BI application with eight report pages; and forecasting, clustering, classification and optimisation models stored in a separate schema. For time-series analysis and modelling we use the window from 1 January 2017 to 31 August 2018. It covers 99{,}092 orders (99.6\% of all orders) and gives 20 consecutive monthly observations; the months before and after the window contain very few orders (for example 329 orders in the whole of 2016 and 20 orders in September and October 2018). Data outside the window is still loaded into the warehouse.
+
+\noindent\textbf{Out of scope.} The Olist marketing-funnel dataset (we removed it because it describes only part of the sellers and would add dimensions that none of the three problems needs); cost and profit data, which the dataset does not contain; warehouse or courier records, which are also absent; and real-time streaming. The organisation and the decision makers described in this report are assumed roles built around the public data; we did not interview real managers.
 
 \subsection{Stakeholders and Decision Support System}
 \label{sub:stakeholders}
-% ------------------------------------------------------------------
-% Owner: Cả nhóm
-% Mục đích: Ai dùng hệ thống: Logistics Manager, Expansion/Commerce Manager, Category Manager (chi tiết ở chương 2).
-% Lấy nội dung từ:
-%   - docs/PROJECT_PLAN.md mục 1
-% Cần có:
-%   [ ] Bảng stakeholder × quyết định × sản phẩm cuối của hệ thống
-% (Xoá khối comment này khi viết xong.)
-% ------------------------------------------------------------------
 
-\TODO{Stakeholder table}
+The system serves three decision makers, one for each business problem. Table~\ref{tab:stakeholders} summarises who they are and what they receive; Chapter~\ref{sec:02_business_problem} defines each problem in detail.
 
-% \subsection{Contributions and Report Structure}
-% \label{sub:structure}
-% % ------------------------------------------------------------------
-% % Owner: Cả nhóm
-% % Mục đích: Đóng góp chính của nhóm và cấu trúc báo cáo (thay mục lặp 'Objective and Scope' của template).
-% % Lấy nội dung từ:
-% %   - Các chương 2--6
-% % Cần có:
-% %   [ ] 3--4 gạch đầu dòng đóng góp
-% %   [ ] Một đoạn: chương 2 nói gì, chương 3 nói gì ...
-% % (Xoá khối comment này khi viết xong.)
-% % ------------------------------------------------------------------
+\begin{table}[H]
+\centering
+\renewcommand{\arraystretch}{1.2}
+\small
+\begin{tabularx}{\textwidth}{l l X X}
+\toprule
+\textbf{Decision maker} & \textbf{Problem} & \textbf{Decision} & \textbf{What the system delivers} \\
+\midrule
+Logistics Manager & P1: late delivery by area & Where to place warehouses (hubs) and where to add couriers & Late-delivery dashboard; late-risk, hub-placement and courier-plan models \\
+Expansion (Commerce) Manager & P2: regional market & Which areas to develop next and by what action & Regional market dashboard; area forecast, segmentation and opportunity ranking \\
+Category Manager & P3: category demand & Which categories to grow, maintain, fix or review & Category dashboard; category forecast and portfolio classification \\
+\bottomrule
+\end{tabularx}
+\caption{Decision makers and the support the system provides to each of them.}
+\label{tab:stakeholders}
+\end{table}
 
-% \TODO{Contributions and roadmap of the report}
+We treat the three decisions as semi-structured problems in the sense of Gorry and Scott Morton \cite{gorry_scott_morton_1971}. Part of each problem can be solved by standard procedures, such as computing a late rate or solving a facility-location model, but the final choice also needs the manager's judgement about costs, risks and priorities that the data does not contain. We organise the support along the three phases of Simon's decision-making process \cite{simon_1960,turban_dss}. The dashboards support the \textit{intelligence} phase by showing where a problem exists. The models support the \textit{design} and \textit{choice} phases by generating and comparing alternatives, which the manager can adjust through what-if parameters. Following the classification used in our course, the application is a compound DSS: it is data-driven because it rests on a data warehouse, and model-driven because it also contains forecasting and optimisation models. In terms of analytics, the dashboards are descriptive and diagnostic, the forecasts are predictive, and the hub, courier and opportunity rankings are prescriptive. The system is meant to support the decision maker, not to replace them.
+
+\subsection{Contributions and Report Structure}
+\label{sub:structure}
+
+The main contributions of this work are:
+
+\begin{itemize}
+  \item a layered pipeline from raw files to Power BI in which every cleaning rule, key and measure is defined once, flagged rather than deleted when data is wrong, and checked by automated tests;
+  \item a dimensional design with eight fact tables and seven dimensions that includes a slowly changing dimension (Type 2), an accumulating snapshot, periodic snapshots and a factless fact;
+  \item three linked business problems (delivery quality, regional demand and product demand) that are answered from the same warehouse with a dashboard and a model each;
+  \item an evaluation that reports data-quality results, model results against simple baselines, and the limits of every recommendation.
+\end{itemize}
+
+The rest of the report is organised as follows. Chapter~\ref{sec:02_business_problem} defines the business problems, decision makers and expected goals. Chapter~\ref{sec:03_proposed_solution} presents the proposed solution: theoretical background, the dataset, the architecture, the warehouse design, the models, the KPI framework and the technology stack. Chapter~\ref{sec:04_application} describes the application we built. Chapter~\ref{sec:05_evaluation} evaluates the data, the models and the application against the goals of Chapter~\ref{sec:02_business_problem}. Chapter~\ref{sec:06_conclusion} concludes with limitations and future work. The appendices contain the teamwork report, the setup guide, dashboard details, the business rules and KPI dictionary, and the data dictionary.

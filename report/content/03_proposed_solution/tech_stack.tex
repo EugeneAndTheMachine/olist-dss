@@ -1,16 +1,30 @@
 \subsection{Technology Stack}
 \label{sub:tech_stack}
-% ------------------------------------------------------------------
-% Owner: Cả nhóm
-% Mục đích: Công nghệ đã dùng và lý do chọn (mục 'Technical Stacks' của template, gộp vào chương 3).
-% Lấy nội dung từ:
-%   - README.md (bảng dịch vụ)
-%   - pyproject.toml
-%   - docker/
-% Cần có:
-%   [ ] Bảng: lớp -- công nghệ -- phiên bản -- lý do chọn (Postgres, dbt, Airflow, Azurite, Python 3.11 + uv, Power BI)
-%   [ ] Phương án đã cân nhắc nhưng không chọn
-% (Xoá khối comment này khi viết xong.)
-% ------------------------------------------------------------------
 
-\TODO{Technology table with justification}
+The stack (Table~\ref{tab:stack}) uses open-source components that run on a laptop in containers, so that each team member can rebuild the whole system with the same commands, and cloud storage can be switched on with one configuration change.
+
+\begin{table}[H]
+\centering
+\renewcommand{\arraystretch}{1.2}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{2.2cm} >{\raggedright\arraybackslash}p{3.6cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Component} & \textbf{Technology} & \textbf{Role} & \textbf{Reason for choice} \\
+\midrule
+Containers & Docker Compose \cite{docker_compose} & Runs PostgreSQL, Azurite and, optionally, Airflow & Identical environment on all machines; one command to start \\
+Data lake & Azurite, Azure Blob Storage with Data Lake Storage Gen2 \cite{azurite} & Stores the original CSV files & Azurite emulates Azure Storage offline at no cost; the real service is a configuration switch \\
+Warehouse & PostgreSQL 16 \cite{postgres_docs} & Hosts all schemas from \texttt{raw} to \texttt{meta} & Mature, free relational engine with window functions; sufficient for about one million rows \\
+Transformation & dbt with the \texttt{dbt\_utils} package \cite{dbt_docs} & SQL models, tests, seeds and lineage documentation & Declarative tests and generated documentation for every layer \\
+Language and environment & Python 3.11 with \texttt{uv} & Ingestion, model training, utilities & Locked dependency versions give reproducible environments \\
+Orchestration & Apache Airflow \cite{airflow_docs} & Schedules and monitors the pipeline DAG & Explicit task dependencies, retries and a run history \\
+Automation & GNU Make & One command per step, including \texttt{make all} & Same entry point with or without Airflow \\
+Machine learning & LightGBM \cite{ke_lightgbm}, scikit-learn \cite{pedregosa_sklearn}, statsmodels \cite{seabold_statsmodels}, PuLP \cite{pulp} & Classification, clustering, forecasting, optimisation & Small, well-documented libraries that suit short series and tabular data \\
+Business intelligence & Power BI \cite{powerbi}, Import mode & Dashboards, DAX measures, what-if parameters & Required by the course; a read-only database role gives access to the \texttt{bi} schema only \\
+\bottomrule
+\end{tabularx}
+\caption{Technology stack and reasons for the choices. }
+\label{tab:stack}
+\end{table}
+
+Alternatives were considered and not chosen. MinIO was dropped as the local data lake because its community container image is no longer released, and Azurite provides the same object-storage interface with Azure compatibility. A cloud data warehouse would add cost without benefit at this data size, and a streaming layer is unnecessary for a static historical dataset, as discussed in Section~\ref{sub:theory}.

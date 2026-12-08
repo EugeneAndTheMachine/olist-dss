@@ -1,18 +1,82 @@
-\subsection{Analytics and Machine Learning Models}
+\subsection{Analytics and Decision-Support Models}
 \label{sub:analytics_ml}
-% ------------------------------------------------------------------
-% Owner: Cẩn (ML-1x), Hiếu (ML-2x), Vinh (ML-3x)
-% Mục đích: Mô hình/phân tích hỗ trợ quyết định cho từng bài toán và cách chuyển thành khuyến nghị.
-% Lấy nội dung từ:
-%   - ml/common/, ml/p1_logistics/, ml/p2_regional/, ml/p3_category/
-%   - docs/refactor_plan.md mục 6
-%   - docs/business_rules.md (BR-K4, BR-P2-5, BR-P3-4..P3-12)
-% Cần có:
-%   [ ] P1: ML-1a late risk, ML-1b hub placement (lưới 0,5 độ), ML-1c courier plan
-%   [ ] P2: ML-2a forecast, ML-2b segment, ML-2c opportunity
-%   [ ] P3: ML-3a category forecast, ML-3b portfolio (Pareto 80\% + dead band)
-%   [ ] Mỗi mô hình: đầu vào, đầu ra (bảng ml.*), khuyến nghị cho decision maker
-% (Xoá khối comment này khi viết xong.)
-% ------------------------------------------------------------------
 
-\TODO{Models per problem: inputs, outputs, recommendations}
+Each of the three managers receives one or more analytical models on top of the dashboards. The models are deliberately simple and each one is compared with a baseline. Table~\ref{tab:models} summarises them; all results are written to the \texttt{ml} schema and appear in Power BI next to the KPIs.
+
+\begin{table}[H]
+\centering
+\renewcommand{\arraystretch}{1.2}
+\small
+\begin{tabularx}{\textwidth}{l l X X X}
+\toprule
+\textbf{ID} & \textbf{Problem} & \textbf{Method} & \textbf{Baseline} & \textbf{Metric} \\
+\midrule
+ML-1a & Late-delivery risk & LightGBM classifier; label \texttt{is\_late} known only after delivery & Logistic regression & ROC-AUC, PR-AUC, recall at top 10\% \\
+ML-1b & Hub placement & Weighted k-means, then $p$-median integer program (PuLP), $k=1,\dots,8$ & k-means & Mean and 90th-percentile distance, demand within 300~km, predicted late rate \\
+ML-1c & Courier plan & Forecast of delivered orders per state $\times$ deliveries per courier per day (what-if) & none & Ranking by expected late orders \\
+ML-2a & Area forecast & ETS per state and region & Seasonal naive, moving average & MAPE, sMAPE on 3 test months \\
+ML-2b & Area segments & K-means ($k$ by silhouette) with rule-based labels & none & Silhouette \\
+ML-2c & Opportunity score & Weighted sum of normalised indicators; weights are what-if parameters & none & Sensitivity of the ranking to weights \\
+ML-3a & Category forecast & As ML-2a, per category group and top categories & As ML-2a & MAPE, sMAPE \\
+ML-3b & Portfolio classes & Growth--share with Pareto 80\% and a dead band; quality flag; HHI & none & Backtest of classes; sensitivity to thresholds \\
+\bottomrule
+\end{tabularx}
+\caption{Overview of the analytical models.}
+\label{tab:models}
+\end{table}
+
+\paragraph{Common protocol.}
+All models read from the \texttt{dw} and \texttt{bi} schemas. Data are split by time: training uses purchases from 2017-01 to 2018-05 and testing uses 2018-06 to 2018-08. Features use only information available before the purchase date, which prevents leakage; for example, the historical late rate of a seller is computed from earlier orders only, and the seller tier is the one valid on the purchase date. Every run writes append-only results with a \texttt{model\_run\_id} and a model version and is registered in \texttt{meta.model\_registry}. Because each monthly series has only about 20 points, simple models are the honest choice: complex forecasters would overfit, and a result that does not beat the seasonal-naive baseline is reported as such.
+
+\subsubsection{Problem 1: Logistics Manager}
+\paragraph{ML-1a: late-delivery risk.}
+A LightGBM classifier \cite{ke_lightgbm} predicts at purchase time whether an order will be late. Features include the seller--customer distance, the seller and customer states, the seller's earlier late rate and tier, the category group, weight and volume, freight, the promised lag, the month and the Black Friday week. The model has two roles: its feature importance quantifies how far distance and route explain lateness, which is the argument for or against new hubs, and it acts as the simulator for ML-1b.
+
+\paragraph{ML-1b: hub placement.}
+Hub placement is a facility-location problem (Figure~\ref{fig:hub}). Demand points are customer zip prefixes weighted by delivered orders (or alternatively by late orders), and candidate sites are the centres of $0.5^{\circ}$ grid cells that contain sellers or substantial demand. A weighted k-means run gives a fast baseline. The $p$-median model \cite{hakimi_1964} then selects $k$ sites from the candidates:
+\begin{equation}
+\min_{x,y}\ \sum_{i\in I}\sum_{j\in J} w_i\, d_{ij}\, x_{ij}
+\quad\text{s.t.}\quad
+\sum_{j\in J} y_j = k,\;\;
+\sum_{j\in J} x_{ij} = 1\ \ \forall i,\;\;
+x_{ij}\le y_j,\;\;
+x_{ij},y_j\in\{0,1\},
+\label{eq:pmedian}
+\end{equation}
+where $w_i$ is the weight of demand point $i$, $d_{ij}$ the distance between demand point $i$ and candidate site $j$, $y_j=1$ if a hub is opened at $j$, and $x_{ij}=1$ if $i$ is served from $j$. It is solved for $k=1,\dots,8$ with the PuLP library. Each scenario is evaluated by the mean and 90th-percentile distance, the share of demand within 300~km, and a \emph{predicted late rate} that re-scores the orders with ML-1a after replacing the seller--customer distance by the hub--customer distance.
+
+\NaviEdFigure{image/ch03/hub_workflow.png}{Hub-placement workflow, from demand points to a scenario table for the manager.}{fig:hub}
+
+Two assumptions are stated explicitly on the dashboard. First, goods are assumed to be pre-positioned at the hub, so the last-mile distance replaces the seller--customer distance. Second, the model minimises the weighted distance under these assumptions; it does not claim an optimal network, because costs, capacities and real road distances are not in the data.
+
+\paragraph{ML-1c: courier plan.}
+The number of delivered orders per state is forecast for the next three months with the method of ML-2a. Required couriers are the forecast daily deliveries divided by the number of deliveries a courier completes per day. The dataset has no courier data, so this productivity is a what-if parameter set by the manager. Areas are ranked by expected late orders, the forecast volume times the current late rate, and the share of delivery time spent in transit indicates whether extra couriers or seller action is the better remedy.
+
+\subsubsection{Problem 2: Expansion Manager}
+\paragraph{ML-2a and ML-2b: forecast and segments.}
+Monthly GMV and orders are forecast for each state and region with ETS \cite{hyndman_ets,hyndman_fpp3} and compared with a seasonal-naive and a moving-average baseline. The error is the mean absolute percentage error and its symmetric variant on the three test months:
+\begin{equation}
+\text{MAPE}=\frac{100}{n}\sum_{t=1}^{n}\frac{|y_t-\hat y_t|}{|y_t|},\qquad
+\text{sMAPE}=\frac{100}{n}\sum_{t=1}^{n}\frac{2\,|y_t-\hat y_t|}{|y_t|+|\hat y_t|}.
+\label{eq:mape}
+\end{equation}
+States are then grouped by k-means on standardised indicators from the last twelve months (market size, growth, average order value, customers per seller, local fulfilment share, late rate and delivery time), with $k$ chosen by the silhouette coefficient \cite{rousseeuw_1987}. Clusters are named by rules, for example \emph{core market}, \emph{underserved high demand}, \emph{emerging} and \emph{low priority}.
+
+\paragraph{ML-2c: opportunity score.}
+The ranking of areas combines four indicators in a weighted sum,
+\begin{equation}
+S_a=\sum_{k} w_k\,\tilde{x}_{a,k},\qquad \sum_k w_k=1,
+\label{eq:opportunity}
+\end{equation}
+where $\tilde{x}_{a,k}$ is indicator $k$ of area $a$ after normalisation: forecast growth, market size, supply gap (demand served by sellers outside the state) and the inverse of the late rate. \TODO{State the normalisation (for example min--max to $[0,1]$) and the default weights as implemented.} The weights are what-if parameters in Power BI, so the manager can see how the ranking changes, and the recommended action follows from the segment: recruit local sellers when the supply gap is large, add logistics capacity when lateness is high, or run a marketing push when penetration is low and service is good.
+
+\subsubsection{Problem 3: Category Manager}
+\paragraph{ML-3a and ML-3b: forecast and portfolio.}
+Category demand is forecast with the same models as ML-2a, per category group and for the largest categories; small categories fall back to the group forecast. The portfolio classification is a growth--share matrix \cite{henderson_1970} computed over the categories that qualify for ranking. A category has \emph{high share} if it belongs to the group of largest categories that together make up 80\% of GMV. Its growth counts as \emph{rising} above $+5\%$ and \emph{falling} below $-5\%$, and growth between these limits is \emph{stable}, which avoids reclassifying categories because of noise. The four classes are \emph{Grow} (high share, rising), \emph{Invest selectively} (low share, rising), \emph{Maintain} (high share, stable or falling) and \emph{Review} (low share, stable or falling). The thresholds are parameters stored with each run. \TODO{Decide the growth axis. The business rules propose relative growth, $g_{\text{rel}}=(1+g_{\text{cat}})/(1+g_{\text{platform}})-1$, over the last three months compared with the same months a year earlier, because the platform itself grew by 73.8\% year on year; the earlier plan uses the forecast growth from ML-3a. Describe only the chosen one.}
+
+Two further indicators accompany the class. A quality flag marks categories with a low average review score or a high late rate, so that quality is fixed before volume is pushed. Seller concentration is measured by the Herfindahl--Hirschman index \cite{rhoades_1993},
+\begin{equation}
+\text{HHI}_c=\sum_{s} \sigma_{s,c}^{2},
+\label{eq:hhi}
+\end{equation}
+where $\sigma_{s,c}$ is the share of seller $s$ in the GMV of category $c$; a high value means that few sellers dominate the category, which is a risk and an opportunity for seller recruitment.
