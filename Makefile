@@ -93,12 +93,13 @@ docs-serve: docs
 
 all: venv up ingest load-raw db-init dbt-deps seed build ml meta docs
 
+# Staging / dim build lại đầy đủ; fact_order_item, fact_order_fulfillment (tag incremental) chỉ xử lý dòng mới (BR-W13)
 replay: dbt-profile
 	@test -n "$(MONTH)" || (echo "Thiếu MONTH, ví dụ: make replay MONTH=2017-11" && exit 1)
 	$(PYTHON) -m scripts.replay_month --month $(MONTH)
 	$(PYTHON) -m ingestion.upload_to_lake
 	$(PYTHON) -m ingestion.load_raw
-	$(DBT) build --select tag:incremental+
+	$(DBT) build
 
 reset-db:
 	@read -p "Xoá toàn bộ schema raw/stg/dw/bi/ml/meta trong $(POSTGRES_DB)? Gõ 'yes': " ans && [ "$$ans" = "yes" ]

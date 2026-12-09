@@ -2,7 +2,16 @@
     C-W9: fact_order_fulfillment — Accumulating snapshot (grain: 1 đơn).
     5 vai trò ngày được điền dần (purchase, approved, carrier, delivered, estimated); mốc chưa xảy ra → date_key = -1.
     Rules: BR-W2, BR-W5, BR-W6, BR-W11, BR-O2, BR-O3, BR-O4, BR-K2, BR-P1-1 (docs/business_rules.md).
+    BR-W13 (D8): incremental delete+insert theo order_id; chỉ xử lý đơn có dòng stg_orders mới hơn lần nạp gần nhất
+    (replay nạp lại đơn cùng item / review). _dw_loaded_at giữ thời điểm đơn vào kho lần đầu, _dw_updated_at là
+    lần cập nhật gần nhất (đúng nghĩa accumulating snapshot).
 -#}
+{{ config(
+    materialized='incremental',
+    unique_key='order_id',
+    incremental_strategy='delete+insert',
+    tags=['incremental'],
+) }}
 with orders as (
     select * from {{ ref('stg_orders') }}
 ),
@@ -65,7 +74,12 @@ final as (
         round({{ haversine_km('sg.latitude', 'sg.longitude', 'cg.latitude', 'cg.longitude') }}::numeric, 1)
             as seller_customer_distance_km,
         j._dq_issue,
+        j._loaded_at as _src_loaded_at,
+        {% if is_incremental() -%}
+        coalesce(prev._dw_loaded_at, current_timestamp) as _dw_loaded_at,
+        {%- else -%}
         current_timestamp as _dw_loaded_at,
+        {%- endif %}
         current_timestamp as _dw_updated_at
     from joined as j
     left join {{ ref('dim_customer') }} as c on j.customer_unique_id = c.customer_unique_id
@@ -75,6 +89,10 @@ final as (
         and j.order_purchase_timestamp::date between s.valid_from and s.valid_to
     left join {{ ref('dim_geography') }} as sg on s.seller_geo_key = sg.geo_key
     left join {{ ref('dim_order_status') }} as st on j.order_status = st.order_status
+    {% if is_incremental() -%}
+    left join {{ this }} as prev on prev.order_id = j.order_id
+    where j._loaded_at > (select max(_src_loaded_at) from {{ this }})
+    {%- endif %}
 )
 
 select * from final

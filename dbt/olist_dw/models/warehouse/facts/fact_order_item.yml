@@ -62,3 +62,5 @@ models:
         description: "item_price + freight_value."
       - name: item_count
         description: "Luôn 1, để cộng số item."
+      - name: _src_loaded_at
+        description: "max(_loaded_at) của dòng stg_order_items và stg_orders; watermark của incremental (BR-W13)."

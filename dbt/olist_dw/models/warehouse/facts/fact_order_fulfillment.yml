@@ -108,6 +108,8 @@ models:
         description: "Khoảng cách đường chim bay Haversine (km) giữa tâm zip seller và zip khách (BR-P1-1) — non-additive"
       - name: _dq_issue
         description: "Cờ lỗi mốc thời gian kế thừa từ stg_orders (BR-O4)"
+      - name: _src_loaded_at
+        description: "_loaded_at của dòng stg_orders; watermark của incremental (BR-W13)."
       - name: _dw_loaded_at
         description: "Thời điểm nạp dòng vào warehouse"
       - name: _dw_updated_at
