@@ -784,7 +784,7 @@ Không có measure: **đếm dòng = số listing đang hoạt động** → đ�
 4. **Review**: chỉ `Is Latest For Order = TRUE`.
 5. **Ngày mặc định = ngày mua**.
 
-Giá trị tham chiếu (toàn bộ dữ liệu, không lọc): GMV 13 494 400,74 · Orders 98 207 · AOV 137,41 · Late rate 6,77% ·
+Giá trị tham chiếu (toàn bộ dữ liệu, không lọc): GMV 13 494 400,74 · Orders 98 199 · AOV 137,42 · Late rate 6,77% ·
 Dispatch late rate 9,06% · Avg delivery 12,56 ngày (hứa 23,77) · Avg review 4,086 · Lead conversion 10,53%.
 
 ---
