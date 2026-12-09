@@ -287,12 +287,15 @@ stg → dw, tổng tiền giữa các layer). Danh sách cụ thể làm cùng t
 
 ---
 
-## 11. Incremental load & replay (SHOULD)
+## 11. Incremental load & replay (BR-W13)
 
-- Mặc định: full refresh.
-- Replay (`scripts/replay_month.py`, chưa hiện thực): tách các dòng nguồn có purchase month = tháng chỉ định →
-  ghi vào landing với extract_date mới → `load_raw` append với `_batch_id` mới → `dbt build --select tag:incremental+`.
-  Model nào incremental quyết định khi làm lại warehouse.
+- `fact_order_item` và `fact_order_fulfillment` là model `incremental` (delete+insert, tag `incremental`), watermark
+  `_src_loaded_at` lấy từ `_loaded_at` của staging. Staging, dim và fact tổng hợp build lại đầy đủ mỗi lần.
+- Replay: `make replay MONTH=2018-07` → `scripts/replay_month.py` tách đơn của tháng (cùng items, payments, reviews,
+  customers) từ bản trích xuất đầy đủ mới nhất → ghi landing `extract_date=<hôm nay>-replay-<tháng>-<giờ>` →
+  `upload_to_lake` → `load_raw` (batch mới) → `dbt build`. Fact incremental chỉ xử lý lại các dòng đó.
+- Kiểm tra: số dòng `INSERT` của hai fact = số item / đơn của tháng; tổng GMV, số đơn và test đối soát không đổi.
+- Giới hạn: raw đã có đủ lịch sử nên replay mô phỏng bản cập nhật của nguồn, không thêm đơn mới.
 
 ---
 

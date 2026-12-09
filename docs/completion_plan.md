@@ -50,9 +50,9 @@
 - [x] Test: không chồng khoảng, 1 phiên bản hiện hành / seller, fact tra đúng 1 phiên bản (`make build` PASS 356/356; 12 341 phiên bản)
 
 ### Bước 4 — Replay & incremental
-- [ ] `scripts/replay_month.py` (`--month`, `--cutoff`)
-- [ ] 2 fact D8 sang incremental + tag
-- [ ] Demo: load đến 2018-06 → `make replay MONTH=2018-07` → test đối soát xanh
+- [x] `scripts/replay_month.py` (`--month`; bỏ `--cutoff`: lake đã có bản đầy đủ, `load_raw` nạp mọi thư mục → replay nạp lại tháng thành batch mới, kiểm tra idempotent)
+- [x] 2 fact D8 sang incremental + tag; `make replay` đổi sang `dbt build` đầy đủ (selector cũ không build lại staging / dim)
+- [x] Demo `make replay MONTH=2018-07`: INSERT 7 092 item / 6 292 đơn, tổng không đổi, PASS 356/356
 
 ### Bước 5 — Báo cáo (phần không cần Power BI)
 - [ ] TODO Ch.2–3 (73,8%, ngưỡng P3, ML-2c, trục growth P3, số đơn)
