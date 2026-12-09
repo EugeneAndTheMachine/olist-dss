@@ -423,7 +423,7 @@ Quy tắc: số xuất hiện ≥ 2 nơi trong báo cáo phải lấy từ **m�
 | Late rate (so ngày) vs (so timestamp) | 6.77% vs 8.11% | `dbt_transformation.md`, `kpi_dictionary.md` | Xác nhận |
 | Promise vs actual delivery | ~23.7 vs ~12.6 ngày | `refactor_plan.md`, `dbt_transformation.md` | Xác nhận |
 | Window coverage | 99.6% đơn trong 2017-01-01 → 2018-08-31 | notes | Xác nhận |
-| Orders KPI | **98,207** (`dbt_transformation.md`) **vs 98,199** (BR-P2-1) | hai tài liệu | **Mâu thuẫn → kiểm tra bằng SQL** |
+| Orders KPI | 98,199 (98,207 đơn bán, 8 đơn không có item nên không vào KPI Orders) | SQL 09/12 trên `fact_order_item`, `fact_order_fulfillment` | **Đã chốt (D1)** |
 | Dòng `fact_geo_month` | 78,245 | BR-P2-1 | Xác nhận khi build |
 | `dim_geography` | 19,177 zip + dòng `-1` | BR-W9 | Xác nhận |
 | Số model/test dbt | 60 / 269 / 334 (**thiết kế cũ**) | `dbt_transformation.md` | **Không dùng.** Lấy từ lần `dbt build` mới |
