@@ -3,21 +3,61 @@
     Quy ước (BR-CW4-0, khớp BR-CW8-1 / BR-CW10-1): khoảng đóng [valid_from, valid_to]; phiên bản đầu từ 1900-01-01,
     phiên bản hiện hành tới 9999-12-31; fact tra bằng ngày mua: purchase::date between valid_from and valid_to.
 
-    Bước 1 (PR này): mỗi seller 1 phiên bản, seller_tier = 'Not scored'.
-    Bước 2: thêm phiên bản theo tier (int_seller_month_metrics + seed seller_tier_rules). seller_key của phiên bản đầu
-    không đổi vì valid_from vẫn là 1900-01-01, nên fact không phải build lại khoá.
+    BR-CW4-1: tier xét cuối tháng M (int_seller_month_metrics, seed seller_tier_rules) có hiệu lực từ ngày đầu tháng
+    M+1, nên đơn mua trong một tháng chỉ thấy tier tính từ dữ liệu trước tháng đó. Các tháng liền nhau cùng tier gộp
+    thành 1 phiên bản. Phiên bản đầu 'Not scored' (1900-01-01 → trước tier đầu tiên) giữ seller_key như bước 1;
+    seller chưa từng bán chỉ có phiên bản này.
 -#}
-with versions as (
+with tier_effective as (
+    select
+        seller_id,
+        (month_date + interval '1 month')::date as effective_from,
+        seller_tier,
+        tier_rule_version
+    from {{ ref('int_seller_month_metrics') }}
+),
+
+changes as (
+    select
+        *,
+        lag(seller_tier) over (partition by seller_id order by effective_from) as prev_tier
+    from tier_effective
+),
+
+scored_versions as (
+    select seller_id, seller_tier, tier_rule_version, effective_from as valid_from
+    from changes
+    where prev_tier is null or prev_tier <> seller_tier
+),
+
+all_versions as (
     select
         s.seller_id,
-        s.seller_zip_prefix,
-        1 as version_no,
         'Not scored'::text as seller_tier,
         null::text as tier_rule_version,
-        '1900-01-01'::date as valid_from,
-        '9999-12-31'::date as valid_to,
-        1::smallint as is_current
+        '1900-01-01'::date as valid_from
     from {{ ref('stg_sellers') }} as s
+
+    union all
+
+    select seller_id, seller_tier, tier_rule_version, valid_from
+    from scored_versions
+),
+
+versions as (
+    select
+        v.seller_id,
+        s.seller_zip_prefix,
+        row_number() over (partition by v.seller_id order by v.valid_from)::int as version_no,
+        v.seller_tier,
+        v.tier_rule_version,
+        v.valid_from,
+        coalesce(
+            (lead(v.valid_from) over (partition by v.seller_id order by v.valid_from) - 1),
+            '9999-12-31'::date
+        ) as valid_to
+    from all_versions as v
+    join {{ ref('stg_sellers') }} as s on s.seller_id = v.seller_id
 )
 
 select
@@ -29,7 +69,7 @@ select
     v.tier_rule_version,
     v.valid_from,
     v.valid_to,
-    v.is_current
+    (v.valid_to = '9999-12-31'::date)::int::smallint as is_current
 from versions as v
 left join {{ ref('dim_geography') }} as g on g.zip_prefix = v.seller_zip_prefix
 

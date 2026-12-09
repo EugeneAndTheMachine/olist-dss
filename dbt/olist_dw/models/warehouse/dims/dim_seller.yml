@@ -4,8 +4,9 @@ models:
   - name: dim_seller
     description: >
       C-W4. 1 dòng = 1 phiên bản seller (SCD Type 2 trên seller_tier, BR-W10) + member -1. Khoảng hiệu lực đóng
-      [valid_from, valid_to]; fact tra theo ngày mua (BR-CW4-0). Hiện tại mỗi seller 1 phiên bản 'Not scored';
-      phiên bản theo tier thêm ở bước 2 mà không đổi contract.
+      [valid_from, valid_to]; fact tra theo ngày mua (BR-CW4-0). Phiên bản đầu 'Not scored' từ 1900-01-01; các
+      phiên bản sau theo tier xét cuối tháng (int_seller_month_metrics, seed seller_tier_rules), hiệu lực từ đầu
+      tháng sau (BR-CW4-1).
     data_tests:
       - dbt_utils.unique_combination_of_columns:
           combination_of_columns: [seller_id, valid_from]
@@ -26,10 +27,12 @@ models:
               to: ref('dim_geography')
               field: geo_key
       - name: seller_tier
-        description: "Hạng seller trong phiên bản (thuộc tính SCD2). Bước 1: 'Not scored'."
-        data_tests: [not_null]
+        description: "Hạng seller trong phiên bản (thuộc tính SCD2): Gold / Silver / Bronze / Inactive; 'Not scored' trước tier đầu tiên; 'Unknown' cho member -1."
+        data_tests:
+          - not_null
+          - accepted_values: {values: ['Gold', 'Silver', 'Bronze', 'Inactive', 'Not scored', 'Unknown']}
       - name: tier_rule_version
-        description: "Phiên bản bộ ngưỡng tier (seed seller_tier_rules, bước 2); null ở bước 1."
+        description: "Phiên bản bộ ngưỡng tier (seed seller_tier_rules); null ở phiên bản 'Not scored'."
       - name: valid_from
         description: "Ngày bắt đầu hiệu lực (tính cả ngày này)."
         data_tests: [not_null]

@@ -44,10 +44,10 @@
 - [x] Thêm `rule_logistics` (P1) vào `ml/recommendations.py`; `make build` PASS 342/342, 83 đề xuất (logistics 11, expansion 23, category 49)
 
 ### Bước 3 — SCD2 `dim_seller` bước 2
-- [ ] Profiling GMV seller → ngưỡng D7
-- [ ] `int_seller_month_metrics`, seed `seller_tier_rules`
-- [ ] `dim_seller` sinh phiên bản khi tier đổi (phiên bản đầu giữ `valid_from = 1900-01-01`)
-- [ ] Test: không chồng khoảng, 1 phiên bản hiện hành / seller, fact tra đúng 1 phiên bản
+- [x] Profiling GMV seller → ngưỡng D7
+- [x] `int_seller_month_metrics`, seed `seller_tier_rules`
+- [x] `dim_seller` sinh phiên bản khi tier đổi (phiên bản đầu giữ `valid_from = 1900-01-01`)
+- [x] Test: không chồng khoảng, 1 phiên bản hiện hành / seller, fact tra đúng 1 phiên bản (`make build` PASS 356/356; 12 341 phiên bản)
 
 ### Bước 4 — Replay & incremental
 - [ ] `scripts/replay_month.py` (`--month`, `--cutoff`)

@@ -1,0 +1,27 @@
+version: 2
+
+models:
+  - name: int_seller_month_metrics
+    description: "BR-CW4-1: seller × tháng (từ tháng bán đầu tiên tới analysis_end) với GMV, đơn giao / trễ, cửa sổ 3 tháng và tier xét cuối tháng. Nguồn SCD2 của dim_seller."
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns: [seller_id, month_date]
+    columns:
+      - name: seller_id
+        data_tests: [not_null]
+      - name: month_date
+        description: "Ngày đầu tháng xét tier."
+        data_tests: [not_null]
+      - name: gmv_3m
+        description: "Σ GMV đơn bán 3 tháng (tháng mua), BRL."
+      - name: delivered_3m
+        description: "Số đơn khách nhận trong 3 tháng (theo tháng nhận hàng)."
+      - name: late_rate_3m
+        description: "late_3m / delivered_3m; null khi không có đơn giao."
+      - name: seller_tier
+        description: "Tier sau khi xét hạ bậc."
+        data_tests:
+          - not_null
+          - accepted_values: {values: ['Gold', 'Silver', 'Bronze', 'Inactive']}
+      - name: is_demoted
+        description: "1 khi bị hạ 1 bậc do late rate."
