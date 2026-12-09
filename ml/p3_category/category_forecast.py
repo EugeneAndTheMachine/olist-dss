@@ -12,7 +12,7 @@ import logging
 import numpy as np
 import pandas as pd
 
-from ml.common.forecasting import BASELINES, MODELS, fit_predict, rolling_origin, smape
+from ml.common.forecasting import BASELINES, MODELS, fit_predict, rolling_origin, smape, smape_by
 from ml.common.registry import ModelRun, new_run, register, tag_output
 from ml.common.db import append_df
 
@@ -70,9 +70,7 @@ def select_models(series: list[dict]) -> tuple[dict[str, str], pd.DataFrame, pd.
         bt = rolling_origin(train, ORIGINS, HORIZON, MODELS)
         rows.append(bt.assign(category_level=s["category_level"], category_code=s["category_code"]))
     val = pd.concat(rows, ignore_index=True)
-    per_series = val.groupby(["category_level", "category_code", "model"]).apply(
-        lambda d: smape(d["y"], d["yhat"]), include_groups=False
-    ).rename("smape").reset_index()
+    per_series = smape_by(val, ["category_level", "category_code", "model"]).reset_index()
     by_level = per_series.groupby(["category_level", "model"])["smape"].mean().unstack()
     chosen = by_level.idxmin(axis=1).to_dict()
     return chosen, by_level, val

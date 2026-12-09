@@ -28,7 +28,7 @@ from sqlalchemy import text
 
 from ingestion.config import get_settings, setup_logging
 from ml.common.db import append_df, get_engine, read_sql
-from ml.common.forecasting import BASELINES, MODELS, fit_predict, rolling_origin, smape
+from ml.common.forecasting import BASELINES, MODELS, fit_predict, rolling_origin, smape, smape_by
 from ml.common.registry import new_run, register, tag_output
 from ml.p1_logistics import ensure_p1_tables
 
@@ -199,12 +199,7 @@ def run() -> dict[str, Any]:
             )
 
     bt_all = pd.concat(bt_frames, ignore_index=True)
-    bt_per_state = (
-        bt_all.groupby(["state_code", "model"])
-        .apply(lambda d: smape(d["y"], d["yhat"]), include_groups=False)
-        .rename("smape")
-        .reset_index()
-    )
+    bt_per_state = smape_by(bt_all, ["state_code", "model"]).reset_index()
     val_smape_median = bt_per_state.groupby("model")["smape"].median().round(4).to_dict()
 
     holdout_df = pd.DataFrame(holdout_rows)

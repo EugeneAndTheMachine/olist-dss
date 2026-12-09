@@ -65,10 +65,10 @@
 - [x] Cập nhật trạng thái trong `README.md`
 
 ### Bước 6 — Kiểm tra cuối & dọn repo
-- [ ] `make reset-db` → `make all` xanh; `ml.recommendations` có `logistics`, `expansion`, `category`
-- [ ] Chạy DAG Airflow 1 lần
-- [ ] Đóng PR #1, #2, issue #15, #16; xoá nhánh cũ
-- [ ] Build LaTeX, không còn `\TODO` ngoài phần Power BI
+- [x] `make reset-db` → `make all` xanh trên DB trống (3 phút 4 giây; PASS 379/379); `ml.recommendations` có `logistics` 11, `expansion` 23, `category` 49
+- [x] Chạy DAG Airflow: thành công 13/13 task (≈ 3 phút 21 giây), 13 dòng success trong `meta.etl_run_log`. Đã sửa 2 lỗi lộ ra khi chạy: DAG thiếu `max_active_runs=1` (run lịch + run tay giẫm nhau ở `dbt build`), và `groupby.apply(include_groups=...)` không chạy trên pandas 2.1 của image Airflow (thay bằng `smape_by`)
+- [x] Đóng PR #1, #2, issue #15, #16; xoá 13 nhánh đã merge (giữ 9 nhánh chưa merge để nhóm xem)
+- [x] Build LaTeX: 45 trang, không còn tham chiếu hỏng; `\TODO` chỉ còn ở phần Power BI và 3 mục A1 cần nhóm chốt
 
 ## C. Lịch gợi ý
 
