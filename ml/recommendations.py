@@ -64,7 +64,99 @@ def rule_category() -> pd.DataFrame:
     )
 
 
+COURIER_TOP_STATES = 10  # P1: đề xuất tăng năng lực cho 10 bang ưu tiên cao nhất
+HUB_TARGET_WITHIN_300KM = 0.70  # P1: số hub nhỏ nhất đạt ≥ 70% cầu trong 300 km
+
+
+def rule_logistics() -> pd.DataFrame:
+    """P1: (a) top bang theo courier plan (ML-1c), hành động = recommended focus; (b) kịch bản hub p-median nhỏ nhất
+    phủ ≥ 70% cầu trong 300 km (ML-1b)."""
+    frames = []
+    if relation_exists("bi.v_courier_plan"):
+        cp = read_sql(
+            """
+            select "State Code" as state_code, min("Priority Rank") as priority_rank,
+                   avg("Courier Priority Score") as score, min("Recommended Focus") as focus,
+                   sum("Forecast Delivered Orders") as fc_orders, avg("Current Late Rate") as late_rate,
+                   min("Model Version") as model_version
+            from bi.v_courier_plan
+            group by 1
+            """
+        )
+        cp = cp[cp["priority_rank"] <= COURIER_TOP_STATES]
+        frames.append(pd.DataFrame({
+            "decision_maker": "logistics",
+            "subject_type": "state",
+            "subject_id": cp["state_code"],
+            "action": cp["focus"],
+            "rationale": "courier priority rank " + cp["priority_rank"].astype(int).astype(str)
+            + "; forecast " + cp["fc_orders"].round().astype(int).astype(str) + " delivered orders in 3 months"
+            + "; late rate " + (cp["late_rate"] * 100).round(1).astype(str) + "%",
+            "score": cp["score"],
+            "source_version": cp["model_version"],
+        }))
+    if relation_exists("bi.v_hub_scenario"):
+        hub = read_sql(
+            """
+            select "Scenario ID" as scenario_id, "Hub Count (k)" as k, "Avg Distance (km)" as avg_km,
+                   "Demand Within 300km Share" as within_300, "Predicted Late Rate" as late_rate,
+                   "Model Version" as model_version
+            from bi.v_hub_scenario
+            where "Method" = 'p_median_milp' and "Demand Within 300km Share" >= :target
+            order by "Hub Count (k)"
+            limit 1
+            """,
+            {"target": HUB_TARGET_WITHIN_300KM},
+        )
+        frames.append(pd.DataFrame({
+            "decision_maker": "logistics",
+            "subject_type": "hub_scenario",
+            "subject_id": hub["scenario_id"],
+            "action": "Open " + hub["k"].astype(str) + " fulfilment hubs",
+            "rationale": "smallest p-median scenario with ≥ 70% demand within 300 km ("
+            + (hub["within_300"] * 100).round(1).astype(str) + "%); avg distance "
+            + hub["avg_km"].round().astype(int).astype(str) + " km; predicted late rate "
+            + (hub["late_rate"] * 100).round(2).astype(str) + "%",
+            "score": hub["within_300"],
+            "source_version": hub["model_version"],
+        }))
+    frames = [f for f in frames if not f.empty]
+    if not frames:
+        logger.info("Chưa có output P1, bỏ qua rule logistics")
+        return pd.DataFrame(columns=COLUMNS)
+    return pd.concat(frames, ignore_index=True)
+
+
+def rule_area() -> pd.DataFrame:
+    """P2: một đề xuất cho mỗi bang được xếp hạng (BR-P2-11), từ run p2_area_opportunity mới nhất."""
+    view = "bi.v_area_opportunity"
+    if not relation_exists(view):
+        logger.info("%s chưa có, bỏ qua rule area", view)
+        return pd.DataFrame(columns=COLUMNS)
+    df = read_sql(
+        f"""
+        select state_code, segment, recommended_action, opportunity_score, rank, top_drivers, model_version
+        from {view}
+        where low_volume_flag = 0
+        """
+    )
+    return pd.DataFrame(
+        {
+            "decision_maker": "expansion",
+            "subject_type": "state",
+            "subject_id": df["state_code"],
+            "action": df["recommended_action"],
+            "rationale": "rank " + df["rank"].astype(int).astype(str) + "; segment " + df["segment"]
+            + "; drivers: " + df["top_drivers"],
+            "score": df["opportunity_score"],
+            "source_version": df["model_version"],
+        }
+    )
+
+
 RULES: dict[str, Callable[[], pd.DataFrame]] = {
+    "logistics": rule_logistics,
+    "expansion": rule_area,
     "category": rule_category,
 }
 

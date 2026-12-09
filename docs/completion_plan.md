@@ -32,15 +32,16 @@
 - [x] Chốt luôn 28 rule dùng chung còn "chờ consumer" (09/12)
 
 ### Bước 2 — ML P2
-- [ ] `docker/postgres/init/03_ml_p2.sql`: `area_forecast`, `area_segment`, `area_opportunity`
-- [ ] `ml/p2_regional/features.py`: panel khu vực × tháng, điền 0
-- [ ] `forecast.py` (ML-2a, D4): backtest `rolling_origin` 3 tháng cuối, chọn model theo sMAPE, khoảng từ sai số backtest
-- [ ] `segment.py` (ML-2b, D5): 8 feature 12 tháng, nhãn cụm bằng rule
-- [ ] `opportunity.py` (ML-2c, D6): điểm, rank, `recommended_action`, `top_drivers`
-- [ ] `run_all.py`, target `ml-p2`, task `ml_p2`
-- [ ] `_sources_ml_p2.yml`, `v_area_forecast`, `v_area_segment`, `v_area_opportunity` (+ YAML, test)
-- [ ] `rule_area` (`decision_maker = 'expansion'`) trong `ml/recommendations.py`
-- [ ] BR-P2-9+ trong `business_rules.md`; lưu số liệu đánh giá cho báo cáo
+- [x] `docker/postgres/init/03_ml_p2.sql`: `area_forecast`, `area_segment`, `area_opportunity`
+- [x] `ml/p2_regional/features.py`: panel khu vực × tháng, điền 0
+- [x] `forecast.py` (ML-2a, D4): backtest `rolling_origin` 3 tháng cuối, chọn model theo sMAPE, khoảng từ sai số backtest
+- [x] `segment.py` (ML-2b, D5): 8 feature 12 tháng, nhãn cụm bằng rule
+- [x] `opportunity.py` (ML-2c, D6): điểm, rank, `recommended_action`, `top_drivers`
+- [x] `run_all.py`, target `ml-p2`, task `ml_p2`
+- [x] `_sources_ml_p2.yml`, `v_area_forecast`, `v_area_segment`, `v_area_opportunity` (+ YAML, test)
+- [x] `rule_area` (`decision_maker = 'expansion'`) trong `ml/recommendations.py`
+- [x] BR-P2-9…11, BR-P1-2 trong `business_rules.md`; số liệu đánh giá nằm ở `meta.model_registry`
+- [x] Thêm `rule_logistics` (P1) vào `ml/recommendations.py`; `make build` PASS 342/342, 83 đề xuất (logistics 11, expansion 23, category 49)
 
 ### Bước 3 — SCD2 `dim_seller` bước 2
 - [ ] Profiling GMV seller → ngưỡng D7

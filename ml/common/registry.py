@@ -9,6 +9,7 @@ Cách dùng:
 from __future__ import annotations
 
 import json
+import math
 import uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
@@ -36,6 +37,17 @@ def tag_output(df: pd.DataFrame, run: ModelRun) -> pd.DataFrame:
     return df.assign(model_run_id=run.model_run_id, model_version=run.model_version)
 
 
+def _json_safe(value: Any) -> Any:
+    """NaN / ±inf → None (jsonb của Postgres không nhận NaN), đệ quy qua dict / list."""
+    if isinstance(value, dict):
+        return {k: _json_safe(v) for k, v in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [_json_safe(v) for v in value]
+    if isinstance(value, float) and not math.isfinite(value):
+        return None
+    return value
+
+
 def register(run: ModelRun, train_window: str, params: dict[str, Any], metrics: dict[str, Any]) -> None:
     with get_engine().begin() as conn:
         conn.execute(
@@ -53,7 +65,7 @@ def register(run: ModelRun, train_window: str, params: dict[str, Any], metrics: 
                 "model_version": run.model_version,
                 "trained_at": run.trained_at,
                 "train_window": train_window,
-                "params": json.dumps(params, default=str),
-                "metrics": json.dumps(metrics, default=str),
+                "params": json.dumps(_json_safe(params), default=str),
+                "metrics": json.dumps(_json_safe(metrics), default=str),
             },
         )
