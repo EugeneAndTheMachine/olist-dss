@@ -1,0 +1,39 @@
+version: 2
+
+models:
+  - name: v_area_forecast
+    description: "Power BI trang 5: dự báo ML-2a của run mà p2_area_opportunity mới nhất đã dùng. is_backtest = 1 là dự báo 2018-06..08 từ train đến 2018-05, có actual để so; is_backtest = 0 là 2018-09..11."
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns: [month, geo_level, geo_code, metric, is_backtest]
+    columns:
+      - name: month_date_key
+        description: "Nối v_dim_date (ngày đầu tháng)."
+        data_tests:
+          - relationships: {to: ref('dim_date'), field: date_key}
+      - name: geo_level
+        description: "state hoặc region."
+        data_tests:
+          - accepted_values: {values: ['state', 'region']}
+      - name: state_code
+        description: "Nối v_dim_state khi geo_level = state."
+        data_tests:
+          - relationships: {to: ref('v_dim_state'), field: state_code}
+      - name: region_name
+        description: "Tên vùng khi geo_level = region."
+      - name: metric
+        description: "gmv hoặc orders."
+        data_tests:
+          - accepted_values: {values: ['gmv', 'orders']}
+      - name: yhat
+        description: "Giá trị dự báo."
+      - name: yhat_lower
+        description: "Cận dưới khoảng danh nghĩa 80% (quantile 10% của actual / yhat ở rolling-origin); độ phủ thật trên test ghi ở meta.model_registry."
+      - name: yhat_upper
+        description: "Cận trên khoảng danh nghĩa 80%."
+      - name: actual
+        description: "Giá trị thực, chỉ có ở dòng backtest."
+      - name: is_sparse
+        description: "1 khi bang có tháng train < 10 đơn (BR-P2-9); dự báo bằng baseline."
+      - name: model_name
+        description: "Model dùng (baseline khi model chọn bằng validation không thắng baseline trên test)."

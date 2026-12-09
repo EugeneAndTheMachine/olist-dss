@@ -1,0 +1,22 @@
+version: 2
+
+models:
+  - name: v_area_segment
+    description: "Power BI trang 5: phân khúc bang của run ML-2b mà run p2_area_opportunity mới nhất đã dùng (BR-P2-10). Feature 12 tháng đến 2018-08."
+    columns:
+      - name: state_code
+        description: "Nối v_dim_state."
+        data_tests:
+          - unique
+          - not_null
+          - relationships: {to: ref('v_dim_state'), field: state_code}
+      - name: segment
+        description: "Core market / Established market / Emerging / Underserved / Low priority (gán theo tâm cụm)."
+        data_tests:
+          - not_null
+          - accepted_values: {values: ['Core market', 'Established market', 'Emerging', 'Underserved', 'Low priority']}
+      - name: cluster_id
+        description: "Cụm K-means (k chọn theo silhouette, ghi ở meta.model_registry)."
+        data_tests: [not_null]
+      - name: features_json
+        description: "Toàn bộ feature thô của bang, để truy vết."

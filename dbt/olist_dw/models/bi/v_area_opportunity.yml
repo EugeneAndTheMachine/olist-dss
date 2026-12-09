@@ -1,0 +1,45 @@
+version: 2
+
+models:
+  - name: v_area_opportunity
+    description: "Power BI trang 5 và ml/recommendations.py: kết quả p2_area_opportunity mới nhất (ML-2c), 1 dòng / bang. Chỉ số 12 tháng đến 2018-08; forecast growth 2018-09..11 so cùng kỳ 2017 (BR-P2-11)."
+    columns:
+      - name: state_code
+        description: "Nối v_dim_state; subject_id của v_recommendations (expansion)."
+        data_tests:
+          - unique
+          - not_null
+          - relationships: {to: ref('v_dim_state'), field: state_code}
+      - name: segment
+        description: "Phân khúc ML-2b (BR-P2-10)."
+        data_tests:
+          - not_null
+          - accepted_values: {values: ['Core market', 'Established market', 'Emerging', 'Underserved', 'Low priority']}
+      - name: recommended_action
+        description: "Hành động theo phân khúc; Monitor khi không xếp hạng (BR-P2-11)."
+        data_tests:
+          - not_null
+          - accepted_values: {values: ['Defend share', 'Recruit local sellers', 'Add logistics capacity', 'Marketing push', 'Monitor']}
+      - name: opportunity_score
+        description: "Σ w·c / Σ w, trọng số mặc định growth 0,30 · size 0,30 · supply gap 0,25 · on-time 0,15; null khi low_volume_flag = 1."
+      - name: rank
+        description: "Hạng theo opportunity_score (1 = cao nhất); null khi không xếp hạng."
+      - name: top_drivers
+        description: "Hai thành phần đóng góp nhiều nhất vào điểm."
+      - name: forecast_growth
+        description: "Σ yhat GMV 2018-09..11 / Σ GMV 2017-09..11 − 1; null khi < 30 đơn ở cửa sổ gốc."
+      - name: supply_gap_share
+        description: "1 − GMV local / GMV (tỷ lệ GMV do seller ngoài bang phục vụ)."
+      - name: c_growth
+        description: "Thành phần growth chuẩn hoá min–max sau khi chặn phân vị 5–95%; dùng cho what-if trong Power BI."
+      - name: c_size
+        description: "log(GMV 12 tháng) chuẩn hoá min–max."
+      - name: c_supply_gap
+        description: "supply_gap_share chuẩn hoá min–max."
+      - name: c_ontime
+        description: "1 − late rate chuẩn hoá min–max."
+      - name: low_volume_flag
+        description: "1 khi < 20 đơn 12 tháng hoặc không tính được forecast growth: không chấm điểm, không xếp hạng."
+        data_tests:
+          - not_null
+          - accepted_values: {values: [0, 1]}

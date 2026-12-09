@@ -1,0 +1,13 @@
+version: 2
+
+sources:
+  - name: ml_p2
+    description: "Output ML của P2 (DDL: docker/postgres/init/03_ml_p2.sql, áp bằng make db-init); chỉ ml/p2_regional ghi, append-only theo model_run_id."
+    schema: ml
+    tables:
+      - name: area_forecast
+        description: "ML-2a: dự báo GMV và số đơn 3 tháng theo bang / vùng, kèm dòng backtest 2018-06..08."
+      - name: area_segment
+        description: "ML-2b: phân khúc bang (K-means + nhãn theo rule)."
+      - name: area_opportunity
+        description: "ML-2c: điểm cơ hội, hạng và hành động đề xuất theo bang."
