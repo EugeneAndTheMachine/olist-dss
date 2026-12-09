@@ -1,0 +1,5 @@
+rule_version,tier,tier_order,min_gmv_3m,demote_late_rate,demote_min_delivered
+v1,Gold,1,1900,0.15,10
+v1,Silver,2,500,0.15,10
+v1,Bronze,3,0.01,0.15,10
+v1,Inactive,4,0,0.15,10
