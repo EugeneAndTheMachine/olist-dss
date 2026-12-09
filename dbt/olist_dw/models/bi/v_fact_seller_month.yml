@@ -1,0 +1,12 @@
+version: 2
+
+models:
+  - name: v_fact_seller_month
+    description: "Power BI: fact_seller_month trong cửa sổ phân tích (BR-W14). Seller active = DISTINCTCOUNT(seller_id), không cộng theo tháng."
+    columns:
+      - name: seller_key
+        description: "Nối v_dim_seller (tier của tháng)."
+        data_tests: [not_null]
+      - name: month_date_key
+        description: "Nối v_dim_date."
+        data_tests: [not_null]

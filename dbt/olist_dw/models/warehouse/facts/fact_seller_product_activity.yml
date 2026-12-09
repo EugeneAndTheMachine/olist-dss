@@ -1,0 +1,26 @@
+version: 2
+
+models:
+  - name: fact_seller_product_activity
+    description: "Factless fact: 1 dòng / seller × sản phẩm × tháng mua có bán (BR-W14). Không có measure; đếm dòng để đo độ phủ assortment."
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns: [seller_key, product_key, month_date_key]
+    columns:
+      - name: month_date_key
+        description: "Ngày đầu tháng mua → dim_date."
+        data_tests:
+          - not_null
+          - relationships: {to: ref('dim_date'), field: date_key}
+      - name: seller_key
+        description: "Phiên bản SCD2 của seller trong tháng."
+        data_tests:
+          - not_null
+          - relationships: {to: ref('dim_seller'), field: seller_key}
+      - name: product_key
+        description: "Sản phẩm → dim_product (category qua dim_category)."
+        data_tests:
+          - not_null
+          - relationships: {to: ref('dim_product'), field: product_key}
+      - name: seller_id
+        description: "Degenerate: mã seller, để đếm seller không tách theo phiên bản."

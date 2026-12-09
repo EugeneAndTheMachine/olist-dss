@@ -1,0 +1,44 @@
+version: 2
+
+models:
+  - name: fact_seller_month
+    description: "Periodic snapshot: 1 dòng / seller × tháng mua có bán (BR-W14). Measure cộng được theo tháng và theo seller; orders_sold không cộng được lên cấp sàn vì đơn nhiều seller được đếm cho từng seller."
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns: [seller_id, month_date_key]
+    columns:
+      - name: month_date_key
+        description: "Ngày đầu tháng mua (YYYYMM01) → dim_date."
+        data_tests:
+          - not_null
+          - relationships: {to: ref('dim_date'), field: date_key}
+      - name: seller_key
+        description: "Phiên bản SCD2 của seller trong tháng (tier của tháng)."
+        data_tests:
+          - not_null
+          - relationships: {to: ref('dim_seller'), field: seller_key}
+      - name: seller_geo_key
+        description: "Zip seller → dim_geography."
+        data_tests:
+          - relationships: {to: ref('dim_geography'), field: geo_key}
+      - name: seller_id
+        description: "Degenerate: mã seller."
+        data_tests: [not_null]
+      - name: orders_sold
+        description: "Số đơn bán có item của seller."
+      - name: items_sold
+        description: "Số item bán."
+      - name: gmv
+        description: "Σ item_price (BRL), cùng định nghĩa KPI GMV."
+      - name: freight
+        description: "Σ freight_value (BRL)."
+      - name: delivered_orders
+        description: "Số đơn của seller đã giao (cờ cấp đơn của fact_order_fulfillment)."
+      - name: late_orders
+        description: "Số đơn của seller giao trễ."
+      - name: dispatch_late_orders
+        description: "Số đơn bàn giao carrier trễ hạn shipping_limit_date."
+      - name: _seller_versions
+        description: "Số phiên bản seller trong tháng; phải luôn = 1 (SCD2 đổi đầu tháng)."
+        data_tests:
+          - accepted_values: {values: [1]}

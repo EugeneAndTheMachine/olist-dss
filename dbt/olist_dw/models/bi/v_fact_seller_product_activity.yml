@@ -1,0 +1,9 @@
+version: 2
+
+models:
+  - name: v_fact_seller_product_activity
+    description: "Power BI: factless fact seller × sản phẩm × tháng (BR-W14); đếm dòng / DISTINCTCOUNT để đo độ phủ assortment."
+    columns:
+      - name: product_key
+        description: "Nối v_dim_product."
+        data_tests: [not_null]
