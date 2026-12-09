@@ -92,6 +92,18 @@ def smape(y, yhat) -> float:
     return float(err.mean())
 
 
+def smape_by(df: pd.DataFrame, keys: list[str], y: str = "y", yhat: str = "yhat") -> pd.Series:
+    """sMAPE theo nhóm, cùng quy ước với smape(): cặp có NaN bị bỏ, cặp 0/0 tính lỗi 0, nhóm toàn NaN → NaN.
+
+    Tính vector hoá (không dùng groupby.apply) để chạy được cả pandas 2.1 (image Airflow) lẫn pandas ≥ 2.2.
+    """
+    a, f = df[y].astype(float), df[yhat].astype(float)
+    denom = a.abs() + f.abs()
+    err = (2 * (a - f).abs() / denom.where(denom != 0)).where(denom != 0, 0.0)
+    err = err.where(a.notna() & f.notna())
+    return err.groupby([df[k] for k in keys]).mean().rename("smape")
+
+
 def rolling_origin(series: pd.Series, origins, horizon: int, models=MODELS) -> pd.DataFrame:
     """Backtest rolling-origin.
 

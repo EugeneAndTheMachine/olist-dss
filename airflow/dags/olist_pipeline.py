@@ -81,6 +81,8 @@ with DAG(
     start_date=datetime(2026, 10, 1),
     schedule="@daily",
     catchup=False,
+    # Mọi task ghi cùng một DB: hai run song song (lịch + trigger tay) làm dbt build giẫm lên nhau
+    max_active_runs=1,
     is_paused_upon_creation=True,
     default_args=default_args,
     tags=["olist", "dw"],

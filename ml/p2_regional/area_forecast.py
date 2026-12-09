@@ -17,7 +17,7 @@ import numpy as np
 import pandas as pd
 
 from ml.common.db import append_df
-from ml.common.forecasting import BASELINES, MODELS, fit_predict, rolling_origin, smape
+from ml.common.forecasting import BASELINES, MODELS, fit_predict, rolling_origin, smape, smape_by
 from ml.common.registry import ModelRun, new_run, register, tag_output
 from ml.p2_regional.features import FUTURE_START, TEST_END, TEST_START, TRAIN_END, TRAIN_START
 
@@ -64,12 +64,7 @@ def validate(series: list[dict]) -> tuple[pd.DataFrame, pd.DataFrame]:
         bt = rolling_origin(train, ORIGINS, HORIZON, MODELS)
         rows.append(bt.assign(geo_level=s["geo_level"], geo_code=s["geo_code"], metric=s["metric"]))
     val = pd.concat(rows, ignore_index=True)
-    per_series = (
-        val.groupby(["geo_level", "metric", "geo_code", "model"])
-        .apply(lambda d: smape(d["y"], d["yhat"]), include_groups=False)
-        .rename("smape")
-        .reset_index()
-    )
+    per_series = smape_by(val, ["geo_level", "metric", "geo_code", "model"]).reset_index()
     by_key = per_series.groupby(["geo_level", "metric", "model"])["smape"].mean().unstack()
     return val, by_key
 
