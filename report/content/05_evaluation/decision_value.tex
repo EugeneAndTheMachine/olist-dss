@@ -1,29 +1,32 @@
 \subsection{Decision-Support Value per Problem}
 \label{sub:eval_value}
-% ------------------------------------------------------------------
-% Owner: Cẩn (P1), Hiếu (P2), Vinh (P3)
-% Mục đích: Trả lời: hệ thống có giúp decision maker đạt expected goals đã nêu ở chương 2 không.
-% Lấy nội dung từ:
-%   - Chương 2 (expected goals)
-%   - Dashboard + bảng ml.recommendations
-% Cần có:
-%   [ ] Mỗi bài toán: 1 kịch bản quyết định, khuyến nghị, bằng chứng số liệu
-%   [ ] Bảng đối chiếu expected goal → đạt / một phần / chưa
-% (Xoá khối comment này khi viết xong.)
-% ------------------------------------------------------------------
 
-\TODO{Goal-by-goal assessment}
+For each manager, this section follows one decision from the question to the recommendation. The recommendations are stored in \texttt{ml.recommendations} (83 in the last run). The manager decides whether to accept them; the system only supports the decision.
+
+\paragraph{Logistics Manager.} Half of all late orders are in São Paulo and Rio de Janeiro, but for different reasons: São Paulo has many orders and a low late rate, Rio de Janeiro has a high late rate (12\%). Most of the delivery time is spent with the carrier, not with the seller. Late orders also hurt customers: they receive an average review score of 2.3, against 4.3 for on-time orders. The system recommends five hubs and more couriers in the ten states with the most expected late orders.
+
+\paragraph{Expansion Manager.} Outside São Paulo, almost all orders are shipped by sellers from other states. Large markets such as Paraná and Minas Gerais therefore have demand that local sellers could serve, and the system recommends recruiting local sellers there. Paraíba grows fastest but is small, so a marketing test is proposed. Underserved states are linked to the hub plan of the Logistics Manager.
+
+\paragraph{Category Manager.} Six categories, led by health and beauty, are growing faster than the platform and are marked \emph{Grow}. Four categories have clearly worse reviews or more late deliveries than average; the system advises fixing quality before pushing sales. Eight categories depend on a few sellers, so recruiting more sellers is suggested.
+
+\paragraph{Goals.} Table~\ref{tab:goals} compares the goals of Chapter~\ref{sec:02_business_problem} with the results. All goals are met. Two models (late risk and category forecast) add little over their baselines; we report this openly.
 
 \begin{table}[H]
 \centering
 \renewcommand{\arraystretch}{1.2}
-\begin{tabularx}{\textwidth}{l X l X}
+\small
+\begin{tabularx}{\textwidth}{l X l}
 \toprule
-\textbf{Problem} & \textbf{Expected goal (Chapter~\ref{sec:02_business_problem})} & \textbf{Status} & \textbf{Evidence} \\
+\textbf{Problem} & \textbf{Goal} & \textbf{Status} \\
 \midrule
-P1 & \TODO{goal} & \TODO{met / partial} & \TODO{figure, KPI} \\
-P2 & \TODO{goal} & \TODO{met / partial} & \TODO{figure, KPI} \\
-P3 & \TODO{goal} & \TODO{met / partial} & \TODO{figure, KPI} \\
+P1 & Measure lateness by area; separate seller and carrier delays; show the review cost (G1.1--G1.3) & Met \\
+P1 & Late-risk model compared with a baseline (G1.4) & Met, small gain \\
+P1 & Hub scenarios and courier ranking (G1.5) & Met (indicative) \\
+P2 & Market size and demand--supply balance by area (G2.1--G2.2) & Met \\
+P2 & Forecast, segments and weighted ranking (G2.3--G2.5) & Met \\
+P3 & Category ranking with quality (G3.1--G3.2) & Met \\
+P3 & Category forecast compared with baselines (G3.3) & Met, baseline used \\
+P3 & Portfolio classes and their stability (G3.4--G3.5) & Met \\
 \bottomrule
 \end{tabularx}
 \caption{Expected goals versus results.}

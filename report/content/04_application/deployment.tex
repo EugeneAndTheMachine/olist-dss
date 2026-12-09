@@ -1,16 +1,34 @@
 \subsection{Deployment and Reproducibility}
 \label{sub:deployment}
-% ------------------------------------------------------------------
-% Owner: Cả nhóm
-% Mục đích: Cách chạy lại toàn bộ hệ thống trên máy sạch; chi tiết từng bước đặt ở Appendix.
-% Lấy nội dung từ:
-%   - README.md (Quickstart)
-%   - docs/SETUP.md
-%   - Makefile (make all)
-% Cần có:
-%   [ ] Yêu cầu môi trường, lệnh make all, cổng dịch vụ
-%   [ ] Thời gian chạy; phiên bản công cụ
-% (Xoá khối comment này khi viết xong.)
-% ------------------------------------------------------------------
 
-\TODO{Deployment summary (details in the Setup appendix)}
+The whole system runs on one laptop with Docker Desktop. PostgreSQL and Azurite (a local copy of Azure Blob Storage) run as containers, and Python and dbt run in a virtual environment managed by \texttt{uv}. One command builds everything from the source files:
+
+\begin{verbatim}
+cp .env.example .env && uv sync && make all
+\end{verbatim}
+
+\noindent Table~\ref{tab:make_all} lists the steps of \texttt{make all}. The same steps are also available as an Airflow DAG, which logs each step in \texttt{meta.etl\_run\_log}.
+
+\begin{table}[H]
+\centering
+\renewcommand{\arraystretch}{1.2}
+\small
+\begin{tabularx}{\textwidth}{l X r}
+\toprule
+\textbf{Step} & \textbf{What it does} & \textbf{Time} \\
+\midrule
+\texttt{ingest} & Copy the nine CSV files to the landing folder and upload them to the data lake & seconds \\
+\texttt{load-raw} & Load new lake files into the \texttt{raw} schema as one batch & about 10 s \\
+\texttt{db-init} & Create the \texttt{meta} and \texttt{ml} tables if they are missing & seconds \\
+\texttt{seed}, \texttt{build} & Build staging, warehouse and serving views with dbt and run all tests & about 11 s \\
+\texttt{ml} & Run the models of the three problems and write the recommendations & about 3 min \\
+\texttt{meta}, \texttt{docs} & Publish test results and the data dictionary; generate dbt documentation & seconds \\
+\bottomrule
+\end{tabularx}
+\caption{Steps of \texttt{make all} and their approximate run time on a laptop.}
+\label{tab:make_all}
+\end{table}
+
+Power BI connects to the \texttt{bi} schema in Import mode with a read-only user, so the dashboards cannot change the warehouse. After each run, \emph{Refresh} loads the new numbers.
+
+Three choices make the results reproducible. The source files are never changed: every load adds a new batch. Every model run gets an identifier and a version in \texttt{meta.model\_registry}, and the serving views show only the latest run. Random seeds are fixed, so two runs on the same data give the same results. The commands, ports and common problems are listed in Appendix~\ref{app:setup}.

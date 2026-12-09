@@ -1,17 +1,78 @@
 \subsection{Model Evaluation}
 \label{sub:eval_models}
-% ------------------------------------------------------------------
-% Owner: Cẩn, Hiếu, Vinh (mô hình của mình)
-% Mục đích: Đánh giá mô hình ML bằng số liệu và backtest.
-% Lấy nội dung từ:
-%   - ml/*/
-%   - BR-P3-12 (backtest as-of 2018-05-31)
-%   - ml/common/forecasting.py
-% Cần có:
-%   [ ] Forecast: MAPE so với baseline seasonal-naive; chia train/test theo thời gian
-%   [ ] ML-1a late risk: metric phân loại, ngưỡng
-%   [ ] Phân loại category: độ nhạy theo ngưỡng (Pareto 75/85\%, ±3/±7\%)
-% (Xoá khối comment này khi viết xong.)
-% ------------------------------------------------------------------
 
-\TODO{Metrics and backtests per model}
+Every model was trained on purchases up to May 2018 and tested on June to August 2018, and every model is compared with a simple baseline. When a model does not beat its baseline, we say so and use the baseline.
+
+\subsubsection{Problem 1}
+
+\paragraph{Late-risk model (ML-1a).} Table~\ref{tab:eval_late} compares LightGBM with logistic regression. LightGBM is only slightly better. Among the 10\% of orders it marks as riskiest, it finds 23\% of the late orders, while a random choice would find 10\%. The model is good enough to rank areas by risk, but not to predict single orders. The most important features are the past late rate of the route, the promised delivery time and the month; distance comes after them.
+
+\begin{table}[H]
+\centering
+\renewcommand{\arraystretch}{1.2}
+\small
+\begin{tabular}{l r r}
+\toprule
+\textbf{Model} & \textbf{ROC-AUC} & \textbf{Late orders found in top 10\%} \\
+\midrule
+Logistic regression (baseline) & 0.674 & 19.8\% \\
+LightGBM & 0.677 & 22.9\% \\
+\bottomrule
+\end{tabular}
+\caption{Late-risk model on the test period (18,603 delivered orders).}
+\label{tab:eval_late}
+\end{table}
+
+\paragraph{Hub placement (ML-1b).} Table~\ref{tab:eval_hub} shows how distance to customers falls as hubs are added. The gain is large up to five hubs and small after that. With five hubs, the average distance drops from 523 to 224~km and 73\% of demand is within 300~km. The predicted late rate falls from 7.6\% to 5.4\%; this is only an indication, because it assumes that goods are stored at the hubs.
+
+\begin{table}[H]
+\centering
+\renewcommand{\arraystretch}{1.15}
+\small
+\begin{tabular}{r r r r}
+\toprule
+\textbf{Hubs} & \textbf{Average distance (km)} & \textbf{Demand within 300 km} & \textbf{Predicted late rate} \\
+\midrule
+1 & 523 & 41\% & 7.6\% \\
+3 & 318 & 63\% & 6.1\% \\
+5 & 224 & 73\% & 5.4\% \\
+8 & 161 & 80\% & 5.0\% \\
+\bottomrule
+\end{tabular}
+\caption{Hub scenarios (selected values of $k$; the full table is in the dashboard).}
+\label{tab:eval_hub}
+\end{table}
+
+\paragraph{Courier plan (ML-1c).} The three-month moving average forecast the delivered orders per state better than the other models (error 26\%), so the plan uses it.
+
+\subsubsection{Problem 2}
+
+\paragraph{Forecast (ML-2a).} The three-month average was chosen because it was the most accurate on earlier months, and it stays close to the best model on the test months (Table~\ref{tab:eval_area_fc}). The trend model did not do better, so it is not used. The typical error is about 26\% for a state's GMV and 16\% for a region's orders.
+
+\begin{table}[H]
+\centering
+\renewcommand{\arraystretch}{1.15}
+\small
+\begin{tabular}{l r r r}
+\toprule
+\textbf{Series} & \textbf{Last month} & \textbf{Same month last year} & \textbf{3-month average (used)} \\
+\midrule
+State GMV & 26\% & 60\% & 26\% \\
+State orders & 20\% & 41\% & 21\% \\
+Region GMV & 23\% & 54\% & 20\% \\
+Region orders & 10\% & 47\% & 16\% \\
+\bottomrule
+\end{tabular}
+\caption{Median forecast error (sMAPE) on June--August 2018.}
+\label{tab:eval_area_fc}
+\end{table}
+
+\paragraph{Segments (ML-2b).} Five groups gave the best silhouette score (0.34), which means the groups are reasonably but not sharply separated. São Paulo is the core market; eight southern and south-eastern states are established markets; Paraíba and Rio Grande do Norte are emerging; eleven north-eastern and central states are underserved, with high late rates and almost no local sellers; five northern states are low priority.
+
+\paragraph{Opportunity score (ML-2c).} With the default weights, Paraná, Espírito Santo, Paraíba, Minas Gerais and São Paulo rank highest. We tried five other sets of weights. Eight to ten of the top ten states stayed in the top ten every time, so the ranking does not depend much on the exact weights.
+
+\subsubsection{Problem 3}
+
+\paragraph{Forecast (ML-3a).} As in Problem~2, the trend model did not beat the simple baselines, so the category forecasts use the last month (categories) and the three-month average (category groups).
+
+\paragraph{Portfolio classes (ML-3b).} Of 74 categories, 49 have enough orders to be classified: 6 \emph{Grow}, 3 \emph{Invest selectively}, 11 \emph{Maintain} and 29 \emph{Review}. Changing the thresholds moves at most 3 categories to another class, so the classes are stable. We also classified the categories as of May 2018 and looked at the next three months. \emph{Grow} categories did gain market share, but \emph{Invest selectively} categories did not. The \emph{Invest selectively} class is therefore best treated as a watch list.

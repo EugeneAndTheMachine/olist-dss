@@ -1,13 +1,71 @@
 \section{Data Dictionary and ERD}
 \label{app:dictionary}
-% ------------------------------------------------------------------
-% Owner: Cả nhóm
-% Mục đích: Phụ lục tham chiếu.
-% Lấy nội dung từ:
-%   - dbt docs
-% Cần có:
-%   [ ] Mô tả cột của dim/fact; ERD độ phân giải cao
-% (Xoá khối comment này khi viết xong.)
-% ------------------------------------------------------------------
 
-\TODO{Data Dictionary and ERD}
+Row counts are from the build of 9 December 2026. Column descriptions for every table are published by dbt (\texttt{make docs-serve}) and in \texttt{meta.data\_dictionary}.
+
+\subsection{Dimensions}
+\begin{table}[H]
+\centering
+\renewcommand{\arraystretch}{1.2}
+\small
+\begin{tabularx}{\textwidth}{l X r}
+\toprule
+\textbf{Table} & \textbf{One row per} & \textbf{Rows} \\
+\midrule
+\texttt{dim\_date} & day, 2016--2019 & 1,462 \\
+\texttt{dim\_geography} & zip prefix (with three-digit and two-digit prefix, state, region, grid cell) & 19,178 \\
+\texttt{dim\_customer} & customer (\texttt{customer\_unique\_id}) & 96,097 \\
+\texttt{dim\_seller} & seller and tier period (SCD Type~2) & 12,342 \\
+\texttt{dim\_product} & product & 32,952 \\
+\texttt{dim\_category} & product category & 75 \\
+\texttt{dim\_order\_status} & order status & 9 \\
+\bottomrule
+\end{tabularx}
+\caption{Dimensions (row counts include the unknown member $-1$).}
+\end{table}
+
+\subsection{Facts}
+\begin{table}[H]
+\centering
+\renewcommand{\arraystretch}{1.2}
+\small
+\begin{tabularx}{\textwidth}{l X r}
+\toprule
+\textbf{Table} & \textbf{One row per} & \textbf{Rows} \\
+\midrule
+\texttt{fact\_order\_item} & order item & 112,650 \\
+\texttt{fact\_order\_fulfillment} & order & 99,441 \\
+\texttt{fact\_review} & review & 99,224 \\
+\texttt{fact\_seller\_month} & seller and month with sales & 16,308 \\
+\texttt{fact\_seller\_product\_activity} & seller, product and month with sales (no measures) & 62,332 \\
+\texttt{fact\_geo\_month} & zip prefix and month & 78,245 \\
+\texttt{fact\_category\_month} & category, customer state and month & 11,805 \\
+\bottomrule
+\end{tabularx}
+\caption{Facts.}
+\end{table}
+
+\subsection{Model outputs}
+\begin{table}[H]
+\centering
+\renewcommand{\arraystretch}{1.2}
+\small
+\begin{tabularx}{\textwidth}{l l X}
+\toprule
+\textbf{Table} & \textbf{Model} & \textbf{One row per (latest run)} \\
+\midrule
+\texttt{order\_late\_risk} & ML-1a & scored order (96,203) \\
+\texttt{late\_risk\_drivers} & ML-1a & feature \\
+\texttt{hub\_scenario}, \texttt{hub\_location} & ML-1b & scenario (32); hub in a scenario (144) \\
+\texttt{courier\_plan} & ML-1c & state and forecast month (81) \\
+\texttt{area\_forecast} & ML-2a & area, metric and month (384) \\
+\texttt{area\_segment}, \texttt{area\_opportunity} & ML-2b, ML-2c & state (27) \\
+\texttt{category\_forecast} & ML-3a & category or group, and month (174) \\
+\texttt{category\_opportunity} & ML-3b & category (74) \\
+\texttt{recommendations} & all & recommended action (83) \\
+\bottomrule
+\end{tabularx}
+\caption{Tables in the \texttt{ml} schema.}
+\end{table}
+
+\NaviEdFigure{image/ch03/erd_star_schema.png}{Star schema of the warehouse (same figure as Section~\ref{sub:dw_design}, larger).}{fig:erd_appendix}

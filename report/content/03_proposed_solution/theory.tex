@@ -26,9 +26,9 @@ A decision support system (DSS) helps a manager choose among alternatives by com
 \toprule
 \textbf{Concept} & \textbf{Where it is used in this project} & \textbf{Section} \\
 \midrule
-Grain, fact types & Eight fact tables: transaction, accumulating, periodic and factless & \ref{sub:dw_design} \\
+Grain, fact types & Seven fact tables: transaction, accumulating, periodic and factless & \ref{sub:dw_design} \\
 Conformed and role-playing dimensions & Seven shared dimensions; date and geography with several roles & \ref{sub:dw_design} \\
-SCD Type 2, junk dimension, unknown member & \texttt{dim\_seller} tier history; \texttt{dim\_payment\_type}; key $-1$ & \ref{sub:dw_design} \\
+SCD Type 2, unknown member & \texttt{dim\_seller} tier history; key $-1$ in every dimension & \ref{sub:dw_design} \\
 ELT, medallion layers & \texttt{raw} $\rightarrow$ \texttt{stg}/\texttt{int} $\rightarrow$ \texttt{dw} built with dbt in PostgreSQL & \ref{sub:architecture} \\
 DSS phases & Dashboards, models and what-if parameters for three managers & \ref{sub:analytics_ml} \\
 LightGBM & Late-delivery risk model (ML-1a) & \ref{sub:analytics_ml} \\

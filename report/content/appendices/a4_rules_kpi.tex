@@ -1,14 +1,58 @@
 \section{Business Rules and KPI Dictionary}
 \label{app:kpi}
-% ------------------------------------------------------------------
-% Owner: Cả nhóm
-% Mục đích: Phụ lục tham chiếu.
-% Lấy nội dung từ:
-%   - docs/business_rules.md
-%   - docs/kpi_dictionary.md
-% Cần có:
-%   [ ] Rút gọn: ID, câu hỏi, quyết định; KPI kèm công thức và DAX; không dán nguyên file dài
-% (Xoá khối comment này khi viết xong.)
-% ------------------------------------------------------------------
 
-\TODO{Business Rules and KPI Dictionary}
+The full lists are kept in the repository (\texttt{docs/business\_rules.md} and \texttt{docs/kpi\_dictionary.md}). This appendix shows the rules and KPIs that the report relies on.
+
+\subsection{Main business rules}
+\begin{table}[H]
+\centering
+\renewcommand{\arraystretch}{1.2}
+\small
+\begin{tabularx}{\textwidth}{l X}
+\toprule
+\textbf{Topic} & \textbf{Rule} \\
+\midrule
+Sale & An order counts as a sale unless it is cancelled or unavailable. GMV is the sum of item prices, without freight. \\
+Late & An order is late if it was delivered after the estimated delivery \emph{date} (dates, not times). \\
+Review & Only the latest review of each order is used. \\
+Customer & A customer is a \texttt{customer\_unique\_id}; their area is the area of their first order. \\
+Seller of an order & For orders with several sellers, the seller of the most expensive item. \\
+Seller tier & Gold, Silver, Bronze or Inactive from sales in the last three months; updated monthly; history kept (SCD Type~2). \\
+Local order & The seller is in the same state as the customer. \\
+Minimum volume & Rates are ranked only for areas with at least 20 orders and categories with at least 100 delivered orders. \\
+Growth & Last three months against the same three months a year earlier. For categories, relative to the platform. \\
+Analysis window & January 2017 to August 2018; models train up to May 2018 and test on June--August 2018. \\
+\bottomrule
+\end{tabularx}
+\caption{Main business rules.}
+\end{table}
+
+\subsection{KPI dictionary}
+All rates are a sum divided by a sum, never an average of rates.
+
+\begin{table}[H]
+\centering
+\renewcommand{\arraystretch}{1.2}
+\small
+\begin{tabularx}{\textwidth}{l l X}
+\toprule
+\textbf{Problem} & \textbf{KPI} & \textbf{Definition} \\
+\midrule
+All & GMV, Orders, AOV & Sales value; orders with at least one item; GMV per order \\
+All & Late rate & Late orders / delivered orders \\
+All & Average review score & Sum of scores / number of reviews \\
+P1 & Late volume, late density & Late orders; late orders per grid cell per month \\
+P1 & Transit share & Time with the carrier / total delivery time \\
+P1 & Review gap & Average score of on-time orders minus that of late orders \\
+P2 & Market size, new customers & GMV and first-time customers of the area \\
+P2 & Local share, supply gap & Share of orders from local sellers; GMV bought from other states \\
+P2 & Orders per 1,000 inhabitants & Orders / state population $\times$ 1,000 \\
+P2 & Area growth & GMV growth, last three months against a year earlier \\
+P3 & GMV share, relative growth & Category GMV / total GMV; growth compared with the platform \\
+P3 & Low-score rate & Reviews with score 1 or 2 / all reviews \\
+P3 & Freight ratio & Freight / GMV (proxy for margin) \\
+P3 & Seller concentration (HHI) & Sum of squared seller shares of category GMV \\
+\bottomrule
+\end{tabularx}
+\caption{Main KPIs.}
+\end{table}

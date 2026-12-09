@@ -8,7 +8,7 @@ Assignment môn Data Warehouse. Kimball DW + Medallion (Azure Blob / Azurite →
 | P2 | Quy mô, số đơn, GMV, số customer / seller theo khu vực (zip) | Nên phát triển khu vực nào |
 | P3 | Hạng mục bán chạy, nhu cầu sản phẩm | Nên phát triển hạng mục nào |
 
-> **Trạng thái:** hạ tầng (ingest → raw → meta, Airflow) đã chạy; phần nghiệp vụ (dbt staging / warehouse / bi, KPI, ML, Power BI) đang làm lại từ đầu.
+> **Trạng thái (09/12/2026):** pipeline, warehouse (7 fact, 7 dim, SCD2 seller tier, incremental + replay), KPI, ML của cả 3 bài toán và bảng đề xuất đã xong; `make all` xanh. Còn lại: Power BI và các phần báo cáo phụ thuộc dashboard. Plan: [`docs/completion_plan.md`](docs/completion_plan.md).
 
 - Thiết kế kỹ thuật (nguồn sự thật): [`implementation.md`](implementation.md)
 - Phạm vi & thiết kế đích: [`docs/refactor_plan.md`](docs/refactor_plan.md)

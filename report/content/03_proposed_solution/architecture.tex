@@ -22,11 +22,11 @@ Table~\ref{tab:layers} lists the layers in the order that data flow through them
 Data lake & container \texttt{olist-lake} & files & Original CSV files, unchanged; Azurite locally, Azure Data Lake Storage Gen2 optionally \\
 Bronze & \texttt{raw} & table & All columns as text; append-only; \texttt{\_batch\_id}, \texttt{\_loaded\_at}, \texttt{\_source\_file} added \\
 Silver & \texttt{stg} & table & One model per source table; deduplicate on the natural key; cast types; clean text, zip codes and state codes; derive shared flags; flag problems in \texttt{\_dq\_issue} \\
-Silver & \texttt{int} & table & Reusable logic shared by several facts (for example seller tier history) \\
-Gold & \texttt{dw} & table & Star schema: eight facts and seven dimensions \\
+Silver & \texttt{stg} (intermediate models) & table & Reusable logic shared by several facts (for example seller tier history) \\
+Gold & \texttt{dw} & table & Star schema: seven facts and seven dimensions \\
 Serving & \texttt{bi} & view & Thin views that rename columns; no grouping and no KPI calculation; read by a read-only role \\
 Analytics & \texttt{ml} & table & Append-only results with \texttt{model\_run\_id} and model version \\
-Metadata & \texttt{meta} & table & \texttt{etl\_run\_log}, \texttt{dq\_results}, \texttt{dq\_issue\_summary}, \texttt{model\_registry} \\
+Metadata & \texttt{meta} & table & \texttt{etl\_run\_log}, \texttt{dq\_results}, \texttt{model\_registry}, \texttt{decision\_log} \\
 \bottomrule
 \end{tabularx}
 \caption{Warehouse layers, their schemas and main rules.}

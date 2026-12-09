@@ -3,7 +3,7 @@
 
 \subsubsection{Context in the Organisation}
 
-Every order has a customer location (demand) and a seller location (supply), both given as postal-code prefixes. Aggregating them gives every area a demand side, which consists of customers, orders and GMV, and a supply side, which consists of sellers and the orders they ship. The two sides are far from balanced. Only 35.75\% of orders are shipped by a seller located in the customer's own state. The share is 75.4\% in São Paulo but only 7.9\% in Rio de Janeiro and 2.1\% in Bahia, so customers in most states depend on sellers from other states. Across the whole platform, GMV grew by 73.8\% year on year\TODO{confirm period and window used for the 73.8\% in business\_rules BR-P3-4}; part of this growth is Olist's own expansion rather than market demand.
+Every order has a customer location (demand) and a seller location (supply), both given as postal-code prefixes. Aggregating them gives every area a demand side, which consists of customers, orders and GMV, and a supply side, which consists of sellers and the orders they ship. The two sides are far from balanced. Only 35.75\% of orders are shipped by a seller located in the customer's own state. The share is 75.4\% in São Paulo but only 7.9\% in Rio de Janeiro and 2.1\% in Bahia, so customers in most states depend on sellers from other states. Across the whole platform, GMV grew by 73.8\% year on year (June--August 2018 against the same months of 2017); part of this growth is Olist's own expansion rather than market demand.
 
 Several actions can develop a weak area: recruiting local sellers, adding logistics capacity or running marketing campaigns. Which action is suitable depends on the situation in the area. The dataset has no marketing cost, no population data below a state level and many postal-code prefixes with only a few orders, so conclusions at the finest level would be unstable. We therefore build rates only on areas with enough orders and use the prefix level for maps of counts.
 
@@ -17,7 +17,7 @@ The decision maker is the \textbf{Expansion (Commerce) Manager}. The manager dec
   \item[G2.1] Show the market size (GMV), the number of orders, active customers and new customers for every area in a drill-down hierarchy: region, state, postal-code region (two and three digits) and postal-code prefix, together with the year-on-year growth.
   \item[G2.2] Show the balance between demand and supply in every area with customers per seller, local fulfilment share and supply gap (GMV bought from sellers outside the state).
   \item[G2.3] Forecast monthly GMV and orders per state for the next three months and compare the forecasts with simple baselines.
-  \item[G2.4] Group states into segments with similar behaviour (for example core market, underserved high demand, emerging, low priority) so that each segment suggests a different action.
+  \item[G2.4] Group states into segments with similar behaviour (core market, established market, emerging, underserved and low priority) so that each segment suggests a different action.
   \item[G2.5] Rank areas by an opportunity score whose weights the manager can change, and attach a recommended action to every ranked area.
 \end{description}
 

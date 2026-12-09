@@ -55,11 +55,14 @@
 - [x] Demo `make replay MONTH=2018-07`: INSERT 7 092 item / 6 292 đơn, tổng không đổi, PASS 356/356
 
 ### Bước 5 — Báo cáo (phần không cần Power BI)
-- [ ] TODO Ch.2–3 (73,8%, ngưỡng P3, ML-2c, trục growth P3, số đơn)
-- [ ] Ch.5: data quality, model evaluation, decision value
-- [ ] Ch.6: checklist yêu cầu, phát hiện chính, hạn chế, hướng phát triển
-- [ ] Phụ lục A1, A2, A4, A5
-- [ ] Cập nhật trạng thái trong `README.md`
+- [x] TODO Ch.2–3 (73,8%, ngưỡng P3, ML-2c, trục growth P3, số đơn); sửa Ch.1/Ch.3 cho khớp hệ thống (7 fact, bỏ payment / junk dimension)
+- [x] Xây thêm `fact_seller_month`, `fact_seller_product_activity` (BR-W14) để khớp thiết kế trong báo cáo
+- [x] Ch.4.6 Deployment; Ch.5.1–5.3; Ch.6
+- [x] Phụ lục A2, A4, A5; A1 phần kiểm chứng được (bật lại A1, A4, A5 trong `appendices.tex`)
+- [x] Viết lại theo hướng đơn giản, dễ đọc (09/12)
+- [ ] A1: vai trò của An, nhật ký họp, ma trận + tỷ lệ đóng góp — **cả nhóm chốt**
+- [ ] Chờ Power BI: Ch.4.1–4.5, Ch.5.4, A3
+- [x] Cập nhật trạng thái trong `README.md`
 
 ### Bước 6 — Kiểm tra cuối & dọn repo
 - [ ] `make reset-db` → `make all` xanh; `ml.recommendations` có `logistics`, `expansion`, `category`

@@ -1,15 +1,54 @@
 \section{Setup and Execution Guide}
 \label{app:setup}
-% ------------------------------------------------------------------
-% Owner: Cả nhóm
-% Mục đích: Phụ lục tham chiếu.
-% Lấy nội dung từ:
-%   - docs/SETUP.md
-%   - README.md Quickstart
-% Cần có:
-%   [ ] Yêu cầu: Docker Desktop, uv, GNU make; lệnh cp .env.example .env, uv sync, make all
-%   [ ] Cổng dịch vụ và tài khoản mặc định
-% (Xoá khối comment này khi viết xong.)
-% ------------------------------------------------------------------
 
-\TODO{Setup and Execution Guide}
+\subsection{Requirements}
+Docker Desktop (at least 6 GB of memory), \texttt{uv} (it installs Python 3.11 itself), GNU \texttt{make} and Git. On Windows, run the commands in Git Bash. Power BI Desktop (Windows only) is needed only to open the dashboards.
+
+\subsection{First run}
+\begin{enumerate}
+  \item Get the code and create the settings file:
+\begin{verbatim}
+git clone <repository> olist-dss && cd olist-dss
+cp .env.example .env
+\end{verbatim}
+  The source data are already in \texttt{data/raw/}, so no Kaggle account is needed.
+  \item Install the Python environment: \texttt{uv sync}.
+  \item Build everything: \texttt{make all}. This starts PostgreSQL and Azurite, loads the data, builds the warehouse, runs the tests and the models.
+  \item Optional: \texttt{make up-airflow} starts Airflow; the DAG \texttt{olist\_pipeline} runs the same steps.
+\end{enumerate}
+
+\subsection{Services}
+\begin{table}[H]
+\centering
+\renewcommand{\arraystretch}{1.2}
+\small
+\begin{tabular}{l l l}
+\toprule
+\textbf{Service} & \textbf{Address} & \textbf{Login} \\
+\midrule
+PostgreSQL & \texttt{localhost:5432}, database \texttt{olist\_dw} & \texttt{olist} / \texttt{olist} \\
+Power BI user (read-only, schema \texttt{bi}) & same & \texttt{powerbi\_reader} / \texttt{powerbi\_reader} \\
+Azurite (data lake) & \texttt{http://127.0.0.1:10000}, container \texttt{olist-lake} & connection string in \texttt{.env} \\
+Airflow & \texttt{http://localhost:8080} & \texttt{admin} / \texttt{admin} \\
+dbt documentation & \texttt{http://localhost:8081} (\texttt{make docs-serve}) & -- \\
+\bottomrule
+\end{tabular}
+\caption{Services and default logins.}
+\end{table}
+
+\subsection{Checking that it worked}
+\texttt{make build} ends with ``PASS=\dots{} ERROR=0''; the tables \texttt{ml.recommendations} and \texttt{meta.model\_registry} contain rows; in Power BI, the navigator shows the views of schema \texttt{bi}.
+
+\subsection{Other commands}
+\begin{itemize}
+  \item \texttt{make ml-p1}, \texttt{make ml-p2}, \texttt{make ml-p3}: run the models of one problem.
+  \item \texttt{make replay MONTH=2018-07}: reload one month to test the incremental load.
+  \item \texttt{make reset-db}: delete all schemas and start again (asks for confirmation).
+\end{itemize}
+
+\subsection{Common problems}
+\begin{itemize}
+  \item \emph{Port 5432 already in use}: set \texttt{POSTGRES\_PORT=5433} in \texttt{.env}.
+  \item \emph{``No space left on device'' during the build}: Docker's disk is full; remove unused images with \texttt{docker image prune -a}.
+  \item \emph{Power BI reports an SSL error}: in the data source settings, untick \emph{Encrypt connections}; the local database does not use SSL.
+\end{itemize}
