@@ -23,12 +23,13 @@
 - [x] D1: 98 199 (98 207 đơn bán, 8 đơn không có item)
 
 ### Bước 1 — Đưa P3 vào `main`
-- [ ] Nhánh `feat/P3-integrate`; merge `origin/feat/P3-category-mart-ml` (conflict `Makefile`, DAG: giữ cả `ml-p1` và `ml-p3`)
-- [ ] Merge `origin/docs/p3-rules` (conflict `business_rules.md`)
-- [ ] So các file dùng chung P3 sửa lại với `main`; ưu tiên bản `main`
-- [ ] Ghi D2, D3 vào `business_rules.md`; chỉnh `ml/p3_category/features.py` nếu cần
-- [ ] KPI P3 trong `kpi_dictionary.md`
-- [ ] `dbt build` xanh, `make ml` chạy P3, `ml.recommendations` có `category`; đóng PR #14
+- [x] Nhánh `feat/P3-integrate`; merge `origin/feat/P3-category-mart-ml` (conflict `Makefile`, DAG: giữ cả `ml-p1` và `ml-p3`)
+- [x] Merge `origin/docs/p3-rules` (conflict `business_rules.md`)
+- [x] So các file dùng chung P3 sửa lại với `main`; ưu tiên bản `main`
+- [x] Ghi D2, D3 vào `business_rules.md`; chỉnh `ml/p3_category/features.py` nếu cần
+- [x] KPI P3 trong `kpi_dictionary.md`
+- [x] `dbt build` xanh (PASS 319/319), `make ml` chạy P3 (49 category), `ml.recommendations` có `category`; đóng PR #14
+- [x] Chốt luôn 28 rule dùng chung còn "chờ consumer" (09/12)
 
 ### Bước 2 — ML P2
 - [ ] `docker/postgres/init/03_ml_p2.sql`: `area_forecast`, `area_segment`, `area_opportunity`
