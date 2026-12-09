@@ -3,51 +3,55 @@
 
 \subsection{Fulfillment of Project Requirements}
 \label{sub:fulfillment}
-% ------------------------------------------------------------------
-% Owner: Cả nhóm
-% Mục đích: Đối chiếu từng yêu cầu của đề bài (3.3, 3.4) với sản phẩm.
-% Lấy nội dung từ:
-%   - PDF đề bài
-% Cần có:
-%   [ ] Business problem: context, decision makers, goals
-%   [ ] Giải pháp dùng DW/lake/lakehouse + analytics
-%   [ ] Ứng dụng; báo cáo; slide; video
-% (Xoá khối comment này khi viết xong.)
-% ------------------------------------------------------------------
 
-\TODO{Requirement-by-requirement checklist}
+Table~\ref{tab:requirements} maps each requirement of the assignment to the part of the project that meets it.
+
+\begin{table}[H]
+\centering
+\renewcommand{\arraystretch}{1.2}
+\small
+\begin{tabularx}{\textwidth}{l X l}
+\toprule
+\textbf{Requirement} & \textbf{What we delivered} & \textbf{Where} \\
+\midrule
+Business problems & Three problems, each with a context, a decision maker and expected goals & Chapter~\ref{sec:02_business_problem} \\
+Data warehouse & Data lake, layered warehouse in PostgreSQL, star schema with seven facts and seven dimensions & Section~\ref{sub:dw_design} \\
+Data pipeline & Python ingestion, dbt transformations, Airflow orchestration, incremental reload & Section~\ref{sub:architecture} \\
+Analytics and models & Eight models, each compared with a baseline, and a shared table of recommendations & Sections~\ref{sub:analytics_ml}, \ref{sub:eval_models} \\
+Application & Power BI dashboards for the three managers & Chapter~\ref{sec:04_application} \\
+Evaluation & Tests, reconciliations, model results and goal review & Chapter~\ref{sec:05_evaluation} \\
+Teamwork & Roles, contributions and process & Appendix~\ref{app:teamwork} \\
+\bottomrule
+\end{tabularx}
+\caption{Assignment requirements and deliverables.}
+\label{tab:requirements}
+\end{table}
 
 \subsection{Summary of Findings}
 \label{sub:findings}
-% ------------------------------------------------------------------
-% Owner: Cả nhóm
-% Mục đích: Kết quả chính cho từng bài toán (số liệu cụ thể, không nhắc lại phương pháp).
-% Lấy nội dung từ:
-%   - Chương 4--5
-% Cần có:
-%   [ ] 3 đoạn ngắn, mỗi bài toán một đoạn
-% (Xoá khối comment này khi viết xong.)
-% ------------------------------------------------------------------
 
-\TODO{Key findings per problem}
+\paragraph{Delivery.} Late deliveries are concentrated: São Paulo and Rio de Janeiro hold half of all late orders. Most delivery time is spent with the carrier. Late orders receive much lower review scores (2.3 against 4.3). Five hubs would bring 73\% of demand within 300~km of a hub.
+
+\paragraph{Regions.} Outside São Paulo, almost all demand is served by sellers from other states. The best expansion candidates are large established markets such as Paraná and Minas Gerais, where recruiting local sellers can serve demand that already exists.
+
+\paragraph{Categories.} Six categories, led by health and beauty, grow faster than the platform. A few categories need better service before more sales are pushed, and some depend on very few sellers.
 
 \subsection{Limitations}
 \label{sub:limitations}
-% ------------------------------------------------------------------
-% Owner: Cả nhóm
-% Mục đích: Giới hạn dữ liệu và phương pháp, nói thẳng.
-% Lấy nội dung từ:
-%   - docs/business_rules.md (rule 'đề xuất', 'lệch refactor')
-% Cần có:
-%   [ ] Không có giá vốn (BR-P3-9); dân số chỉ cấp bang (BR-W12)
-%   [ ] Khu vực nhỏ nhiễu (ngưỡng BR-K6)
-%   [ ] Rule còn mở hoặc lệch kế hoạch ban đầu
-% (Xoá khối comment này khi viết xong.)
-% ------------------------------------------------------------------
 
-\TODO{Limitations}
+\begin{itemize}
+  \item The data contain no warehouse, courier or cost information. Hub and courier results are scenarios under stated assumptions, and profit can only be approximated by the freight ratio.
+  \item Each monthly series has only about 20 months, during a period in which Olist itself grew fast. Simple forecasts were as good as more complex ones, and the forecast errors are large (around 20 to 26\%).
+  \item Many areas and categories are small, so their rates are noisy. We only rank them above a minimum number of orders.
+  \item Population is only available per state, so penetration is only shown at state level.
+  \item The data end in 2018, and the pipeline was tested by reloading historical data, not on a live data feed.
+\end{itemize}
 
 \subsection{Future Work}
 \label{sub:future}
 
-\TODO{Three concrete directions}
+\begin{enumerate}
+  \item Add real logistics data (warehouse costs, courier capacity, road distances) to turn the hub scenarios into a cost-based plan.
+  \item Run the pipeline on a live feed with daily incremental loads and automatic alerts when a test fails.
+  \item Test the dashboards and recommendations with real managers and record which recommendations they accept, using the existing decision log.
+\end{enumerate}

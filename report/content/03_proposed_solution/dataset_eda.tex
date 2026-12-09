@@ -42,7 +42,7 @@ Several points per zip prefix & 1,000,163 geolocation rows for 19,015 prefixes; 
 Zip prefixes without coordinates & Some customer and seller prefixes are absent from \texttt{geolocation} & Mapped to the unknown member; distance is null \\
 Non-monotonic timestamps & 1,359 orders with carrier date before approval, 166 before purchase, 23 delivered before carrier pick-up & Negative lags are set to null and flagged \\
 Orders without items & 775 orders have no row in \texttt{order\_items} & Kept in the fulfilment fact; they contribute no sales value \\
-Payments differ from item totals & A few hundred orders: & Flagged; payments are not used for GMV \\
+Payments differ from item totals & A few hundred orders & Out of scope: payments stay in the raw layer and GMV is taken from items \\
 Implausible shipping limit & Four items (three orders from 2017) have a shipping limit date in 2020 & Out-of-range date set to null and flagged. \\
 Missing product category & 610 products have no category & Mapped to the unknown member \\
 Sparse months at both ends & 4, 324 and 1 orders in the last months of 2016; 16 and 4 in September and October 2018 & Analysis window restricted (see below) \\

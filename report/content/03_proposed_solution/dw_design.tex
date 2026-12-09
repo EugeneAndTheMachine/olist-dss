@@ -1,7 +1,7 @@
 \subsection{Data Warehouse Design}
 \label{sub:dw_design}
 
-The warehouse follows Kimball's four-step process: choose the business processes, declare the grain of each, select the dimensions, and identify the measures \cite{kimball_toolkit}. It contains eight fact tables and seven dimensions. Table~\ref{tab:bus} shows which dimensions each fact uses (the bus matrix), Table~\ref{tab:facts} gives the type, grain and main measures of every fact, and Figure~\ref{fig:erd} shows the star around the central transaction fact. The complete column lists are in Appendix~\ref{app:dictionary}.
+The warehouse follows Kimball's four-step process: choose the business processes, declare the grain of each, select the dimensions, and identify the measures \cite{kimball_toolkit}. It contains seven fact tables and seven dimensions. A payment fact was considered and left out, because none of the three decisions depends on how orders are paid. Table~\ref{tab:bus} shows which dimensions each fact uses (the bus matrix), Table~\ref{tab:facts} gives the type, grain and main measures of every fact, and Figure~\ref{fig:erd} shows the star around the central transaction fact. The complete column lists are in Appendix~\ref{app:dictionary}.
 
 \providecommand{\dotdag}{\makebox[0pt][c]{$\bullet$}\makebox[0pt][l]{\hspace{0.45em}\scriptsize$\dagger$}}
 \begin{table}[H]
@@ -9,21 +9,20 @@ The warehouse follows Kimball's four-step process: choose the business processes
 \renewcommand{\arraystretch}{1.25}
 \footnotesize
 \setlength{\tabcolsep}{3pt}
-\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}X l *{7}{>{\centering\arraybackslash}p{0.88cm}} >{\centering\arraybackslash}p{1.4cm}}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}X l *{6}{>{\centering\arraybackslash}p{0.88cm}} >{\centering\arraybackslash}p{1.4cm}}
 \toprule
-\textbf{Business process} & \textbf{Fact table} & \textbf{Date} & \textbf{Cust.} & \textbf{Prod.} & \textbf{Seller} & \textbf{Geo.} & \textbf{Pay.} & \textbf{Status} & \textbf{Used by} \\
+\textbf{Business process} & \textbf{Fact table} & \textbf{Date} & \textbf{Cust.} & \textbf{Prod.} & \textbf{Seller} & \textbf{Geo.} & \textbf{Status} & \textbf{Used by} \\
 \midrule
-Order sales                & \texttt{fact\_order\_item}               & $\bullet$ & $\bullet$ & $\bullet$ & $\bullet$ & $\bullet$ &           & $\bullet$ & P2, P3 \\
-Order fulfilment           & \texttt{fact\_order\_fulfillment}        & $\bullet$ & $\bullet$ &           & $\bullet$ & $\bullet$ &           & $\bullet$ & P1 \\
-Customer review            & \texttt{fact\_review}                    & $\bullet$ & $\bullet$ &           & $\bullet$ & $\bullet$ &           & $\bullet$ & P1, P3 \\
-Payment                    & \texttt{fact\_payment}                   & $\bullet$ & $\bullet$ &           &           &           & $\bullet$ & $\bullet$ & P2 \\
-Seller performance         & \texttt{fact\_seller\_month}             & $\bullet$ &           &           & $\bullet$ & $\bullet$ &           &           & P1, P2 \\
-Seller assortment          & \texttt{fact\_seller\_product\_activity} & $\bullet$ &           & $\bullet$ & $\bullet$ &           &           &           & P3 \\
-Regional market            & \texttt{fact\_geo\_month}                & $\bullet$ &           &           &           & $\bullet$ &           &           & P1, P2 \\
-Category demand            & \texttt{fact\_category\_month}           & $\bullet$ &           & \dotdag   &           & \dotdag   &           &           & P3 \\
+Order sales                & \texttt{fact\_order\_item}               & $\bullet$ & $\bullet$ & $\bullet$ & $\bullet$ & $\bullet$ & $\bullet$ & P2, P3 \\
+Order fulfilment           & \texttt{fact\_order\_fulfillment}        & $\bullet$ & $\bullet$ &           & $\bullet$ & $\bullet$ & $\bullet$ & P1 \\
+Customer review            & \texttt{fact\_review}                    & $\bullet$ & $\bullet$ &           & $\bullet$ & $\bullet$ & $\bullet$ & P1, P3 \\
+Seller performance         & \texttt{fact\_seller\_month}             & $\bullet$ &           &           & $\bullet$ & $\bullet$ &           & P1, P2 \\
+Seller assortment          & \texttt{fact\_seller\_product\_activity} & $\bullet$ &           & $\bullet$ & $\bullet$ &           &           & P3 \\
+Regional market            & \texttt{fact\_geo\_month}                & $\bullet$ &           &           &           & $\bullet$ &           & P1, P2 \\
+Category demand            & \texttt{fact\_category\_month}           & $\bullet$ &           & \dotdag   &           & \dotdag   &           & P3 \\
 \bottomrule
 \end{tabularx}
-\caption{Enterprise bus matrix: rows are business processes, columns are conformed dimensions, and a dot means that the process uses the dimension. The first four rows are event-level processes; the last four are periodic snapshots. Columns: Date = \texttt{dim\_date}, Cust. = \texttt{dim\_customer}, Prod. = \texttt{dim\_product} (with \texttt{dim\_category}), Seller = \texttt{dim\_seller}, Geo. = \texttt{dim\_geography}, Pay. = \texttt{dim\_payment\_type}, Status = \texttt{dim\_order\_status}. Used by: P1 = Logistics Manager, P2 = Expansion Manager, P3 = Category Manager. $^{\dagger}$Used at a rolled-up level (category and state), a conformed subset of the full dimension. Order-level facts use the primary seller of the order, and the payment process is optional.}
+\caption{Enterprise bus matrix: rows are business processes, columns are conformed dimensions, and a dot means that the process uses the dimension. The first three rows are event-level processes; the last four are snapshots at month grain, one of them factless. Columns: Date = \texttt{dim\_date}, Cust. = \texttt{dim\_customer}, Prod. = \texttt{dim\_product} (with \texttt{dim\_category}), Seller = \texttt{dim\_seller}, Geo. = \texttt{dim\_geography}, Status = \texttt{dim\_order\_status}. Used by: P1 = Logistics Manager, P2 = Expansion Manager, P3 = Category Manager. $^{\dagger}$Used at a rolled-up level (category and state), a conformed subset of the full dimension. Order-level facts use the primary seller of the order.}
 \label{tab:bus}
 \end{table}
 
@@ -57,8 +56,7 @@ Category demand            & \texttt{fact\_category\_month}           & $\bullet
 \texttt{fact\_order\_item} & Transaction & order item & item price, freight, item count; additive \\
 \texttt{fact\_order\_fulfillment} & Accumulating snapshot & order; five date roles are filled as milestones occur & four lags (approval, dispatch, transit, delivery), 0/1 flags, delay days, distance; flags and lags additive, distance averaged \\
 \texttt{fact\_review} & Transaction & review of an order & score sum, review count, low-score flag; additive \\
-\texttt{fact\_payment} & Transaction & payment of an order & payment value; additive \\
-\texttt{fact\_seller\_month} & Periodic snapshot & seller $\times$ month & monthly sales and delivery counts; active-seller counts are not additive over time \\
+\texttt{fact\_seller\_month} & Periodic snapshot & seller $\times$ month with sales (sparse) & orders, items, GMV, freight, delivered, late and dispatch-late orders; additive over months, orders not additive over sellers \\
 \texttt{fact\_seller\_product\_activity} & Factless & seller $\times$ product $\times$ month & none: records that the seller sold the product \\
 \texttt{fact\_geo\_month} & Periodic snapshot & zip prefix $\times$ month (sparse) & demand side: orders, GMV, new customers, delivered and late orders, local orders; supply side: sellers, GMV sold; distinct counts additive across zips only \\
 \texttt{fact\_category\_month} & Periodic snapshot & category $\times$ customer state $\times$ month (sparse) & orders, items, GMV, late and review counts; distinct customers and sellers are non-additive \\
@@ -78,11 +76,11 @@ Each dimension is described only by its design decision; columns are listed in t
   \item \texttt{dim\_customer} is keyed on \texttt{customer\_unique\_id} (96,096 people) and keeps the location of the person's first order, so repeat customers are counted once.
   \item \texttt{dim\_product} references \texttt{dim\_category} (category names in two languages, a group and a ranking flag). This one-level snowflake is intentional: the category is a unit of analysis in Problem~3 and its attributes would otherwise be repeated for every product.
   \item \texttt{dim\_seller} is a Type~2 dimension on the seller tier, described below.
-  \item \texttt{dim\_payment\_type} is a junk dimension that combines the payment method with an instalment band, and \texttt{dim\_order\_status} maps each status to a group and to the flag \texttt{counts\_as\_sale}, which decides whether an order contributes to GMV.
+  \item \texttt{dim\_order\_status} maps each of the eight statuses to a group and to the flag \texttt{counts\_as\_sale}, which decides whether an order contributes to GMV.
 \end{itemize}
 
 \paragraph{Slowly changing seller tier.}
-Problem~1 explains dispatch delays by the quality of the seller, and Problem~2 counts good sellers by area. Both need the tier a seller had \emph{at the time of the order}, not the current one, so \texttt{dim\_seller} keeps one row per seller and tier period (SCD Type~2). Validity intervals are closed: the first version starts on 1900-01-01, the current version ends on 9999-12-31, and each new version starts one day after the previous one ends. A fact is joined with the condition \texttt{purchase\_date BETWEEN valid\_from AND valid\_to}, which returns exactly one version and avoids gaps and overlaps. Table~\ref{tab:scd2} illustrates the result for one seller with invented values.
+Problem~1 explains dispatch delays by the quality of the seller, and Problem~2 counts good sellers by area. Both need the tier a seller had \emph{at the time of the order}, not the current one, so \texttt{dim\_seller} keeps one row per seller and tier period (SCD Type~2). Validity intervals are closed: the first version starts on 1900-01-01, the current version ends on 9999-12-31, and each new version starts one day after the previous one ends. A fact is joined with the condition \texttt{purchase\_date BETWEEN valid\_from AND valid\_to}, which returns exactly one version and avoids gaps and overlaps. The tier is based on the seller's sales in the last three months (Gold, Silver, Bronze, or Inactive without sales) and is updated once a month. A new tier applies from the next month, so an order never uses information from the future. Table~\ref{tab:scd2} illustrates the result for one seller with invented values.
 
 \begin{table}[H]
 \centering

@@ -102,7 +102,8 @@ def rule_logistics() -> pd.DataFrame:
                    "Demand Within 300km Share" as within_300, "Predicted Late Rate" as late_rate,
                    "Model Version" as model_version
             from bi.v_hub_scenario
-            where "Method" = 'p_median_milp' and "Demand Within 300km Share" >= :target
+            where "Method" = 'p_median_milp' and "Weight Basis" = 'delivered_orders'
+              and "Demand Within 300km Share" >= :target
             order by "Hub Count (k)"
             limit 1
             """,

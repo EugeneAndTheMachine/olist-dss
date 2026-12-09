@@ -1,17 +1,51 @@
 \subsection{Data Quality and Reconciliation}
 \label{sub:eval_dq}
-% ------------------------------------------------------------------
-% Owner: Cả nhóm
-% Mục đích: Chứng minh số liệu đúng: test dbt và đối soát giữa các fact.
-% Lấy nội dung từ:
-%   - dbt build log
-%   - assert_reconcile_gmv_stg_vs_fact, assert_reconcile_geo_month
-%   - docs/profiling.md
-% Cần có:
-%   [ ] Bảng test: số test, pass/fail, loại
-%   [ ] Đối soát GMV (stg vs fact), late orders giữa fact_order_fulfillment và fact_geo_month
-%   [ ] Thống kê _dq_issue; tỷ lệ unknown member (-1) < 1\%
-% (Xoá khối comment này khi viết xong.)
-% ------------------------------------------------------------------
 
-\TODO{Test and reconciliation results}
+Every build of the warehouse runs a set of automatic tests. A dashboard number is only published from a build in which all tests passed. The last full build (9 December 2026) created 53 models and ran 321 tests; all of them passed (Table~\ref{tab:dbt_build}).
+
+\begin{table}[H]
+\centering
+\renewcommand{\arraystretch}{1.2}
+\small
+\begin{tabularx}{\textwidth}{l r X}
+\toprule
+\textbf{Test type} & \textbf{Count} & \textbf{What it checks} \\
+\midrule
+Not null, unique & 201 & Keys exist and are not duplicated \\
+Relationships & 48 & Every fact row points to an existing dimension row \\
+Accepted values & 32 & Flags, tiers, segments and actions only take allowed values \\
+Grain checks & 25 & One row per declared grain \\
+Business rules & 15 & Reconciliations between tables (Table~\ref{tab:recon}) \\
+\midrule
+\textbf{Total} & \textbf{321} & All passed \\
+\bottomrule
+\end{tabularx}
+\caption{Tests in the last full build (9 December 2026).}
+\label{tab:dbt_build}
+\end{table}
+
+The most important tests compare two tables that should agree. If they did not, two dashboards could show two different numbers for the same thing. Table~\ref{tab:recon} lists these checks.
+
+\begin{table}[H]
+\centering
+\renewcommand{\arraystretch}{1.2}
+\small
+\begin{tabularx}{\textwidth}{X X}
+\toprule
+\textbf{Check} & \textbf{Result} \\
+\midrule
+Sales GMV in the warehouse equals the source & 13,494,400.74 BRL on both sides \\
+Regional fact equals the order facts (orders, delivered, late) & 98,199 orders, 96,470 delivered, 6,534 late \\
+Category and seller monthly facts equal the item fact & No difference \\
+Each order has one latest review & No difference \\
+Seller history has no gaps or overlaps, and every order finds its seller version & No violation \\
+Rows that fall back to the ``unknown'' member & 0.0\% \\
+\bottomrule
+\end{tabularx}
+\caption{Reconciliation checks.}
+\label{tab:recon}
+\end{table}
+
+Rows with known problems are kept and flagged instead of deleted (Table~\ref{tab:dq}). For example, 1,359 orders have a carrier date before the approval date. Their delivery-step durations are left empty, so they do not distort averages, but the orders still count in volumes and late rates.
+
+We also tested reloading data. Loading the orders of July 2018 again updated exactly those orders, and all totals and tests stayed the same. Reloading therefore does not create duplicates.
