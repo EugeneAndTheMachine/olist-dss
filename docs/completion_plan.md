@@ -12,8 +12,8 @@
 | D3 | Trục growth P3 (BR-P3-4) | Growth tương đối so với sàn |
 | D4 | ML-2a | Bang (27) + vùng (5); GMV và số đơn; 3 tháng tới |
 | D5 | ML-2b | Đơn vị bang; K-means k ∈ 3..6 theo silhouette |
-| D6 | ML-2c | Min–max; trọng số growth 0,30 · quy mô 0,30 · supply gap 0,25 · (1 − late rate) 0,15; growth từ forecast ML-2a; chỉ xếp hạng khu vực ≥ 20 đơn |
-| D7 | Tier seller (SCD2) | Gold / Silver / Bronze theo GMV 3 tháng trượt (ngưỡng phân vị), hạ 1 bậc nếu late rate cao |
+| D6 | ML-2c | Min–max; trọng số growth 0,30 · quy mô 0,30 · supply gap 0,25 · (1 − late rate) 0,15; growth từ forecast ML-2a; chỉ xếp hạng khu vực ≥ 20 đơn. Không chặn phân vị growth (bỏ ngày 11/12 cho đơn giản) |
+| D7 | Tier seller (SCD2) | Gold / Silver / Bronze theo GMV 3 tháng trượt (ngưỡng phân vị). Luật hạ bậc khi late rate cao đã bỏ ngày 11/12 cho đơn giản |
 | D8 | Replay | `fact_order_item`, `fact_order_fulfillment` incremental, tag `incremental` |
 
 ## B. Các bước

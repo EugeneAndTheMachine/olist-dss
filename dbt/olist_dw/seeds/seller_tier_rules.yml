@@ -3,17 +3,15 @@ version: 2
 seeds:
   - name: seller_tier_rules
     description: >
-      BR-W10, BR-CW4-1 (D7): ngưỡng seller tier cho SCD2 của dim_seller. Tier xét cuối mỗi tháng trên 3 tháng gần nhất
+      BR-W10, BR-CW4-1 (D7): ngưỡng seller tier cho SCD2 của dim_seller. Tier xét cuối mỗi tháng theo GMV 3 tháng gần nhất
       (int_seller_month_metrics), hiệu lực từ đầu tháng sau. Ngưỡng v1 lấy từ profiling 09/12 trên seller-tháng có bán:
-      P50 GMV 3 tháng ≈ 508 BRL, P80 ≈ 1 879 BRL; late rate P90 (seller ≥ 10 đơn giao) ≈ 16,7%.
+      P50 GMV 3 tháng ≈ 508 BRL, P80 ≈ 1 879 BRL.
     config:
       column_types:
         rule_version: text
         tier: text
         tier_order: integer
         min_gmv_3m: numeric
-        demote_late_rate: numeric
-        demote_min_delivered: integer
     columns:
       - name: rule_version
         description: "Phiên bản bộ ngưỡng; ghi vào dim_seller.tier_rule_version."
@@ -22,11 +20,7 @@ seeds:
         description: "Gold / Silver / Bronze / Inactive."
         data_tests: [unique, not_null]
       - name: tier_order
-        description: "1 = cao nhất; hạ bậc = tier_order + 1 (không xuống Inactive)."
+        description: "1 = cao nhất."
         data_tests: [unique, not_null]
       - name: min_gmv_3m
         description: "GMV đơn bán 3 tháng (BRL, theo tháng mua) tối thiểu để vào tier; Inactive = 0 (không bán gì trong 3 tháng)."
-      - name: demote_late_rate
-        description: "Hạ 1 bậc (Gold → Silver, Silver → Bronze) khi late rate 3 tháng ≥ ngưỡng này."
-      - name: demote_min_delivered
-        description: "Chỉ xét hạ bậc khi seller có ≥ số đơn giao này trong 3 tháng."

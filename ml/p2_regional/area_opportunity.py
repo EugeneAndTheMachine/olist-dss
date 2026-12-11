@@ -32,9 +32,8 @@ from ml.p2_regional.features import AS_OF, GROWTH_MIN_ORDERS
 logger = logging.getLogger(__name__)
 
 MODEL_NAME = "p2_area_opportunity"
-MODEL_VERSION = "0.1.0"
+MODEL_VERSION = "0.2.0"
 WEIGHTS = {"c_growth": 0.30, "c_size": 0.30, "c_supply_gap": 0.25, "c_ontime": 0.15}
-GROWTH_CLIP = (0.05, 0.95)
 ACTIONS = {
     "Core market": "Defend share",
     "Established market": "Recruit local sellers",
@@ -71,10 +70,8 @@ def score(df: pd.DataFrame) -> pd.DataFrame:
     """Thêm c_* và opportunity_score cho các dòng được xếp hạng (low_volume_flag = 0)."""
     df = df.assign(low_volume_flag=((df["low_volume_flag"] == 1) | df["forecast_growth"].isna()).astype(int))
     r = df[df["low_volume_flag"] == 0]
-    g = r["forecast_growth"]
-    lo, hi = g.quantile(GROWTH_CLIP[0]), g.quantile(GROWTH_CLIP[1])
     comp = pd.DataFrame({
-        "c_growth": minmax(g.clip(lo, hi)),
+        "c_growth": minmax(r["forecast_growth"]),
         "c_size": minmax(np.log(r["gmv_12m"])),
         "c_supply_gap": minmax(r["supply_gap_share"]),
         "c_ontime": minmax(1 - r["late_rate"]),
@@ -125,7 +122,7 @@ def run(feat: pd.DataFrame, segments: pd.DataFrame, state_month: pd.DataFrame,
     register(
         run_,
         train_window=f"12 tháng đến {AS_OF}; forecast 2018-09..11",
-        params={"weights": WEIGHTS, "growth_clip_quantiles": GROWTH_CLIP, "normalisation": "min-max over ranked states",
+        params={"weights": WEIGHTS, "normalisation": "min-max over ranked states",
                 "size": "log(gmv_12m)", "supply_gap": "share of GMV from out-of-state sellers", "actions": ACTIONS,
                 "forecast_model_run_id": forecast_run_id, "segment_model_run_id": segment_run_id},
         metrics={"n_ranked": int(out["rank"].notna().sum()),
