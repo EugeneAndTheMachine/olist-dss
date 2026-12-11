@@ -296,6 +296,9 @@ stg → dw, tổng tiền giữa các layer). Danh sách cụ thể làm cùng t
   `upload_to_lake` → `load_raw` (batch mới) → `dbt build`. Fact incremental chỉ xử lý lại các dòng đó.
 - Kiểm tra: số dòng `INSERT` của hai fact = số item / đơn của tháng; tổng GMV, số đơn và test đối soát không đổi.
 - Giới hạn: raw đã có đủ lịch sử nên replay mô phỏng bản cập nhật của nguồn, không thêm đơn mới.
+- Đổi rule tier seller (seed `seller_tier_rules`) làm đổi `seller_key` của các phiên bản, nhưng dòng cũ của fact incremental
+  giữ key cũ → test `relationships` tới `dim_seller` fail. Khi đó chạy
+  `dbt seed --full-refresh --select seller_tier_rules`, `dbt run --full-refresh --select tag:incremental`, rồi `make build`.
 
 ---
 

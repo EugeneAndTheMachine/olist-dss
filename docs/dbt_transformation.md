@@ -1,5 +1,8 @@
 # dbt: Dữ liệu biến đổi thế nào từ `raw` tới Gold (`dw`) và `bi`
 
+> **Lưu ý (11/12/2026):** phần lớn file viết theo thiết kế ngày 03/11. Code hiện tại không còn `fact_payment`,
+> `dim_payment_type` và lead funnel; seller tier đã đổi (§5.2 đã cập nhật). Khi khác nhau, code trong `dbt/olist_dw/` là chuẩn.
+>
 > Tài liệu đọc code (`dbt/olist_dw/`), viết ngày 03/11/2026. Trả lời 5 câu hỏi:
 > **(1)** dữ liệu nguồn đang ở tình trạng nào, **(2)** staging làm gì, **(3)** những gì được gắn cờ và gắn ra sao,
 > **(4)** intermediate làm gì, **(5)** lớp Gold (`dw`) và lớp phục vụ (`bi`) trông thế nào.
@@ -66,7 +69,7 @@ flowchart LR
     end
     subgraph INT[intermediate]
         int_customer_map; int_order_agg; int_order_primary_seller
-        int_seller_month_metrics --> int_seller_tier_monthly --> int_seller_tier_versions
+        int_seller_month_metrics
     end
     subgraph DW[dw]
         dim_date; dim_geography; dim_customer; dim_product; dim_order_status; dim_payment_type; dim_seller
@@ -83,8 +86,7 @@ flowchart LR
     stg_customers-->int_customer_map
     stg_order_items-->int_order_agg; stg_order_items-->int_order_primary_seller
     stg_order_items-->int_seller_month_metrics; stg_orders-->int_seller_month_metrics
-    stg_order_reviews-->int_seller_month_metrics; s_status-->int_seller_month_metrics
-    s_rule-->int_seller_tier_monthly
+    s_status-->int_seller_month_metrics; s_rule-->int_seller_month_metrics
 
     stg_br_holidays-->dim_date
     stg_geolocation-->dim_geography; stg_customers-->dim_geography; stg_sellers-->dim_geography
@@ -93,7 +95,7 @@ flowchart LR
     stg_products-->dim_product; stg_translation-->dim_product; s_cg-->dim_product
     s_status-->dim_order_status
     stg_order_payments-->dim_payment_type; s_band-->dim_payment_type
-    int_seller_tier_versions-->dim_seller; stg_sellers-->dim_seller; stg_closed_deals-->dim_seller
+    int_seller_month_metrics-->dim_seller; stg_sellers-->dim_seller; stg_closed_deals-->dim_seller
     stg_order_items-->dim_seller; dim_geography-->dim_seller
     stg_mql-->dim_lead_origin; stg_closed_deals-->dim_lead_profile; stg_closed_deals-->dim_sales_rep
 
@@ -218,7 +220,7 @@ lần hay load incremental. Fact và dim build độc lập vẫn khớp nhau. �
 | `instalment_band` (5 dòng) | Dải kỳ trả góp `1`, `2-3`, `4-6`, `7-10`, `11+` (11–999) | Junk dim `dim_payment_type` |
 | `br_state_population` (27) | Mã IBGE + dân số 2018 theo bang | Thuộc tính của `dim_geography` |
 | `category_group` (74) | ~73 category PT + `unknown` → ~11 nhóm ngành | Cấp trên cùng của hierarchy sản phẩm |
-| `seller_tier_rules` (5 dòng, `v1`) | Ngưỡng New / At-risk / Gold / Silver / Bronze | Seed chỉ chứa **ngưỡng**; cấu trúc logic HOẶC / VÀ nằm trong `int_seller_tier_monthly` |
+| `seller_tier_rules` (4 dòng, `v1`) | Ngưỡng GMV 3 tháng cho Gold / Silver / Bronze / Inactive | Xem §5.2 |
 
 Ưu điểm: người nghiệp vụ đổi định nghĩa (vd. coi `shipped` không phải bán, hay hạ ngưỡng Gold) bằng cách sửa CSV, không
 phải sửa SQL.
@@ -430,95 +432,59 @@ nghĩa duy nhất, (b) chia logic phức tạp thành bước nhỏ test đượ
 
 98 666 = 99 441 − 775 đơn không có item. Đơn nhiều seller chỉ có 1 278 (1,3%) nên rule primary seller ảnh hưởng nhỏ.
 
-### 5.2 SCD Type 2 cho seller tier: 3 bước
+### 5.2 SCD Type 2 cho seller tier
 
-Seller Quality Manager cần biết "**lúc đó** seller này là Gold hay At-risk", và "bao nhiêu seller chuyển Bronze → Silver".
-Tier đổi theo thời gian nên phải giữ lịch sử.
+P1 và P2 cần biết **lúc khách mua** seller đang ở tier nào, nên `dim_seller` giữ lịch sử tier (BR-CW4-1, D7).
 
 ```
-stg_order_items + stg_orders + stg_order_reviews (latest) + seed order_status_map
+stg_order_items + stg_orders + seed order_status_map + seed seller_tier_rules
    │
-   ▼ Bước 1  int_seller_month_metrics   seller × tháng, dày đặc, cửa sổ trượt 3 tháng     (33 488 dòng)
-   ▼ Bước 2  int_seller_tier_monthly    chấm tier từng tháng theo seed seller_tier_rules
-   ▼ Bước 3  int_seller_tier_versions   chỉ giữ tháng tier đổi → valid_from / valid_to
+   ▼ int_seller_month_metrics   seller × tháng: GMV, GMV 3 tháng, tier
    ▼
- dim_seller
+ dim_seller                     gộp tháng liền nhau cùng tier thành 1 phiên bản
 ```
 
-#### Bước 1: `int_seller_month_metrics`
+**`int_seller_month_metrics`**
 
-1. `order_sellers`: các cặp (đơn, seller) phân biệt. **Đơn 2 seller được tính cho cả hai.**
-2. Join trạng thái (`order_status_map`) và review mới nhất (`is_latest_for_order`).
-3. `monthly`: gom theo seller × tháng mua:
-   - `orders` = đơn `counts_as_sale`
-   - `delivered_orders`, `late_orders` (trong đơn counts_as_sale)
-   - `cancelled_orders` = status_group `Cancelled`
-   - `review_count`, `score_sum` (đơn counts_as_sale)
-4. `spine`: **dày đặc hoá** bằng `generate_series(first_month, analysis_end, '1 month')`: sinh đủ mọi tháng từ tháng bán đầu
-   đến 2018-08, tháng không bán có số liệu 0. Bắt buộc, vì cửa sổ trượt đếm theo **dòng**; thiếu tháng thì "3 dòng" không còn
-   là "3 tháng".
-5. `rolling`: cửa sổ `rows between 2 preceding and current row` → `orders_3m`, `delivered_3m`, `late_3m`, `review_count_3m`,
-   `score_sum_3m`, rồi
-   - `late_rate_3m = late_3m / nullif(delivered_3m, 0)`
-   - `avg_score_3m = score_sum_3m / nullif(review_count_3m, 0)`
-   - `months_since_first` = số tháng kể từ tháng bán đầu (tháng đầu = 0)
+1. GMV đơn bán (`counts_as_sale`) theo seller × tháng mua.
+2. Sinh đủ mọi tháng từ tháng bán đầu tiên tới 2018-08 (tháng không bán = 0), vì cửa sổ trượt đếm theo dòng.
+3. `gmv_3m` = tổng GMV 3 tháng gần nhất.
+4. Tier = ngưỡng cao nhất seller đạt (seed `seller_tier_rules` v1):
 
-Cửa sổ 3 tháng giúp tier không nhảy liên tục: seller ít đơn chỉ cần 1 đơn trễ là late rate tháng đó lên 100%.
+| Tier | GMV 3 tháng (BRL) |
+| --- | ---: |
+| Gold | ≥ 1 900 |
+| Silver | ≥ 500 |
+| Bronze | > 0 |
+| Inactive | = 0 (không bán gì trong 3 tháng) |
 
-`fact_seller_month` dùng lại chính bảng này → số trên dashboard seller và tier **luôn cùng định nghĩa**.
+Ngưỡng lấy từ phân vị P80 / P50 của GMV 3 tháng trên các seller-tháng có bán. Rule chỉ dùng GMV, không xét giao trễ hay review, để dễ giải thích.
 
-#### Bước 2: `int_seller_tier_monthly`
+**`dim_seller`**
 
-Seed `seller_tier_rules` được **pivot** thành 1 dòng bằng `max(...) filter (where tier = '...')`, rồi `cross join` với metrics.
-Chấm theo thứ tự, điều kiện đúng đầu tiên thắng:
-
-| # | Tier | Điều kiện (`v1`) |
-| :-: | --- | --- |
-| – | *null* | `orders = 0` (tháng không bán) → chưa chấm, sẽ kế thừa |
-| 1 | **New** | `months_since_first < 3` |
-| 2 | **Bronze** | `orders_3m < 5` (đủ thâm niên nhưng quá ít đơn để chấm) |
-| 3 | **At-risk** | `late_rate_3m ≥ 0.15` **HOẶC** `avg_score_3m < 3.5` |
-| 4 | **Gold** | `orders_3m ≥ 50` **VÀ** `late_rate_3m < 0.05` **VÀ** `avg_score_3m ≥ 4.5` |
-| 5 | **Silver** | `orders_3m ≥ 15` **VÀ** `late_rate_3m < 0.08` **VÀ** `avg_score_3m ≥ 4.2` |
-| 6 | **Bronze** | còn lại |
-
-- Điều kiện "orders_3m ≥ 5" của At-risk không viết lại trong `case` vì bước 2 (Bronze khi < 5) đã chặn trước.
-- Thiếu dữ liệu (chưa có đơn giao / chưa có review trong 3 tháng) → so sánh ra null → `coalesce(..., false)` = không đạt.
-  Hệ quả: seller chưa có review **không thể** lên Gold / Silver, nhưng cũng không bị At-risk vì điểm.
-- **Kế thừa tier cho tháng không bán** (gaps and islands):
-  `count(tier_scored) over (partition by seller_id order by month_start) as tier_grp` chỉ tăng ở tháng có chấm, nên tháng
-  null đi chung nhóm với tháng có chấm gần nhất; `first_value(tier_scored)` trong nhóm = tier kế thừa.
-- Ngoại lệ: tier kế thừa là `New` mà thâm niên ≥ 3 tháng → `Bronze` (seller ngừng bán khi còn New không giữ nhãn New mãi).
-
-> Rule đã chỉnh ngày 01/11: bản gốc "New = < 3 tháng **HOẶC** orders_3m < 5" gắn nhãn New cho 288 seller bán 22 tháng nhưng ít
-> đơn (08/2018). Bây giờ New chỉ theo thâm niên, ít đơn → Bronze.
-
-#### Bước 3: `int_seller_tier_versions`
-
-- Tier chấm cho tháng M **chỉ biết khi tháng M kết thúc** → hiệu lực từ **ngày 1 của tháng M+1** (không nhìn trước tương lai).
-- Thêm 1 sự kiện giả cho mỗi seller: `valid_from = 1900-01-01`, tier `New` → mọi sự kiện trước lần chấm đầu đều tra được.
-- `lag(seller_tier)` → chỉ giữ dòng tier **đổi** so với trước.
-- `valid_to = valid_from của version kế − 1 ngày`; version cuối `9999-12-31`, `is_current = true`.
-- Giữ `prev_tier`, `rule_version`, `scored_month` (tháng dữ liệu dẫn đến version) để truy vết.
+- Tier xét cuối tháng M có hiệu lực từ **ngày 1 tháng M+1**, nên đơn chỉ thấy tier tính từ dữ liệu trước đó (không nhìn trước).
+- Tháng liền nhau cùng tier gộp thành 1 phiên bản; `valid_to` = ngày trước phiên bản kế, phiên bản cuối tới `9999-12-31`.
+- Phiên bản đầu `Not scored` từ `1900-01-01` tới trước tier đầu tiên; seller chưa từng bán chỉ có phiên bản này.
 
 **Ví dụ** (seller X, bán từ 03/2017):
 
-| Tháng | orders | orders_3m | late_rate_3m | avg_score_3m | thâm niên | Tier chấm | Tier cuối |
-| --- | ---: | ---: | ---: | ---: | ---: | --- | --- |
-| 2017-03 | 2 | 2 | 0,00 | 5,0 | 0 | New | New |
-| 2017-04 | 4 | 6 | 0,00 | 4,7 | 1 | New | New |
-| 2017-05 | 6 | 12 | 0,00 | 4,6 | 2 | New | New |
-| 2017-06 | 8 | 18 | 0,06 | 4,4 | 3 | Silver | Silver |
-| 2017-07 | 0 | 14 | … | … | 4 | *null* | Silver (kế thừa) |
-| 2017-08 | 5 | 13 | 0,20 | 3,9 | 5 | At-risk | At-risk |
+| Tháng | GMV | GMV 3 tháng | Tier xét cuối tháng |
+| --- | ---: | ---: | --- |
+| 2017-03 | 300 | 300 | Bronze |
+| 2017-04 | 400 | 700 | Silver |
+| 2017-05 | 1 500 | 2 200 | Gold |
+| 2017-06 | 0 | 1 900 | Gold |
+| 2017-07 | 0 | 1 500 | Silver |
 
-| version | valid_from | valid_to | tier | is_current |
-| :-: | --- | --- | --- | :-: |
-| 1 | 1900-01-01 | 2017-06-30 | New | false |
-| 2 | 2017-07-01 | 2017-08-31 | Silver | false |
-| 3 | 2017-09-01 | 9999-12-31 | At-risk | true |
+| valid_from | valid_to | tier |
+| --- | --- | --- |
+| 1900-01-01 | 2017-03-31 | Not scored |
+| 2017-04-01 | 2017-04-30 | Bronze |
+| 2017-05-01 | 2017-05-31 | Silver |
+| 2017-06-01 | 2017-07-31 | Gold |
+| 2017-08-01 | … | Silver |
 
-Đơn của X mua ngày 2017-08-15 → khớp version 2 (Silver): lúc khách mua, seller đang Silver dựa trên dữ liệu đến hết tháng 7.
+Đơn của X mua ngày 2017-06-15 → phiên bản Gold, dựa trên dữ liệu đến hết tháng 5.
 
 ---
 
@@ -535,7 +501,7 @@ Mọi dim có chung: surrogate key `int_sk(natural key)`, **1 dòng `-1`**, test
 | `dim_product` | 1 `product_id` | 32 952 | `stg_products` + translation + seed `category_group` | hierarchy product → category → group; `weight_band`, `size_band` |
 | `dim_customer` | 1 `customer_unique_id` | 96 097 | `stg_orders` + `int_customer_map` | Type 1; `first_order_date_key`, `first_order_state`, `customer_geo_key` (zip **đơn đầu**), `order_count_lifetime` |
 | `dim_payment_type` | Junk: payment_type × instalment_band | 26 | `stg_order_payments` × seed | `cross join` sinh **đủ mọi tổ hợp** (5 × 5) để fact luôn tra được |
-| `dim_seller` | 1 **version** seller (SCD2) | 8 190 | `int_seller_tier_versions` + sellers ∪ closed_deals | Type 2 trên `seller_tier`, Type 1 trên phần còn lại |
+| `dim_seller` | 1 **version** seller (SCD2) | 8 190 | `int_seller_month_metrics` + `stg_sellers` | Type 2 trên `seller_tier`, Type 1 trên phần còn lại |
 | `dim_lead_origin` | origin × landing_page_id | 1 183 | `stg_mql` | |
 | `dim_lead_profile` | Junk: 7 thuộc tính hồ sơ lead | 503 | `stg_closed_deals` | **Chỉ lead đã chốt có profile**; −1 = `not_won` |
 | `dim_sales_rep` | sdr_id × sr_id | 225 | `stg_closed_deals` | |
@@ -567,13 +533,11 @@ Mọi dim có chung: surrogate key `int_sk(natural key)`, **1 dòng `-1`**, test
 
 **`dim_seller`** (SCD2)
 - Tập seller = `stg_sellers` ∪ `stg_closed_deals.seller_id` (462 seller chốt deal nhưng không có trong sellers vẫn có key).
-- Seller có trong `int_seller_tier_versions` → dùng các version đó.
-- Seller không có version (chưa bán, hoặc chỉ bán sau 2018-08) → 1 version mặc định `1900-01-01 → 9999-12-31`, tier
-  **`Unscored`** nếu chưa từng bán, **`New`** nếu có bán.
+- Phiên bản theo tier từ `int_seller_month_metrics` (§5.2); phiên bản đầu `Not scored` từ `1900-01-01`.
 - `seller_key = int_sk(seller_id, valid_from)`. Vì version đầu luôn `1900-01-01`, key version đầu ổn định.
 - Thuộc tính Type 1: `seller_geo_key`, `has_sales`, `is_from_funnel`, `tier_rule_version`.
-- Kết quả: 3 557 seller, 8 189 version (+1 dòng −1), trung bình 2,3 version / seller, tối đa 12.
-  Tier hiện hành: Bronze 2 226 · New 536 · Unscored 462 · Silver 168 · At-risk 159 · Gold 6.
+- Kết quả (11/12/2026): 3 095 seller, 11 913 phiên bản (+1 dòng −1), tối đa 12 / seller.
+  Tier hiện hành: Inactive 1 254 · Bronze 923 · Silver 573 · Gold 303 · Not scored 42.
 
 > Vì sao không dùng `dbt snapshot`? Snapshot chỉ ghi trạng thái **quan sát lúc chạy**, không dựng lại được lịch sử 2017–2018
 > từ dữ liệu tĩnh. Snapshot chỉ phù hợp khi chạy live hằng ngày (đã ghi là việc COULD ở `models/README.md`).

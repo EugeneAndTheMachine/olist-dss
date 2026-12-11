@@ -1,7 +1,7 @@
 \section{Data Dictionary and ERD}
 \label{app:dictionary}
 
-Row counts are from the build of 9 December 2026. Column descriptions for every table are published by dbt (\texttt{make docs-serve}) and in \texttt{meta.data\_dictionary}.
+Row counts are from the build of 11 December 2026. Column descriptions for every table are published by dbt (\texttt{make docs-serve}) and in \texttt{meta.data\_dictionary}.
 
 \subsection{Dimensions}
 \begin{table}[H]
@@ -15,7 +15,7 @@ Row counts are from the build of 9 December 2026. Column descriptions for every 
 \texttt{dim\_date} & day, 2016--2019 & 1,462 \\
 \texttt{dim\_geography} & zip prefix (with three-digit and two-digit prefix, state, region, grid cell) & 19,178 \\
 \texttt{dim\_customer} & customer (\texttt{customer\_unique\_id}) & 96,097 \\
-\texttt{dim\_seller} & seller and tier period (SCD Type~2) & 12,342 \\
+\texttt{dim\_seller} & seller and tier period (SCD Type~2) & 11,914 \\
 \texttt{dim\_product} & product & 32,952 \\
 \texttt{dim\_category} & product category & 75 \\
 \texttt{dim\_order\_status} & order status & 9 \\

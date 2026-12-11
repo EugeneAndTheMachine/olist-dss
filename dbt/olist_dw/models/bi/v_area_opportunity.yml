@@ -31,7 +31,7 @@ models:
       - name: supply_gap_share
         description: "1 − GMV local / GMV (tỷ lệ GMV do seller ngoài bang phục vụ)."
       - name: c_growth
-        description: "Thành phần growth chuẩn hoá min–max sau khi chặn phân vị 5–95%; dùng cho what-if trong Power BI."
+        description: "Thành phần growth chuẩn hoá min–max; dùng cho what-if trong Power BI."
       - name: c_size
         description: "log(GMV 12 tháng) chuẩn hoá min–max."
       - name: c_supply_gap
