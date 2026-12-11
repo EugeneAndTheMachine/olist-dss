@@ -1,0 +1,264 @@
+// Olist DSS: DAX measures cho olist_dw.pbip.
+// Bố cục trang, relationship và cách dùng: powerbi/dashboard_spec.md.
+// Định nghĩa KPI: docs/kpi_dictionary.md. Tỷ lệ luôn = tổng tử số / tổng mẫu số, không lấy trung bình của tỷ lệ.
+//
+// Cách dùng: tạo bảng rỗng "_Measures" (Home → Enter data → OK), rồi với mỗi khối "Tên = biểu thức" bên dưới:
+// chọn _Measures → New measure → dán. Dòng "// Folder:" là Display folder (Model view → Properties).
+// Bảng what-if (mục 0) tạo bằng Modeling → New table.
+
+
+// ============================================================================
+// 0. Bảng what-if (Modeling → New table). Mỗi bảng 1 cột [Value]; thêm slicer kiểu "Single value" (slider).
+// ============================================================================
+
+W Growth = GENERATESERIES ( 0, 1, 0.05 )
+W Size = GENERATESERIES ( 0, 1, 0.05 )
+W Supply Gap = GENERATESERIES ( 0, 1, 0.05 )
+W On-time = GENERATESERIES ( 0, 1, 0.05 )
+
+
+// ============================================================================
+// 1. KPI chung. Folder: 1 Core
+// Nguồn: v_fact_fulfillment (1 dòng / đơn), v_fact_review.
+// ============================================================================
+
+Orders =
+CALCULATE (
+    COUNTROWS ( v_fact_fulfillment ),
+    v_dim_order_status[Counts As Sale] = 1,
+    v_fact_fulfillment[Item Count] > 0
+)
+
+GMV =
+CALCULATE (
+    SUM ( v_fact_fulfillment[Order Value] ),
+    v_dim_order_status[Counts As Sale] = 1,
+    v_fact_fulfillment[Item Count] > 0
+)
+
+AOV = DIVIDE ( [GMV], [Orders] )
+
+Delivered Orders = SUM ( v_fact_fulfillment[Is Delivered] )
+
+Late Orders = SUM ( v_fact_fulfillment[Is Late] )
+
+Late Rate = DIVIDE ( [Late Orders], [Delivered Orders] )
+
+// Chỉ review mới nhất của mỗi đơn (BR: Review).
+Avg Review Score =
+CALCULATE (
+    DIVIDE ( SUM ( v_fact_review[score_sum] ), SUM ( v_fact_review[review_count] ) ),
+    v_fact_review[is_latest_for_order] = 1
+)
+
+GMV MoM % =
+VAR cur = [GMV]
+VAR prev = CALCULATE ( [GMV], DATEADD ( v_dim_date[Date], -1, MONTH ) )
+RETURN DIVIDE ( cur - prev, prev )
+
+
+// ============================================================================
+// 2. P1 Logistics. Folder: 2 P1
+// ============================================================================
+
+Avg Delivery Days =
+CALCULATE (
+    AVERAGE ( v_fact_fulfillment[Delivery Lag (days)] ),
+    v_fact_fulfillment[Is Delivered] = 1
+)
+
+// Thời gian ở hãng vận chuyển / tổng thời gian giao, chỉ đơn có đủ hai mốc.
+Transit Share =
+VAR t =
+    CALCULATE (
+        SUM ( v_fact_fulfillment[Transit Lag (days)] ),
+        v_fact_fulfillment[Is Delivered] = 1,
+        NOT ISBLANK ( v_fact_fulfillment[Transit Lag (days)] ),
+        NOT ISBLANK ( v_fact_fulfillment[Delivery Lag (days)] )
+    )
+VAR d =
+    CALCULATE (
+        SUM ( v_fact_fulfillment[Delivery Lag (days)] ),
+        v_fact_fulfillment[Is Delivered] = 1,
+        NOT ISBLANK ( v_fact_fulfillment[Transit Lag (days)] ),
+        NOT ISBLANK ( v_fact_fulfillment[Delivery Lag (days)] )
+    )
+RETURN DIVIDE ( t, d )
+
+Dispatch Late Rate =
+DIVIDE ( SUM ( v_fact_fulfillment[Is Dispatch Late] ), [Delivered Orders] )
+
+// Điểm review của đơn trễ / đúng hạn. Lấy danh sách đơn theo bộ lọc hiện tại (bang, tháng mua),
+// rồi tính điểm của chính các đơn đó, bỏ lọc ngày của review để không lọc hai lần.
+Score Late Orders =
+VAR ids =
+    CALCULATETABLE ( VALUES ( v_fact_fulfillment[Order ID] ), v_fact_fulfillment[Is Late] = 1 )
+RETURN
+    CALCULATE (
+        DIVIDE ( SUM ( v_fact_review[score_sum] ), SUM ( v_fact_review[review_count] ) ),
+        TREATAS ( ids, v_fact_review[order_id] ),
+        v_fact_review[is_latest_for_order] = 1,
+        REMOVEFILTERS ( v_dim_date )
+    )
+
+Score On-time Orders =
+VAR ids =
+    CALCULATETABLE (
+        VALUES ( v_fact_fulfillment[Order ID] ),
+        v_fact_fulfillment[Is Delivered] = 1,
+        v_fact_fulfillment[Is Late] = 0
+    )
+RETURN
+    CALCULATE (
+        DIVIDE ( SUM ( v_fact_review[score_sum] ), SUM ( v_fact_review[review_count] ) ),
+        TREATAS ( ids, v_fact_review[order_id] ),
+        v_fact_review[is_latest_for_order] = 1,
+        REMOVEFILTERS ( v_dim_date )
+    )
+
+Review Gap = [Score On-time Orders] - [Score Late Orders]
+
+High Risk Orders =
+CALCULATE ( COUNTROWS ( v_order_late_risk ), v_order_late_risk[Late Risk Band] = "High" )
+
+High Risk Share = DIVIDE ( [High Risk Orders], COUNTROWS ( v_order_late_risk ) )
+
+// Kịch bản hub đang chọn (slicer Hub Count (k) và Weight Basis trên v_hub_scenario).
+Hub Avg Distance km = SELECTEDVALUE ( v_hub_scenario[Avg Distance (km)] )
+Hub Demand Within 300km = SELECTEDVALUE ( v_hub_scenario[Demand Within 300km Share] )
+Hub Predicted Late Rate = SELECTEDVALUE ( v_hub_scenario[Predicted Late Rate] )
+
+Forecast Late Orders (3m) = SUM ( v_courier_plan[Forecast Late Orders] )
+
+
+// ============================================================================
+// 3. P2 Regional. Folder: 3 P2
+// Nguồn: v_fact_geo_month (zip × tháng, theo địa chỉ khách), v_area_*.
+// ============================================================================
+
+Market GMV = SUM ( v_fact_geo_month[gmv_placed] )
+
+Market Orders = SUM ( v_fact_geo_month[orders_placed] )
+
+New Customers = SUM ( v_fact_geo_month[customers_new] )
+
+// Tỷ lệ đơn do seller cùng bang phục vụ.
+Local Share = DIVIDE ( SUM ( v_fact_geo_month[orders_local] ), [Market Orders] )
+
+// Tỷ lệ GMV mua từ seller ở bang khác.
+Supply Gap Share = 1 - DIVIDE ( SUM ( v_fact_geo_month[gmv_local] ), [Market GMV] )
+
+// Đơn / 1 000 dân trong khoảng thời gian đang chọn (12 tháng → khớp KPI).
+Orders per 1000 =
+DIVIDE ( [Market Orders] * 1000, SUM ( v_dim_state[state_population] ) )
+
+Market Late Rate =
+DIVIDE ( SUM ( v_fact_geo_month[late_orders] ), SUM ( v_fact_geo_month[delivered_orders] ) )
+
+W Growth Value = SELECTEDVALUE ( 'W Growth'[Value], 0.30 )
+W Size Value = SELECTEDVALUE ( 'W Size'[Value], 0.30 )
+W Supply Gap Value = SELECTEDVALUE ( 'W Supply Gap'[Value], 0.25 )
+W On-time Value = SELECTEDVALUE ( 'W On-time'[Value], 0.15 )
+
+// Điểm cơ hội theo trọng số đang chọn. Mặc định (0,30 / 0,30 / 0,25 / 0,15) = opportunity_score của ML-2c.
+Opportunity Score (What-if) =
+VAR wg = [W Growth Value]
+VAR ws = [W Size Value]
+VAR wp = [W Supply Gap Value]
+VAR wt = [W On-time Value]
+VAR tot = wg + ws + wp + wt
+RETURN
+    AVERAGEX (
+        FILTER ( v_area_opportunity, v_area_opportunity[low_volume_flag] = 0 ),
+        DIVIDE (
+            wg * v_area_opportunity[c_growth] + ws * v_area_opportunity[c_size]
+                + wp * v_area_opportunity[c_supply_gap] + wt * v_area_opportunity[c_ontime],
+            tot
+        )
+    )
+
+Opportunity Rank (What-if) =
+IF (
+    NOT ISBLANK ( [Opportunity Score (What-if)] ),
+    RANKX (
+        ALL ( v_area_opportunity[state_code] ),
+        [Opportunity Score (What-if)], , DESC, DENSE
+    )
+)
+
+// Dương = lên hạng so với xếp hạng mặc định của ML.
+Rank Change vs ML =
+IF (
+    NOT ISBLANK ( [Opportunity Rank (What-if)] ),
+    MIN ( v_area_opportunity[rank] ) - [Opportunity Rank (What-if)]
+)
+
+Forecast GMV (3m) =
+CALCULATE (
+    SUM ( v_area_forecast[yhat] ),
+    v_area_forecast[is_backtest] = 0,
+    v_area_forecast[metric] = "gmv"
+)
+
+
+// ============================================================================
+// 4. P3 Category. Folder: 4 P3
+// Nguồn: v_fact_category_month (category × bang khách × tháng), v_category_*.
+// ============================================================================
+
+Cat GMV = SUM ( v_fact_category_month[gmv] )
+
+Cat Orders = SUM ( v_fact_category_month[orders] )
+
+Cat GMV Share =
+DIVIDE ( [Cat GMV], CALCULATE ( [Cat GMV], REMOVEFILTERS ( v_dim_category ) ) )
+
+Cat Avg Score =
+DIVIDE ( SUM ( v_fact_category_month[score_sum] ), SUM ( v_fact_category_month[review_count] ) )
+
+Cat Low Score Rate =
+DIVIDE ( SUM ( v_fact_category_month[low_score_count] ), SUM ( v_fact_category_month[review_count] ) )
+
+// Ẩn khi < 100 đơn giao để tránh tỷ lệ nhiễu (BR: Minimum volume).
+Cat Late Rate =
+VAR delivered = SUM ( v_fact_category_month[delivered_orders] )
+RETURN IF ( delivered >= 100, DIVIDE ( SUM ( v_fact_category_month[late_orders] ), delivered ) )
+
+Cat Freight Ratio = DIVIDE ( SUM ( v_fact_category_month[freight] ), [Cat GMV] )
+
+Categories Grow =
+CALCULATE ( COUNTROWS ( v_category_opportunity ), v_category_opportunity[portfolio_class] = "Grow" )
+
+Categories Quality Flag =
+CALCULATE ( COUNTROWS ( v_category_opportunity ), v_category_opportunity[quality_flag] = 1 )
+
+Forecast Cat GMV (3m) =
+CALCULATE (
+    SUM ( v_category_forecast[yhat] ),
+    v_category_forecast[is_backtest] = 0,
+    v_category_forecast[metric] = "gmv"
+)
+
+
+// ============================================================================
+// 5. Data Quality. Folder: 5 DQ
+// ============================================================================
+
+Tests Total =
+CALCULATE ( COUNTROWS ( v_dq_results ), v_dq_results[is_latest_run] = 1 )
+
+Tests Passed =
+CALCULATE ( COUNTROWS ( v_dq_results ), v_dq_results[is_latest_run] = 1, v_dq_results[status] = "pass" )
+
+Test Pass Rate = DIVIDE ( [Tests Passed], [Tests Total] )
+
+Orders With DQ Issue =
+CALCULATE ( COUNTROWS ( v_fact_fulfillment ), NOT ISBLANK ( v_fact_fulfillment[DQ Issue] ) )
+
+DQ Issue Share =
+DIVIDE ( [Orders With DQ Issue], COUNTROWS ( v_fact_fulfillment ) )
+
+Last Pipeline Run = MAX ( v_etl_run_log[ended_at] )
+
+Failed Steps =
+CALCULATE ( COUNTROWS ( v_etl_run_log ), v_etl_run_log[status] <> "success" )

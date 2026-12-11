@@ -1,0 +1,27 @@
+version: 2
+
+models:
+  - name: v_dq_results
+    description: "Power BI, trang Data Quality: kết quả từng test dbt (meta.dq_results)."
+    columns:
+      - name: status
+        description: "pass / fail / warn / error."
+        data_tests: [not_null]
+      - name: failures
+        description: "Số dòng vi phạm."
+      - name: is_latest_run
+        description: "1 = thuộc lần build mới nhất; dùng làm filter mặc định."
+  - name: v_etl_run_log
+    description: "Power BI, trang Data Quality: nhật ký từng bước pipeline (meta.etl_run_log)."
+    columns:
+      - name: log_id
+        data_tests: [unique, not_null]
+      - name: duration_s
+        description: "Thời gian chạy (giây)."
+  - name: v_model_registry
+    description: "Power BI, trang Data Quality: lần chạy mới nhất của mỗi model (meta.model_registry)."
+    columns:
+      - name: model_name
+        data_tests: [unique, not_null]
+      - name: metrics
+        description: "metrics_json dạng text."

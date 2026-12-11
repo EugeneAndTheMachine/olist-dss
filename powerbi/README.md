@@ -1,9 +1,9 @@
 # Power BI — hướng dẫn setup
 
-Người phụ trách và trang của từng bài toán: `docs/PROJECT_PLAN.md`. Kế hoạch trang: `docs/refactor_plan.md` mục 7.2.
-Power BI Desktop **chỉ chạy trên Windows**.
+Bố cục trang: `dashboard_spec.md` mục 3.
+Power BI Desktop **chỉ chạy trên Windows**; trên Mac dùng máy ảo, xem `dashboard_spec.md` mục 1.
 
-> Semantic model, measure và nội dung từng trang làm lại sau khi chốt nghiệp vụ: **`docs/rebuild_guide.md`** (bước 4–6) và `docs/refactor_plan.md` mục 7.
+> Semantic model, relationship, bố cục 8 trang: **[`dashboard_spec.md`](dashboard_spec.md)**. Measure: **[`measures.dax`](measures.dax)**.
 
 ## 1. Cài đặt
 
@@ -18,7 +18,7 @@ Power BI Desktop **chỉ chạy trên Windows**.
 Điều kiện: `make up` đang chạy và `make build` đã tạo schema `bi`.
 
 1. *Home → Get data → PostgreSQL database*
-   - Server: `localhost:5432`
+   - Server: `localhost:5432` (máy ảo trên Mac: `<IP của Mac>:5432`)
    - Database: `olist_dw`
    - Data connectivity mode: **Import**
 2. Đăng nhập kiểu **Database** bằng user **chỉ đọc** `powerbi_reader` / `powerbi_reader`
@@ -27,14 +27,14 @@ Power BI Desktop **chỉ chạy trên Windows**.
 3. Nếu báo lỗi chứng chỉ / SSL: *File → Options and settings → Data source settings* → chọn nguồn
    `localhost:5432;olist_dw` → *Edit Permissions* → bỏ tick **Encrypt connections**. Postgres trong Docker không bật SSL.
 4. Navigator chỉ hiện schema `bi`. Tick các view cần dùng → **Transform Data**.
-5. Relationships, hierarchy và DAX measures: theo tài liệu lớp `bi` và KPI dictionary viết lại ở `docs/rebuild_guide.md` (bước 4, 6).
+5. Relationships và DAX measures: `dashboard_spec.md` mục 2 và `measures.dax`.
 
 ## 3. Quy ước semantic model
 
 - Mô hình galaxy: dim conformed dùng chung giữa các bài toán. Cách xử lý role-playing dimension (date, geography của customer / seller) chốt khi làm lớp `bi`.
-- Mọi DAX measure để trong bảng `_Measures`, **đúng định nghĩa** trong KPI dictionary (viết lại ở `docs/rebuild_guide.md`, bước 4).
+- Mọi DAX measure để trong bảng `_Measures`, **đúng định nghĩa** trong `docs/kpi_dictionary.md`.
   Tỷ lệ luôn = tổng tử số / tổng mẫu số (vd. `Late Rate = DIVIDE(SUM(is_late), SUM(is_delivered))`).
-- What-if parameter đọc bảng kịch bản tính sẵn trong schema `bi` (view trên output ML, `docs/refactor_plan.md` mục 6–7).
+- What-if: trọng số ML-2c (bảng `W *` trong `measures.dax`) và số hub (`v_hub_scenario`).
 
 ## 4. Lưu & làm việc chung
 
