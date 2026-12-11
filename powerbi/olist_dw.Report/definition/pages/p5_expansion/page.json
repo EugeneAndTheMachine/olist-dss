@@ -1,0 +1,15 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.0.0/schema.json",
+  "name": "p5_expansion",
+  "displayName": "5 P2 Expansion",
+  "displayOption": "FitToPage",
+  "height": 720,
+  "width": 1280,
+  "visualInteractions": [
+    {
+      "source": "p5_expansion_v08",
+      "target": "p5_expansion_v07",
+      "type": "NoFilter"
+    }
+  ]
+}

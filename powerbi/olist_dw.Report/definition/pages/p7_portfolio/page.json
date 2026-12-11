@@ -1,0 +1,15 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.0.0/schema.json",
+  "name": "p7_portfolio",
+  "displayName": "7 P3 Portfolio",
+  "displayOption": "FitToPage",
+  "height": 720,
+  "width": 1280,
+  "visualInteractions": [
+    {
+      "source": "p7_portfolio_v03",
+      "target": "p7_portfolio_v06",
+      "type": "NoFilter"
+    }
+  ]
+}

@@ -1,0 +1,62 @@
+table v_recommendations
+
+	column rec_id
+		dataType: string
+		summarizeBy: none
+		sourceColumn: rec_id
+
+	column decision_maker
+		dataType: string
+		summarizeBy: none
+		sourceColumn: decision_maker
+
+	column subject_type
+		dataType: string
+		summarizeBy: none
+		sourceColumn: subject_type
+
+	column subject_id
+		dataType: string
+		summarizeBy: none
+		sourceColumn: subject_id
+
+	column action
+		dataType: string
+		summarizeBy: none
+		sourceColumn: action
+
+	column rationale
+		dataType: string
+		summarizeBy: none
+		sourceColumn: rationale
+
+	column score
+		dataType: double
+		summarizeBy: none
+		sourceColumn: score
+
+	column status
+		dataType: string
+		summarizeBy: none
+		sourceColumn: status
+
+	column created_at
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		summarizeBy: none
+		sourceColumn: created_at
+
+	column model_version
+		dataType: string
+		summarizeBy: none
+		sourceColumn: model_version
+
+	partition v_recommendations = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database(Server, Database),
+				    View = Source{[Schema="bi",Item="v_recommendations"]}[Data],
+				    Selected = Table.SelectColumns(View, {"rec_id", "decision_maker", "subject_type", "subject_id", "action", "rationale", "score", "status", "created_at", "model_version"})
+				in
+				    Selected

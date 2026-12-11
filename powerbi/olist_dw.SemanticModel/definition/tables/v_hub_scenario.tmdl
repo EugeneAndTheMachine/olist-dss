@@ -1,0 +1,56 @@
+table v_hub_scenario
+
+	column 'Scenario ID'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Scenario ID
+
+	column 'Hub Count (k)'
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: Hub Count (k)
+
+	column 'Weight Basis'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Weight Basis
+
+	column Method
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Method
+
+	column 'Avg Distance (km)'
+		dataType: double
+		summarizeBy: none
+		sourceColumn: Avg Distance (km)
+
+	column 'P90 Distance (km)'
+		dataType: double
+		summarizeBy: none
+		sourceColumn: P90 Distance (km)
+
+	column 'Demand Within 300km Share'
+		dataType: double
+		summarizeBy: none
+		sourceColumn: Demand Within 300km Share
+
+	column 'Predicted Late Rate'
+		dataType: double
+		summarizeBy: none
+		sourceColumn: Predicted Late Rate
+
+	column 'Model Version'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Model Version
+
+	partition v_hub_scenario = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database(Server, Database),
+				    View = Source{[Schema="bi",Item="v_hub_scenario"]}[Data],
+				    Selected = Table.SelectColumns(View, {"Scenario ID", "Hub Count (k)", "Weight Basis", "Method", "Avg Distance (km)", "P90 Distance (km)", "Demand Within 300km Share", "Predicted Late Rate", "Model Version"})
+				in
+				    Selected

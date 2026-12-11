@@ -1,0 +1,70 @@
+table v_etl_run_log
+
+	column log_id
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: log_id
+
+	column run_id
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: run_id
+
+	column batch_id
+		dataType: string
+		summarizeBy: none
+		sourceColumn: batch_id
+
+	column step
+		dataType: string
+		summarizeBy: none
+		sourceColumn: step
+
+	column status
+		dataType: string
+		summarizeBy: none
+		sourceColumn: status
+
+	column started_at
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		summarizeBy: none
+		sourceColumn: started_at
+
+	column ended_at
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		summarizeBy: none
+		sourceColumn: ended_at
+
+	column duration_s
+		dataType: double
+		summarizeBy: none
+		sourceColumn: duration_s
+
+	column rows_in
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: rows_in
+
+	column rows_out
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: rows_out
+
+	column message
+		dataType: string
+		summarizeBy: none
+		sourceColumn: message
+
+	partition v_etl_run_log = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database(Server, Database),
+				    View = Source{[Schema="bi",Item="v_etl_run_log"]}[Data],
+				    Selected = Table.SelectColumns(View, {"log_id", "run_id", "batch_id", "step", "status", "started_at", "ended_at", "duration_s", "rows_in", "rows_out", "message"})
+				in
+				    Selected

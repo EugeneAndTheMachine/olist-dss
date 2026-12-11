@@ -56,6 +56,11 @@ VAR cur = [GMV]
 VAR prev = CALCULATE ( [GMV], DATEADD ( v_dim_date[Date], -1, MONTH ) )
 RETURN DIVIDE ( cur - prev, prev )
 
+// Mọi đơn (kể cả huỷ), dùng cho trang Data Quality.
+Order Rows = COUNTROWS ( v_fact_fulfillment )
+
+Recommendations = COUNTROWS ( v_recommendations )
+
 
 // ============================================================================
 // 2. P1 Logistics. Folder: 2 P1
@@ -87,6 +92,12 @@ RETURN DIVIDE ( t, d )
 
 Dispatch Late Rate =
 DIVIDE ( SUM ( v_fact_fulfillment[Is Dispatch Late] ), [Delivered Orders] )
+
+Avg Dispatch Days =
+CALCULATE ( AVERAGE ( v_fact_fulfillment[Dispatch Lag (days)] ), v_fact_fulfillment[Is Delivered] = 1 )
+
+Avg Transit Days =
+CALCULATE ( AVERAGE ( v_fact_fulfillment[Transit Lag (days)] ), v_fact_fulfillment[Is Delivered] = 1 )
 
 // Điểm review của đơn trễ / đúng hạn. Lấy danh sách đơn theo bộ lọc hiện tại (bang, tháng mua),
 // rồi tính điểm của chính các đơn đó, bỏ lọc ngày của review để không lọc hai lần.
@@ -129,6 +140,13 @@ Hub Demand Within 300km = SELECTEDVALUE ( v_hub_scenario[Demand Within 300km Sha
 Hub Predicted Late Rate = SELECTEDVALUE ( v_hub_scenario[Predicted Late Rate] )
 
 Forecast Late Orders (3m) = SUM ( v_courier_plan[Forecast Late Orders] )
+
+// Bản đồ hub vẽ bằng scatter (x = kinh độ, y = vĩ độ), không cần dịch vụ bản đồ.
+Hub Lat = AVERAGE ( v_hub_location[Latitude] )
+Hub Lng = AVERAGE ( v_hub_location[Longitude] )
+Hub Assigned Orders = SUM ( v_hub_location[Assigned Orders] )
+
+Driver Importance = SUM ( v_late_risk_drivers[Importance Share] )
 
 
 // ============================================================================
@@ -200,6 +218,12 @@ CALCULATE (
     v_area_forecast[metric] = "gmv"
 )
 
+// Biểu đồ dự báo: 3 tháng test (thực tế và dự báo) + 3 tháng tới. Lọc metric / geo_level ở visual.
+Area Actual = SUM ( v_area_forecast[actual] )
+Area Forecast = SUM ( v_area_forecast[yhat] )
+Area Forecast Low = SUM ( v_area_forecast[yhat_lower] )
+Area Forecast High = SUM ( v_area_forecast[yhat_upper] )
+
 
 // ============================================================================
 // 4. P3 Category. Folder: 4 P3
@@ -238,6 +262,16 @@ CALCULATE (
     v_category_forecast[is_backtest] = 0,
     v_category_forecast[metric] = "gmv"
 )
+
+Cat Actual = SUM ( v_category_forecast[actual] )
+Cat Forecast = SUM ( v_category_forecast[yhat] )
+Cat Forecast Low = SUM ( v_category_forecast[yhat_lower] )
+Cat Forecast High = SUM ( v_category_forecast[yhat_upper] )
+
+// Ma trận growth–share (1 dòng / category trong v_category_opportunity).
+Opp GMV Share = SUM ( v_category_opportunity[gmv_share] )
+Opp Relative Growth = SUM ( v_category_opportunity[relative_growth] )
+Opp GMV 12m = SUM ( v_category_opportunity[gmv_12m] )
 
 
 // ============================================================================

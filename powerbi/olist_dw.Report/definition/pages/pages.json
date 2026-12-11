@@ -1,0 +1,14 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/pagesMetadata/1.0.0/schema.json",
+  "pageOrder": [
+    "p1_exec",
+    "p2_logistics",
+    "p3_logistics_plan",
+    "p4_regional",
+    "p5_expansion",
+    "p6_category",
+    "p7_portfolio",
+    "p8_quality"
+  ],
+  "activePageName": "p1_exec"
+}

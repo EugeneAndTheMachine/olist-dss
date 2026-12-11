@@ -1,0 +1,62 @@
+table v_courier_plan
+
+	column 'Forecast Month'
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		summarizeBy: none
+		sourceColumn: Forecast Month
+
+	column 'State Code'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: State Code
+
+	column 'Forecast Delivered Orders'
+		dataType: double
+		summarizeBy: none
+		sourceColumn: Forecast Delivered Orders
+
+	column 'Current Late Rate'
+		dataType: double
+		summarizeBy: none
+		sourceColumn: Current Late Rate
+
+	column 'Forecast Late Orders'
+		dataType: double
+		summarizeBy: none
+		sourceColumn: Forecast Late Orders
+
+	column 'Transit Share'
+		dataType: double
+		summarizeBy: none
+		sourceColumn: Transit Share
+
+	column 'Courier Priority Score'
+		dataType: double
+		summarizeBy: none
+		sourceColumn: Courier Priority Score
+
+	column 'Priority Rank'
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: Priority Rank
+
+	column 'Recommended Focus'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Recommended Focus
+
+	column 'Model Version'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Model Version
+
+	partition v_courier_plan = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database(Server, Database),
+				    View = Source{[Schema="bi",Item="v_courier_plan"]}[Data],
+				    Selected = Table.SelectColumns(View, {"Forecast Month", "State Code", "Forecast Delivered Orders", "Current Late Rate", "Forecast Late Orders", "Transit Share", "Courier Priority Score", "Priority Rank", "Recommended Focus", "Model Version"})
+				in
+				    Selected

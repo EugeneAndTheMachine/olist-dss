@@ -1,0 +1,101 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
+  "name": "p8_quality_v09",
+  "position": {
+    "x": 860,
+    "y": 170,
+    "z": 9000,
+    "width": 400,
+    "height": 300,
+    "tabOrder": 9000
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "v_model_registry"
+                    }
+                  },
+                  "Property": "model_name"
+                }
+              },
+              "queryRef": "v_model_registry.model_name",
+              "nativeQueryRef": "model_name"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "v_model_registry"
+                    }
+                  },
+                  "Property": "model_version"
+                }
+              },
+              "queryRef": "v_model_registry.model_version",
+              "nativeQueryRef": "model_version"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "v_model_registry"
+                    }
+                  },
+                  "Property": "trained_at"
+                }
+              },
+              "queryRef": "v_model_registry.trained_at",
+              "nativeQueryRef": "trained_at"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "v_model_registry"
+                    }
+                  },
+                  "Property": "train_window"
+                }
+              },
+              "queryRef": "v_model_registry.train_window",
+              "nativeQueryRef": "train_window"
+            }
+          ]
+        }
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Latest model runs'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

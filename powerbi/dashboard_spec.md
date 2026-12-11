@@ -1,9 +1,23 @@
 # Power BI: semantic model và bố cục dashboard
 
 Một file `powerbi/olist_dw.pbip`, 8 trang, cho 3 người ra quyết định. Measure: [`measures.dax`](measures.dax).
+File `.pbip` được **sinh tự động** bằng `make pbip` ([`build_pbip.py`](build_pbip.py)) theo đúng spec này; xem mục 0.
 Kết nối và lưu file: [`README.md`](README.md). Bản nháp cũ `work/p3_measures.dax` không dùng nữa (tên cột đã đổi).
 
 Nguyên tắc: mỗi trang trả lời một câu hỏi, tối đa 6 visual, dùng đúng KPI trong `docs/kpi_dictionary.md`.
+
+---
+
+## 0. Mở file có sẵn
+
+1. Trong máy ảo Windows, mở `powerbi\olist_dw.pbip` (thư mục repo chia sẻ từ Mac, hoặc copy vào Windows).
+2. *Home → Transform data → Edit parameters*: `Server` = `192.168.212.1:5432` (địa chỉ của Mac nhìn từ VM của VMware Fusion,
+   mạng NAT). Chạy Power BI trên Windows thật thì giữ `localhost:5432`.
+3. *Refresh*. Lần đầu Power BI hỏi đăng nhập: chọn **Database**, `powerbi_reader` / `powerbi_reader`; lỗi SSL thì bỏ tick
+   *Encrypt connections* (README mục 2.3).
+4. Kiểm tra theo checklist mục 6. Chỉnh giao diện thoải mái rồi *Save*. Lưu ý: chạy lại `make pbip` sẽ ghi đè các chỉnh sửa đó.
+
+Nếu Desktop báo lỗi khi mở, chụp màn hình thông báo gửi lại để sửa generator.
 
 ---
 
@@ -61,16 +75,17 @@ Các view seller (`v_fact_sales`, `v_fact_seller_month`, `v_dim_seller`, …) kh
 | `v_fact_geo_month[geo_key]` | `v_dim_customer_geo[geo_key]` |
 | `v_dim_customer_geo[state_code]` | `v_dim_state[state_code]` |
 | `v_fact_category_month[customer_state_code]` | `v_dim_state[state_code]` |
-| `v_area_opportunity[state_code]`, `v_area_segment[state_code]`, `v_area_forecast[state_code]` | `v_dim_state[state_code]` |
+| `v_area_opportunity[state_code]`, `v_area_forecast[state_code]` | `v_dim_state[state_code]` |
+| `v_area_segment[state_code]` | `v_dim_state[state_code]`: **một–một, lọc hai chiều**, để `segment` làm legend cho số liệu bang |
 | `v_courier_plan[State Code]` | `v_dim_state[state_code]` |
+| `v_hub_location[Scenario ID]` | `v_hub_scenario[Scenario ID]` |
 | `v_fact_fulfillment[order_status_key]` | `v_dim_order_status[order_status_key]` |
 | `v_order_late_risk[Order ID]` | `v_fact_fulfillment[Order ID]` |
 | `v_fact_category_month[category_key]`, `v_category_opportunity[category_key]`, `v_category_forecast[category_key]` | `v_dim_category[category_key]` |
 
 - `v_dim_date`: *Mark as date table* với cột `Date`; sort `Year Month` theo `Year Month Sort`.
 - Bảng dự báo **không** nối với `v_dim_date` (tháng dự báo 2018-09..11 nằm ngoài cửa sổ); dùng cột `month` của chính nó làm trục.
-- `v_hub_location`, `v_hub_scenario`, `v_late_risk_drivers`, `v_recommendations`, bảng DQ: đứng riêng, lọc trong từng visual.
-- `v_area_segment` cột `segment`: kéo vào `v_area_opportunity` qua relationship với `v_dim_state` là đủ, không nối trực tiếp.
+- `v_late_risk_drivers`, `v_recommendations`, bảng DQ: đứng riêng, lọc trong từng visual.
 
 ### 2.3 Quy ước
 
@@ -110,7 +125,7 @@ Khung chung (1280 × 720):
 | Slicer | Year Month (range), Region | `v_dim_date[Year Month]`, `v_dim_state[region_name]` |
 | Card | GMV · Orders · AOV · Late Rate · Avg Review Score | measure 1 Core |
 | Lớn trái | Line: GMV và Orders theo tháng | `Year Month`, [GMV], [Orders] (trục phụ) |
-| Phải | Filled map: Late Rate theo bang | `v_dim_state[state_name]`, [Late Rate] |
+| Phải | Bar: Late Rate theo bang | `v_dim_state[state_name]`, [Late Rate] |
 | Dưới trái | Bar: GMV theo vùng | `region_name`, [GMV] |
 | Dưới phải | Bảng: số đề xuất theo người ra quyết định | `v_recommendations[decision_maker]`, đếm `rec_id`; nút điều hướng tới trang 3/5/7 |
 
@@ -120,10 +135,9 @@ Khung chung (1280 × 720):
 | --- | --- | --- |
 | Slicer | Year Month, Region, State | |
 | Card | Late Orders · Late Rate · Transit Share · Score On-time vs Late (Review Gap) | measure 2 P1 |
-| Lớn trái | Map (bubble): mỗi bang, size = Late Orders, màu = Late Rate | `v_dim_state[state_name]` |
-| Phải | Bar: top 10 bang theo Late Orders, tooltip Late Rate | Top N filter = 10 |
-| Dưới trái | Line: Late Rate theo tháng | `Year Month` |
-| Dưới phải | Clustered bar: thời gian xử lý của seller và thời gian vận chuyển (trung bình) theo bang | `Dispatch Lag (days)`, `Transit Lag (days)` (Average) |
+| Lớn trái | Scatter: x = Orders, y = Late Rate, bong bóng = Late Orders, mỗi điểm 1 bang | `v_dim_state[state_code]` |
+| Phải | Line: Late Rate theo tháng | `Year Month` |
+| Dưới | Column: số ngày ở seller và ở hãng vận chuyển theo bang | [Avg Dispatch Days], [Avg Transit Days] |
 
 Câu đọc nhanh: SP nhiều đơn trễ vì nhiều đơn; RJ trễ vì tỷ lệ cao; phần lớn thời gian là ở hãng vận chuyển (~74%).
 
@@ -131,14 +145,13 @@ Câu đọc nhanh: SP nhiều đơn trễ vì nhiều đơn; RJ trễ vì tỷ l
 
 | Vị trí | Visual | Trường |
 | --- | --- | --- |
-| Slicer | Hub Count (k) (1–8, mặc định 5), Weight Basis (mặc định delivered_orders) | `v_hub_scenario` (single select); lọc `v_hub_location` qua cùng giá trị (Edit interactions hoặc slicer trên cả hai cột) |
+| Slicer | Hub Count (k) (mặc định 5), Weight Basis (mặc định delivered_orders), Method (mặc định p_median_milp) | `v_hub_scenario`, chọn 1 giá trị; `v_hub_location` lọc theo qua relationship `Scenario ID` |
 | Card | Hub Avg Distance km · Hub Demand Within 300km · Hub Predicted Late Rate · High Risk Orders | |
-| Lớn trái | Map: vị trí hub | `v_hub_location[Latitude]`, `[Longitude]`, size = `Assigned Orders` |
-| Phải | Line: Demand Within 300km theo k | `v_hub_scenario`, lọc Weight Basis; thấy điểm gãy ở k = 5 |
-| Dưới trái | Bảng courier plan | `Priority Rank`, `State Code`, `Forecast Late Orders`, `Current Late Rate`, `Recommended Focus` |
-| Dưới phải | Bar: yếu tố ảnh hưởng rủi ro trễ | `v_late_risk_drivers[Feature]`, `Importance Share` (top 8) |
-
-Bảng đề xuất `v_recommendations` (decision_maker = logistics) đặt ở tooltip page hoặc thay bar yếu tố nếu chật.
+| Lớn trái | Scatter làm bản đồ: x = kinh độ, y = vĩ độ, bong bóng = đơn được phân | [Hub Lng], [Hub Lat], [Hub Assigned Orders] |
+| Giữa | Line: Demand Within 300km theo k | slicer k không lọc visual này; thấy điểm gãy ở k = 5 |
+| Phải | Bar: yếu tố ảnh hưởng rủi ro trễ (top 8) | [Driver Importance] |
+| Dưới trái | Bảng courier plan tháng 09/2018 | `Priority Rank`, `State Code`, `Forecast Late Orders`, `Current Late Rate`, `Recommended Focus` |
+| Dưới phải | Bảng đề xuất | `v_recommendations` (decision_maker = logistics) |
 
 ### Trang 4. P2 Regional, phân tích: "Thị trường nào lớn và đang thiếu seller tại chỗ?"
 
@@ -146,7 +159,7 @@ Bảng đề xuất `v_recommendations` (decision_maker = logistics) đặt ở 
 | --- | --- | --- |
 | Slicer | Year Month, Region | |
 | Card | Market GMV · New Customers · Local Share · Orders per 1000 | measure 3 P2 |
-| Lớn trái | Filled map: Supply Gap Share theo bang | `v_dim_state[state_name]` |
+| Lớn trái | Bar: Supply Gap Share theo bang | `v_dim_state[state_code]` |
 | Phải | Scatter: x = Market GMV, y = Local Share, màu = segment, nhãn = state | `v_area_segment[segment]` |
 | Dưới | Bảng bang: Market GMV, Orders per 1000, Local Share, Market Late Rate, segment | sắp theo GMV |
 
@@ -155,9 +168,9 @@ Bảng đề xuất `v_recommendations` (decision_maker = logistics) đặt ở 
 | Vị trí | Visual | Trường |
 | --- | --- | --- |
 | Slicer (slider) | W Growth · W Size · W Supply Gap · W On-time | bảng what-if, mặc định 0,30 / 0,30 / 0,25 / 0,15 |
-| Nút | "Về trọng số mặc định" | bookmark lưu 4 slider ở giá trị mặc định |
+| | Bỏ chọn slider = dùng trọng số mặc định | measure `W … Value` trả về mặc định khi không chọn |
 | Lớn trái | Bảng xếp hạng | `state_code`, `segment`, [Opportunity Score (What-if)], [Opportunity Rank (What-if)], [Rank Change vs ML], `recommended_action`, `top_drivers`; filter `low_volume_flag = 0` |
-| Phải | Line: GMV thực tế + dự báo 3 tháng của bang chọn | `v_area_forecast`: trục `month`, `actual`, `yhat`, vùng `yhat_lower`–`yhat_upper`; filter `geo_level = state`, `metric = gmv` |
+| Phải | Line: GMV 3 tháng test (thực tế và dự báo) + 3 tháng tới, cho bang chọn ở slicer (trống = tổng) | [Area Actual], [Area Forecast], [Area Forecast Low], [Area Forecast High]; filter `geo_level = state`, `metric = gmv` |
 | Dưới phải | Bảng đề xuất | `v_recommendations` (decision_maker = expansion): `subject_id`, `action`, `rationale` |
 
 Ghi chú trên trang: "Hành động theo phân khúc là của ML; trọng số chỉ đổi thứ tự ưu tiên."
@@ -179,7 +192,7 @@ Ghi chú trên trang: "Hành động theo phân khúc là của ML; trọng số
 | Slicer | portfolio_class, quality_flag | `v_category_opportunity` |
 | Card | Categories Grow · Categories Quality Flag | |
 | Lớn trái | Scatter growth–share: x = `gmv_share`, y = `relative_growth`, màu = `portfolio_class` | đường hằng: x tại ngưỡng Pareto, y = ±5% |
-| Phải | Line: GMV thực tế + dự báo của category chọn | `v_category_forecast`, filter `is_backtest`/`metric` như trang 5 |
+| Phải | Line: GMV test + dự báo theo nhóm ngành chọn ở slicer | [Cat Actual], [Cat Forecast], …; filter `category_level = group`, `metric = gmv` |
 | Dưới | Bảng: `rank`, `category_code`, `portfolio_class`, `opportunity_score`, `quality_flag`, `recruit_sellers_flag`, `recommended_action` | filter `low_volume_flag = 0` |
 
 ### Trang 8. Data Quality: "Số liệu này tin được tới đâu?"
@@ -198,9 +211,9 @@ Ghi chú trên trang: "Hành động theo phân khúc là của ML; trọng số
 
 - Slicer tháng / bang đồng bộ giữa các trang; click một bang trên map lọc cả trang.
 - What-if: 4 slider trọng số (trang 5), chọn số hub (trang 3).
-- Drill-through: chuột phải một bang ở trang 1/2/4 → trang 5 lọc sẵn bang đó (thêm `v_dim_state[state_code]` vào ô Drill-through của trang 5).
-- Tooltip: trên map hiện GMV, Orders, Late Rate của bang.
-- Bookmark: "Về trọng số mặc định" (trang 5); nút điều hướng từ trang 1.
+- Thêm tay trong Desktop nếu còn thời gian (generator không sinh): drill-through từ trang 2/4 sang trang 5 theo
+  `v_dim_state[state_code]`; nút điều hướng từ trang 1 sang trang 3/5/7.
+- Không dùng visual bản đồ (Bing Maps đã ngừng, Azure Maps cần bật riêng): bản đồ hub vẽ bằng scatter kinh độ / vĩ độ.
 
 ---
 
@@ -227,6 +240,6 @@ Ghi lại thời gian Refresh và kích thước file `.pbip` để viết Ch.5.
 - [ ] Import 23 view, tạo relationship theo 2.2, mark date table, filter cấp report
 - [ ] Bảng `_Measures` + 4 bảng what-if; so số: GMV ≈ R$ 13,45 tr, Orders 97 905, Late Rate 6,8%, Avg Review Score 4,09
       (toàn cửa sổ). Trang 5 với trọng số mặc định: thứ tự giống cột `rank` (PB, MG, PR, ES, DF)
-- [ ] 8 trang theo mục 3; sync slicer; bookmark; drill-through
+- [ ] 8 trang mở được, slicer Month / Region đồng bộ giữa trang 1, 2, 4, 6; (tuỳ chọn) drill-through, nút điều hướng
 - [ ] Lưu `powerbi/olist_dw.pbip`, commit
 - [ ] Xuất ảnh theo mục 5

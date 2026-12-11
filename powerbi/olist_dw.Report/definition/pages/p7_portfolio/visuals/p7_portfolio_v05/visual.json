@@ -1,0 +1,37 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
+  "name": "p7_portfolio_v05",
+  "position": {
+    "x": 645,
+    "y": 70,
+    "z": 5000,
+    "width": 615,
+    "height": 80,
+    "tabOrder": 5000
+  },
+  "visual": {
+    "visualType": "card",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Categories Quality Flag"
+                }
+              },
+              "queryRef": "_Measures.Categories Quality Flag",
+              "nativeQueryRef": "Categories Quality Flag"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

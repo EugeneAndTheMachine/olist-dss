@@ -1,0 +1,95 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
+  "name": "p8_quality_v07",
+  "position": {
+    "x": 20,
+    "y": 170,
+    "z": 7000,
+    "width": 400,
+    "height": 300,
+    "tabOrder": 7000
+  },
+  "visual": {
+    "visualType": "clusteredColumnChart",
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "v_dq_results"
+                    }
+                  },
+                  "Property": "test_type"
+                }
+              },
+              "queryRef": "v_dq_results.test_type",
+              "nativeQueryRef": "test_type"
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Tests Total"
+                }
+              },
+              "queryRef": "_Measures.Tests Total",
+              "nativeQueryRef": "Tests Total"
+            }
+          ]
+        },
+        "Series": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "v_dq_results"
+                    }
+                  },
+                  "Property": "status"
+                }
+              },
+              "queryRef": "v_dq_results.status",
+              "nativeQueryRef": "status"
+            }
+          ]
+        }
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'dbt tests in the last build'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

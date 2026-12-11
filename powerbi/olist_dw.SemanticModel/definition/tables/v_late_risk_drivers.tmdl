@@ -1,0 +1,31 @@
+table v_late_risk_drivers
+
+	column Feature
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Feature
+
+	column Importance
+		dataType: double
+		summarizeBy: none
+		sourceColumn: Importance
+
+	column 'Importance Share'
+		dataType: double
+		summarizeBy: none
+		sourceColumn: Importance Share
+
+	column 'Model Version'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Model Version
+
+	partition v_late_risk_drivers = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database(Server, Database),
+				    View = Source{[Schema="bi",Item="v_late_risk_drivers"]}[Data],
+				    Selected = Table.SelectColumns(View, {"Feature", "Importance", "Importance Share", "Model Version"})
+				in
+				    Selected

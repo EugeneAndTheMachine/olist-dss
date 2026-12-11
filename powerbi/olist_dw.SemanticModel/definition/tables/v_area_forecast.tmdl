@@ -1,0 +1,88 @@
+table v_area_forecast
+
+	column month
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		summarizeBy: none
+		sourceColumn: month
+
+	column month_date_key
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: month_date_key
+
+	column geo_level
+		dataType: string
+		summarizeBy: none
+		sourceColumn: geo_level
+
+	column geo_code
+		dataType: string
+		summarizeBy: none
+		sourceColumn: geo_code
+
+	column state_code
+		dataType: string
+		summarizeBy: none
+		sourceColumn: state_code
+
+	column region_name
+		dataType: string
+		summarizeBy: none
+		sourceColumn: region_name
+
+	column metric
+		dataType: string
+		summarizeBy: none
+		sourceColumn: metric
+
+	column yhat
+		dataType: double
+		summarizeBy: none
+		sourceColumn: yhat
+
+	column yhat_lower
+		dataType: double
+		summarizeBy: none
+		sourceColumn: yhat_lower
+
+	column yhat_upper
+		dataType: double
+		summarizeBy: none
+		sourceColumn: yhat_upper
+
+	column actual
+		dataType: double
+		summarizeBy: none
+		sourceColumn: actual
+
+	column is_backtest
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: is_backtest
+
+	column is_sparse
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: is_sparse
+
+	column model_name
+		dataType: string
+		summarizeBy: none
+		sourceColumn: model_name
+
+	column model_version
+		dataType: string
+		summarizeBy: none
+		sourceColumn: model_version
+
+	partition v_area_forecast = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database(Server, Database),
+				    View = Source{[Schema="bi",Item="v_area_forecast"]}[Data],
+				    Selected = Table.SelectColumns(View, {"month", "month_date_key", "geo_level", "geo_code", "state_code", "region_name", "metric", "yhat", "yhat_lower", "yhat_upper", "actual", "is_backtest", "is_sparse", "model_name", "model_version"})
+				in
+				    Selected

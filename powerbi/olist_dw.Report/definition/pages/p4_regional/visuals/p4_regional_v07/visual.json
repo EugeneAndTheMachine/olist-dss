@@ -1,0 +1,37 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
+  "name": "p4_regional_v07",
+  "position": {
+    "x": 958,
+    "y": 70,
+    "z": 7000,
+    "width": 302,
+    "height": 90,
+    "tabOrder": 7000
+  },
+  "visual": {
+    "visualType": "card",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Orders per 1000"
+                }
+              },
+              "queryRef": "_Measures.Orders per 1000",
+              "nativeQueryRef": "Orders per 1000"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

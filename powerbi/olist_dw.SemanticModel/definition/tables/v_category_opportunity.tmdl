@@ -1,0 +1,152 @@
+table v_category_opportunity
+
+	column category_code
+		dataType: string
+		summarizeBy: none
+		sourceColumn: category_code
+
+	column gmv_share
+		dataType: double
+		summarizeBy: none
+		sourceColumn: gmv_share
+
+	column forecast_growth
+		dataType: double
+		summarizeBy: none
+		sourceColumn: forecast_growth
+
+	column avg_score
+		dataType: double
+		summarizeBy: none
+		sourceColumn: avg_score
+
+	column late_rate
+		dataType: double
+		summarizeBy: none
+		sourceColumn: late_rate
+
+	column hhi
+		dataType: double
+		summarizeBy: none
+		sourceColumn: hhi
+
+	column portfolio_class
+		dataType: string
+		summarizeBy: none
+		sourceColumn: portfolio_class
+
+	column quality_flag
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: quality_flag
+
+	column opportunity_score
+		dataType: double
+		summarizeBy: none
+		sourceColumn: opportunity_score
+
+	column rank
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: rank
+
+	column category_key
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: category_key
+
+	column category_group
+		dataType: string
+		summarizeBy: none
+		sourceColumn: category_group
+
+	column gmv_12m
+		dataType: double
+		summarizeBy: none
+		sourceColumn: gmv_12m
+
+	column yoy_growth
+		dataType: double
+		summarizeBy: none
+		sourceColumn: yoy_growth
+
+	column relative_growth
+		dataType: double
+		summarizeBy: none
+		sourceColumn: relative_growth
+
+	column relative_forecast_growth
+		dataType: double
+		summarizeBy: none
+		sourceColumn: relative_forecast_growth
+
+	column low_score_rate
+		dataType: double
+		summarizeBy: none
+		sourceColumn: low_score_rate
+
+	column freight_ratio
+		dataType: double
+		summarizeBy: none
+		sourceColumn: freight_ratio
+
+	column c_size
+		dataType: double
+		summarizeBy: none
+		sourceColumn: c_size
+
+	column c_growth
+		dataType: double
+		summarizeBy: none
+		sourceColumn: c_growth
+
+	column c_forecast
+		dataType: double
+		summarizeBy: none
+		sourceColumn: c_forecast
+
+	column c_satisfaction
+		dataType: double
+		summarizeBy: none
+		sourceColumn: c_satisfaction
+
+	column c_ontime
+		dataType: double
+		summarizeBy: none
+		sourceColumn: c_ontime
+
+	column c_freight
+		dataType: double
+		summarizeBy: none
+		sourceColumn: c_freight
+
+	column recruit_sellers_flag
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: recruit_sellers_flag
+
+	column low_volume_flag
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: low_volume_flag
+
+	column recommended_action
+		dataType: string
+		summarizeBy: none
+		sourceColumn: recommended_action
+
+	column model_version
+		dataType: string
+		summarizeBy: none
+		sourceColumn: model_version
+
+	partition v_category_opportunity = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database(Server, Database),
+				    View = Source{[Schema="bi",Item="v_category_opportunity"]}[Data],
+				    Selected = Table.SelectColumns(View, {"category_code", "gmv_share", "forecast_growth", "avg_score", "late_rate", "hhi", "portfolio_class", "quality_flag", "opportunity_score", "rank", "category_key", "category_group", "gmv_12m", "yoy_growth", "relative_growth", "relative_forecast_growth", "low_score_rate", "freight_ratio", "c_size", "c_growth", "c_forecast", "c_satisfaction", "c_ontime", "c_freight", "recruit_sellers_flag", "low_volume_flag", "recommended_action", "model_version"})
+				in
+				    Selected

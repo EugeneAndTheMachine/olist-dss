@@ -1,0 +1,18 @@
+{
+  "name": "Olist DSS",
+  "dataColors": [
+    "#1F6FB2",
+    "#F28E2B",
+    "#59A14F",
+    "#C0392B",
+    "#76B7B2",
+    "#EDC948",
+    "#B07AA1",
+    "#9C755F"
+  ],
+  "background": "#FFFFFF",
+  "foreground": "#252423",
+  "tableAccent": "#1F6FB2",
+  "good": "#59A14F",
+  "bad": "#C0392B"
+}
