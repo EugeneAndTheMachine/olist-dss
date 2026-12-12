@@ -1,0 +1,94 @@
+table v_fact_geo_month
+
+	column geo_key
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: geo_key
+
+	column month_date_key
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: month_date_key
+
+	column month_date
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		summarizeBy: none
+		sourceColumn: month_date
+
+	column orders_placed
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: orders_placed
+
+	column gmv_placed
+		dataType: double
+		summarizeBy: none
+		sourceColumn: gmv_placed
+
+	column freight_placed
+		dataType: double
+		summarizeBy: none
+		sourceColumn: freight_placed
+
+	column orders_local
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: orders_local
+
+	column gmv_local
+		dataType: double
+		summarizeBy: none
+		sourceColumn: gmv_local
+
+	column customers_active
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: customers_active
+
+	column customers_new
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: customers_new
+
+	column delivered_orders
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: delivered_orders
+
+	column late_orders
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: late_orders
+
+	column delivery_lag_sum
+		dataType: double
+		summarizeBy: none
+		sourceColumn: delivery_lag_sum
+
+	column orders_shipped
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: orders_shipped
+
+	column gmv_sold
+		dataType: double
+		summarizeBy: none
+		sourceColumn: gmv_sold
+
+	column sellers_active
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: sellers_active
+
+	partition v_fact_geo_month = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database(Server, Database),
+				    View = Source{[Schema="bi",Item="v_fact_geo_month"]}[Data],
+				    Selected = Table.SelectColumns(View, {"geo_key", "month_date_key", "month_date", "orders_placed", "gmv_placed", "freight_placed", "orders_local", "gmv_local", "customers_active", "customers_new", "delivered_orders", "late_orders", "delivery_lag_sum", "orders_shipped", "gmv_sold", "sellers_active"})
+				in
+				    Selected

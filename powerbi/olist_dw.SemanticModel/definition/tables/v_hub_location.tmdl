@@ -1,0 +1,71 @@
+table v_hub_location
+
+	column 'Scenario ID'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Scenario ID
+
+	column 'Hub Count (k)'
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: Hub Count (k)
+
+	column 'Weight Basis'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Weight Basis
+
+	column 'Hub Rank'
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: Hub Rank
+
+	column 'Geo Cell ID'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Geo Cell ID
+
+	column Latitude
+		dataType: double
+		summarizeBy: none
+		sourceColumn: Latitude
+
+	column Longitude
+		dataType: double
+		summarizeBy: none
+		sourceColumn: Longitude
+
+	column 'State Code'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: State Code
+
+	column 'Assigned Orders'
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: Assigned Orders
+
+	column 'Assigned Late Orders'
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: Assigned Late Orders
+
+	column 'Avg Assigned Distance (km)'
+		dataType: double
+		summarizeBy: none
+		sourceColumn: Avg Assigned Distance (km)
+
+	column 'Model Version'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Model Version
+
+	partition v_hub_location = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database(Server, Database),
+				    View = Source{[Schema="bi",Item="v_hub_location"]}[Data],
+				    Selected = Table.SelectColumns(View, {"Scenario ID", "Hub Count (k)", "Weight Basis", "Hub Rank", "Geo Cell ID", "Latitude", "Longitude", "State Code", "Assigned Orders", "Assigned Late Orders", "Avg Assigned Distance (km)", "Model Version"})
+				in
+				    Selected

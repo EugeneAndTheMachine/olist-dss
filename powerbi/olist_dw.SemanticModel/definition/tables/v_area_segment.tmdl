@@ -1,0 +1,76 @@
+table v_area_segment
+
+	column geo_level
+		dataType: string
+		summarizeBy: none
+		sourceColumn: geo_level
+
+	column state_code
+		dataType: string
+		summarizeBy: none
+		sourceColumn: state_code
+
+	column segment
+		dataType: string
+		summarizeBy: none
+		sourceColumn: segment
+
+	column cluster_id
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: cluster_id
+
+	column orders_per_1000
+		dataType: double
+		summarizeBy: none
+		sourceColumn: orders_per_1000
+
+	column gmv_12m
+		dataType: double
+		summarizeBy: none
+		sourceColumn: gmv_12m
+
+	column yoy_growth
+		dataType: double
+		summarizeBy: none
+		sourceColumn: yoy_growth
+
+	column aov
+		dataType: double
+		summarizeBy: none
+		sourceColumn: aov
+
+	column local_share
+		dataType: double
+		summarizeBy: none
+		sourceColumn: local_share
+
+	column customers_per_seller
+		dataType: double
+		summarizeBy: none
+		sourceColumn: customers_per_seller
+
+	column late_rate
+		dataType: double
+		summarizeBy: none
+		sourceColumn: late_rate
+
+	column avg_delivery_days
+		dataType: double
+		summarizeBy: none
+		sourceColumn: avg_delivery_days
+
+	column model_version
+		dataType: string
+		summarizeBy: none
+		sourceColumn: model_version
+
+	partition v_area_segment = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database(Server, Database),
+				    View = Source{[Schema="bi",Item="v_area_segment"]}[Data],
+				    Selected = Table.SelectColumns(View, {"geo_level", "state_code", "segment", "cluster_id", "orders_per_1000", "gmv_12m", "yoy_growth", "aov", "local_share", "customers_per_seller", "late_rate", "avg_delivery_days", "model_version"})
+				in
+				    Selected

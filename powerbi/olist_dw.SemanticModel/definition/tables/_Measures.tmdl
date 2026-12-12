@@ -1,0 +1,395 @@
+table _Measures
+
+	measure Orders =
+			CALCULATE (
+			    COUNTROWS ( v_fact_fulfillment ),
+			    v_dim_order_status[Counts As Sale] = 1,
+			    v_fact_fulfillment[Item Count] > 0
+			)
+		formatString: #,##0
+		displayFolder: 1 Core
+
+	measure GMV =
+			CALCULATE (
+			    SUM ( v_fact_fulfillment[Order Value] ),
+			    v_dim_order_status[Counts As Sale] = 1,
+			    v_fact_fulfillment[Item Count] > 0
+			)
+		formatString: #,##0
+		displayFolder: 1 Core
+
+	measure AOV = DIVIDE ( [GMV], [Orders] )
+		formatString: #,##0.00
+		displayFolder: 1 Core
+
+	measure 'Delivered Orders' = SUM ( v_fact_fulfillment[Is Delivered] )
+		formatString: #,##0
+		displayFolder: 1 Core
+
+	measure 'Late Orders' = SUM ( v_fact_fulfillment[Is Late] )
+		formatString: #,##0
+		displayFolder: 1 Core
+
+	measure 'Late Rate' = DIVIDE ( [Late Orders], [Delivered Orders] )
+		formatString: 0.0%
+		displayFolder: 1 Core
+
+	measure 'Avg Review Score' =
+			CALCULATE (
+			    DIVIDE ( SUM ( v_fact_review[score_sum] ), SUM ( v_fact_review[review_count] ) ),
+			    v_fact_review[is_latest_for_order] = 1
+			)
+		formatString: 0.00
+		displayFolder: 1 Core
+
+	measure 'GMV MoM %' =
+			VAR cur = [GMV]
+			VAR prev = CALCULATE ( [GMV], DATEADD ( v_dim_date[Date], -1, MONTH ) )
+			RETURN DIVIDE ( cur - prev, prev )
+		formatString: 0.0%
+		displayFolder: 1 Core
+
+	measure 'Order Rows' = COUNTROWS ( v_fact_fulfillment )
+		formatString: #,##0
+		displayFolder: 1 Core
+
+	measure Recommendations = COUNTROWS ( v_recommendations )
+		formatString: #,##0
+		displayFolder: 1 Core
+
+	measure 'Avg Delivery Days' =
+			CALCULATE (
+			    AVERAGE ( v_fact_fulfillment[Delivery Lag (days)] ),
+			    v_fact_fulfillment[Is Delivered] = 1
+			)
+		formatString: 0.0
+		displayFolder: 2 P1
+
+	measure 'Transit Share' =
+			VAR t =
+			    CALCULATE (
+			        SUM ( v_fact_fulfillment[Transit Lag (days)] ),
+			        v_fact_fulfillment[Is Delivered] = 1,
+			        NOT ISBLANK ( v_fact_fulfillment[Transit Lag (days)] ),
+			        NOT ISBLANK ( v_fact_fulfillment[Delivery Lag (days)] )
+			    )
+			VAR d =
+			    CALCULATE (
+			        SUM ( v_fact_fulfillment[Delivery Lag (days)] ),
+			        v_fact_fulfillment[Is Delivered] = 1,
+			        NOT ISBLANK ( v_fact_fulfillment[Transit Lag (days)] ),
+			        NOT ISBLANK ( v_fact_fulfillment[Delivery Lag (days)] )
+			    )
+			RETURN DIVIDE ( t, d )
+		formatString: 0.0%
+		displayFolder: 2 P1
+
+	measure 'Dispatch Late Rate' = DIVIDE ( SUM ( v_fact_fulfillment[Is Dispatch Late] ), [Delivered Orders] )
+		formatString: 0.0%
+		displayFolder: 2 P1
+
+	measure 'Avg Dispatch Days' = CALCULATE ( AVERAGE ( v_fact_fulfillment[Dispatch Lag (days)] ), v_fact_fulfillment[Is Delivered] = 1 )
+		formatString: 0.0
+		displayFolder: 2 P1
+
+	measure 'Avg Transit Days' = CALCULATE ( AVERAGE ( v_fact_fulfillment[Transit Lag (days)] ), v_fact_fulfillment[Is Delivered] = 1 )
+		formatString: 0.0
+		displayFolder: 2 P1
+
+	measure 'Score Late Orders' =
+			VAR ids =
+			    CALCULATETABLE ( VALUES ( v_fact_fulfillment[Order ID] ), v_fact_fulfillment[Is Late] = 1 )
+			RETURN
+			    CALCULATE (
+			        DIVIDE ( SUM ( v_fact_review[score_sum] ), SUM ( v_fact_review[review_count] ) ),
+			        TREATAS ( ids, v_fact_review[order_id] ),
+			        v_fact_review[is_latest_for_order] = 1,
+			        REMOVEFILTERS ( v_dim_date )
+			    )
+		formatString: 0.00
+		displayFolder: 2 P1
+
+	measure 'Score On-time Orders' =
+			VAR ids =
+			    CALCULATETABLE (
+			        VALUES ( v_fact_fulfillment[Order ID] ),
+			        v_fact_fulfillment[Is Delivered] = 1,
+			        v_fact_fulfillment[Is Late] = 0
+			    )
+			RETURN
+			    CALCULATE (
+			        DIVIDE ( SUM ( v_fact_review[score_sum] ), SUM ( v_fact_review[review_count] ) ),
+			        TREATAS ( ids, v_fact_review[order_id] ),
+			        v_fact_review[is_latest_for_order] = 1,
+			        REMOVEFILTERS ( v_dim_date )
+			    )
+		formatString: 0.00
+		displayFolder: 2 P1
+
+	measure 'Review Gap' = [Score On-time Orders] - [Score Late Orders]
+		formatString: #,##0
+		displayFolder: 2 P1
+
+	measure 'High Risk Orders' = CALCULATE ( COUNTROWS ( v_order_late_risk ), v_order_late_risk[Late Risk Band] = "High" )
+		formatString: #,##0
+		displayFolder: 2 P1
+
+	measure 'High Risk Share' = DIVIDE ( [High Risk Orders], COUNTROWS ( v_order_late_risk ) )
+		formatString: 0.0%
+		displayFolder: 2 P1
+
+	measure 'Hub Avg Distance km' = SELECTEDVALUE ( v_hub_scenario[Avg Distance (km)] )
+		formatString: 0.0
+		displayFolder: 2 P1
+
+	measure 'Hub Demand Within 300km' = SELECTEDVALUE ( v_hub_scenario[Demand Within 300km Share] )
+		formatString: 0.0%
+		displayFolder: 2 P1
+
+	measure 'Hub Predicted Late Rate' = SELECTEDVALUE ( v_hub_scenario[Predicted Late Rate] )
+		formatString: 0.0%
+		displayFolder: 2 P1
+
+	measure 'Forecast Late Orders (3m)' = SUM ( v_courier_plan[Forecast Late Orders] )
+		formatString: #,##0
+		displayFolder: 2 P1
+
+	measure 'Hub Lat' = AVERAGE ( v_hub_location[Latitude] )
+		formatString: 0.000
+		displayFolder: 2 P1
+
+	measure 'Hub Lng' = AVERAGE ( v_hub_location[Longitude] )
+		formatString: 0.000
+		displayFolder: 2 P1
+
+	measure 'Hub Assigned Orders' = SUM ( v_hub_location[Assigned Orders] )
+		formatString: #,##0
+		displayFolder: 2 P1
+
+	measure 'Driver Importance' = SUM ( v_late_risk_drivers[Importance Share] )
+		formatString: 0.000
+		displayFolder: 2 P1
+
+	measure 'Market GMV' = SUM ( v_fact_geo_month[gmv_placed] )
+		formatString: #,##0
+		displayFolder: 3 P2
+
+	measure 'Market Orders' = SUM ( v_fact_geo_month[orders_placed] )
+		formatString: #,##0
+		displayFolder: 3 P2
+
+	measure 'New Customers' = SUM ( v_fact_geo_month[customers_new] )
+		formatString: #,##0
+		displayFolder: 3 P2
+
+	measure 'Local Share' = DIVIDE ( SUM ( v_fact_geo_month[orders_local] ), [Market Orders] )
+		formatString: 0.0%
+		displayFolder: 3 P2
+
+	measure 'Supply Gap Share' = 1 - DIVIDE ( SUM ( v_fact_geo_month[gmv_local] ), [Market GMV] )
+		formatString: 0.0%
+		displayFolder: 3 P2
+
+	measure 'Orders per 1000' = DIVIDE ( [Market Orders] * 1000, SUM ( v_dim_state[state_population] ) )
+		formatString: #,##0
+		displayFolder: 3 P2
+
+	measure 'Market Late Rate' = DIVIDE ( SUM ( v_fact_geo_month[late_orders] ), SUM ( v_fact_geo_month[delivered_orders] ) )
+		formatString: 0.0%
+		displayFolder: 3 P2
+
+	measure 'W Growth Value' = SELECTEDVALUE ( 'W Growth'[Value], 0.30 )
+		formatString: 0.000
+		displayFolder: 3 P2
+
+	measure 'W Size Value' = SELECTEDVALUE ( 'W Size'[Value], 0.30 )
+		formatString: 0.000
+		displayFolder: 3 P2
+
+	measure 'W Supply Gap Value' = SELECTEDVALUE ( 'W Supply Gap'[Value], 0.25 )
+		formatString: 0.000
+		displayFolder: 3 P2
+
+	measure 'W On-time Value' = SELECTEDVALUE ( 'W On-time'[Value], 0.15 )
+		formatString: 0.000
+		displayFolder: 3 P2
+
+	measure 'Opportunity Score (What-if)' =
+			VAR wg = [W Growth Value]
+			VAR ws = [W Size Value]
+			VAR wp = [W Supply Gap Value]
+			VAR wt = [W On-time Value]
+			VAR tot = wg + ws + wp + wt
+			RETURN
+			    AVERAGEX (
+			        FILTER ( v_area_opportunity, v_area_opportunity[low_volume_flag] = 0 ),
+			        DIVIDE (
+			            wg * v_area_opportunity[c_growth] + ws * v_area_opportunity[c_size]
+			                + wp * v_area_opportunity[c_supply_gap] + wt * v_area_opportunity[c_ontime],
+			            tot
+			        )
+			    )
+		formatString: 0.000
+		displayFolder: 3 P2
+
+	measure 'Opportunity Rank (What-if)' =
+			IF (
+			    NOT ISBLANK ( [Opportunity Score (What-if)] ),
+			    RANKX (
+			        ALL ( v_area_opportunity ),
+			        CALCULATE ( [Opportunity Score (What-if)], REMOVEFILTERS ( v_dim_state ), REMOVEFILTERS ( v_area_segment ) ),
+			        [Opportunity Score (What-if)], DESC, DENSE
+			    )
+			)
+		formatString: #,##0
+		displayFolder: 3 P2
+
+	measure 'Rank Change vs ML' =
+			IF (
+			    NOT ISBLANK ( [Opportunity Rank (What-if)] ),
+			    MIN ( v_area_opportunity[rank] ) - [Opportunity Rank (What-if)]
+			)
+		formatString: #,##0
+		displayFolder: 3 P2
+
+	measure 'Forecast GMV (3m)' =
+			CALCULATE (
+			    SUM ( v_area_forecast[yhat] ),
+			    v_area_forecast[is_backtest] = 0,
+			    v_area_forecast[metric] = "gmv"
+			)
+		formatString: #,##0
+		displayFolder: 3 P2
+
+	measure 'Area Actual' = SUM ( v_area_forecast[actual] )
+		formatString: #,##0
+		displayFolder: 3 P2
+
+	measure 'Area Forecast' = SUM ( v_area_forecast[yhat] )
+		formatString: #,##0
+		displayFolder: 3 P2
+
+	measure 'Area Forecast Low' = SUM ( v_area_forecast[yhat_lower] )
+		formatString: #,##0
+		displayFolder: 3 P2
+
+	measure 'Area Forecast High' = SUM ( v_area_forecast[yhat_upper] )
+		formatString: #,##0
+		displayFolder: 3 P2
+
+	measure 'Cat GMV' = SUM ( v_fact_category_month[gmv] )
+		formatString: #,##0
+		displayFolder: 4 P3
+
+	measure 'Cat Orders' = SUM ( v_fact_category_month[orders] )
+		formatString: #,##0
+		displayFolder: 4 P3
+
+	measure 'Cat GMV Share' = DIVIDE ( [Cat GMV], CALCULATE ( [Cat GMV], REMOVEFILTERS ( v_dim_category ) ) )
+		formatString: 0.0%
+		displayFolder: 4 P3
+
+	measure 'Cat Avg Score' = DIVIDE ( SUM ( v_fact_category_month[score_sum] ), SUM ( v_fact_category_month[review_count] ) )
+		formatString: 0.00
+		displayFolder: 4 P3
+
+	measure 'Cat Low Score Rate' = DIVIDE ( SUM ( v_fact_category_month[low_score_count] ), SUM ( v_fact_category_month[review_count] ) )
+		formatString: 0.0%
+		displayFolder: 4 P3
+
+	measure 'Cat Late Rate' =
+			VAR delivered = SUM ( v_fact_category_month[delivered_orders] )
+			RETURN IF ( delivered >= 100, DIVIDE ( SUM ( v_fact_category_month[late_orders] ), delivered ) )
+		formatString: 0.0%
+		displayFolder: 4 P3
+
+	measure 'Cat Freight Ratio' = DIVIDE ( SUM ( v_fact_category_month[freight] ), [Cat GMV] )
+		formatString: #,##0
+		displayFolder: 4 P3
+
+	measure 'Categories Grow' = CALCULATE ( COUNTROWS ( v_category_opportunity ), v_category_opportunity[portfolio_class] = "Grow" )
+		formatString: #,##0
+		displayFolder: 4 P3
+
+	measure 'Categories Quality Flag' = CALCULATE ( COUNTROWS ( v_category_opportunity ), v_category_opportunity[quality_flag] = 1 )
+		formatString: #,##0
+		displayFolder: 4 P3
+
+	measure 'Forecast Cat GMV (3m)' =
+			CALCULATE (
+			    SUM ( v_category_forecast[yhat] ),
+			    v_category_forecast[is_backtest] = 0,
+			    v_category_forecast[metric] = "gmv"
+			)
+		formatString: #,##0
+		displayFolder: 4 P3
+
+	measure 'Cat Actual' = SUM ( v_category_forecast[actual] )
+		formatString: #,##0
+		displayFolder: 4 P3
+
+	measure 'Cat Forecast' = SUM ( v_category_forecast[yhat] )
+		formatString: #,##0
+		displayFolder: 4 P3
+
+	measure 'Cat Forecast Low' = SUM ( v_category_forecast[yhat_lower] )
+		formatString: #,##0
+		displayFolder: 4 P3
+
+	measure 'Cat Forecast High' = SUM ( v_category_forecast[yhat_upper] )
+		formatString: #,##0
+		displayFolder: 4 P3
+
+	measure 'Opp GMV Share' = SUM ( v_category_opportunity[gmv_share] )
+		formatString: 0.0%
+		displayFolder: 4 P3
+
+	measure 'Opp Relative Growth' = SUM ( v_category_opportunity[relative_growth] )
+		formatString: #,##0
+		displayFolder: 4 P3
+
+	measure 'Opp GMV 12m' = SUM ( v_category_opportunity[gmv_12m] )
+		formatString: #,##0
+		displayFolder: 4 P3
+
+	measure 'Tests Total' = CALCULATE ( COUNTROWS ( v_dq_results ), v_dq_results[is_latest_run] = 1 )
+		formatString: #,##0
+		displayFolder: 5 DQ
+
+	measure 'Tests Passed' = CALCULATE ( COUNTROWS ( v_dq_results ), v_dq_results[is_latest_run] = 1, v_dq_results[status] = "pass" )
+		formatString: #,##0
+		displayFolder: 5 DQ
+
+	measure 'Test Pass Rate' = DIVIDE ( [Tests Passed], [Tests Total] )
+		formatString: 0.0%
+		displayFolder: 5 DQ
+
+	measure 'Orders With DQ Issue' = CALCULATE ( COUNTROWS ( v_fact_fulfillment ), NOT ISBLANK ( v_fact_fulfillment[DQ Issue] ) )
+		formatString: #,##0
+		displayFolder: 5 DQ
+
+	measure 'DQ Issue Share' = DIVIDE ( [Orders With DQ Issue], COUNTROWS ( v_fact_fulfillment ) )
+		formatString: 0.0%
+		displayFolder: 5 DQ
+
+	measure 'Last Pipeline Run' = MAX ( v_etl_run_log[ended_at] )
+		formatString: yyyy-mm-dd hh:nn
+		displayFolder: 5 DQ
+
+	measure 'Failed Steps' = CALCULATE ( COUNTROWS ( v_etl_run_log ), v_etl_run_log[status] <> "success" )
+		formatString: #,##0
+		displayFolder: 5 DQ
+
+	column Column
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: Column
+
+	partition _Measures = m
+		mode: import
+		source =
+				let
+				    Source = #table(type table [Column = text], {})
+				in
+				    Source

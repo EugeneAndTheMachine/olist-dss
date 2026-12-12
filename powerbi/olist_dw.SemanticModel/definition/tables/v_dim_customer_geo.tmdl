@@ -1,0 +1,82 @@
+table v_dim_customer_geo
+
+	column geo_key
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: geo_key
+
+	column zip_prefix
+		dataType: string
+		summarizeBy: none
+		sourceColumn: zip_prefix
+
+	column zip_prefix_3
+		dataType: string
+		summarizeBy: none
+		sourceColumn: zip_prefix_3
+
+	column zip_prefix_2
+		dataType: string
+		summarizeBy: none
+		sourceColumn: zip_prefix_2
+
+	column city
+		dataType: string
+		summarizeBy: none
+		sourceColumn: city
+
+	column state_code
+		dataType: string
+		summarizeBy: none
+		sourceColumn: state_code
+
+	column state_name
+		dataType: string
+		summarizeBy: none
+		sourceColumn: state_name
+
+	column region_name
+		dataType: string
+		summarizeBy: none
+		sourceColumn: region_name
+
+	column latitude
+		dataType: double
+		summarizeBy: none
+		sourceColumn: latitude
+
+	column longitude
+		dataType: double
+		summarizeBy: none
+		sourceColumn: longitude
+
+	column geo_cell_id
+		dataType: string
+		summarizeBy: none
+		sourceColumn: geo_cell_id
+
+	column geo_cell_lat
+		dataType: double
+		summarizeBy: none
+		sourceColumn: geo_cell_lat
+
+	column geo_cell_lng
+		dataType: double
+		summarizeBy: none
+		sourceColumn: geo_cell_lng
+
+	column in_geolocation
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: in_geolocation
+
+	partition v_dim_customer_geo = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database(Server, Database),
+				    View = Source{[Schema="bi",Item="v_dim_customer_geo"]}[Data],
+				    Selected = Table.SelectColumns(View, {"geo_key", "zip_prefix", "zip_prefix_3", "zip_prefix_2", "city", "state_code", "state_name", "region_name", "latitude", "longitude", "geo_cell_id", "geo_cell_lat", "geo_cell_lng", "in_geolocation"})
+				in
+				    Selected

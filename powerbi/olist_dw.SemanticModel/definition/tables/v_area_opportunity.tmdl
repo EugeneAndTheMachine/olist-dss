@@ -1,0 +1,106 @@
+table v_area_opportunity
+
+	column geo_level
+		dataType: string
+		summarizeBy: none
+		sourceColumn: geo_level
+
+	column state_code
+		dataType: string
+		summarizeBy: none
+		sourceColumn: state_code
+
+	column opportunity_score
+		dataType: double
+		summarizeBy: none
+		sourceColumn: opportunity_score
+
+	column rank
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: rank
+
+	column recommended_action
+		dataType: string
+		summarizeBy: none
+		sourceColumn: recommended_action
+
+	column top_drivers
+		dataType: string
+		summarizeBy: none
+		sourceColumn: top_drivers
+
+	column segment
+		dataType: string
+		summarizeBy: none
+		sourceColumn: segment
+
+	column gmv_12m
+		dataType: double
+		summarizeBy: none
+		sourceColumn: gmv_12m
+
+	column orders_12m
+		dataType: double
+		summarizeBy: none
+		sourceColumn: orders_12m
+
+	column forecast_growth
+		dataType: double
+		summarizeBy: none
+		sourceColumn: forecast_growth
+
+	column supply_gap_share
+		dataType: double
+		summarizeBy: none
+		sourceColumn: supply_gap_share
+
+	column late_rate
+		dataType: double
+		summarizeBy: none
+		sourceColumn: late_rate
+
+	column orders_per_1000
+		dataType: double
+		summarizeBy: none
+		sourceColumn: orders_per_1000
+
+	column c_growth
+		dataType: double
+		summarizeBy: none
+		sourceColumn: c_growth
+
+	column c_size
+		dataType: double
+		summarizeBy: none
+		sourceColumn: c_size
+
+	column c_supply_gap
+		dataType: double
+		summarizeBy: none
+		sourceColumn: c_supply_gap
+
+	column c_ontime
+		dataType: double
+		summarizeBy: none
+		sourceColumn: c_ontime
+
+	column low_volume_flag
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: low_volume_flag
+
+	column model_version
+		dataType: string
+		summarizeBy: none
+		sourceColumn: model_version
+
+	partition v_area_opportunity = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database(Server, Database),
+				    View = Source{[Schema="bi",Item="v_area_opportunity"]}[Data],
+				    Selected = Table.SelectColumns(View, {"geo_level", "state_code", "opportunity_score", "rank", "recommended_action", "top_drivers", "segment", "gmv_12m", "orders_12m", "forecast_growth", "supply_gap_share", "late_rate", "orders_per_1000", "c_growth", "c_size", "c_supply_gap", "c_ontime", "low_volume_flag", "model_version"})
+				in
+				    Selected

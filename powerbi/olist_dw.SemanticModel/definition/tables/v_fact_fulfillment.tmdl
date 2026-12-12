@@ -1,0 +1,151 @@
+table v_fact_fulfillment
+
+	column 'Order ID'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Order ID
+
+	column purchase_date_key
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: purchase_date_key
+
+	column approved_date_key
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: approved_date_key
+
+	column carrier_date_key
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: carrier_date_key
+
+	column delivered_date_key
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: delivered_date_key
+
+	column estimated_date_key
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: estimated_date_key
+
+	column customer_key
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: customer_key
+
+	column seller_key
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: seller_key
+
+	column customer_geo_key
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: customer_geo_key
+
+	column seller_geo_key
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: seller_geo_key
+
+	column order_status_key
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: order_status_key
+
+	column 'Item Count'
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: Item Count
+
+	column 'Order Value'
+		dataType: double
+		summarizeBy: none
+		sourceColumn: Order Value
+
+	column 'Freight Total'
+		dataType: double
+		summarizeBy: none
+		sourceColumn: Freight Total
+
+	column 'Is Delivered'
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: Is Delivered
+
+	column 'Is Late'
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: Is Late
+
+	column 'Is Dispatch Late'
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: Is Dispatch Late
+
+	column 'Has Carrier Date'
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: Has Carrier Date
+
+	column 'Approval Lag (days)'
+		dataType: double
+		summarizeBy: none
+		sourceColumn: Approval Lag (days)
+
+	column 'Dispatch Lag (days)'
+		dataType: double
+		summarizeBy: none
+		sourceColumn: Dispatch Lag (days)
+
+	column 'Transit Lag (days)'
+		dataType: double
+		summarizeBy: none
+		sourceColumn: Transit Lag (days)
+
+	column 'Delivery Lag (days)'
+		dataType: double
+		summarizeBy: none
+		sourceColumn: Delivery Lag (days)
+
+	column 'Promised Lag (days)'
+		dataType: double
+		summarizeBy: none
+		sourceColumn: Promised Lag (days)
+
+	column 'Delay Days'
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: Delay Days
+
+	column 'Distance (km)'
+		dataType: double
+		summarizeBy: none
+		sourceColumn: Distance (km)
+
+	column 'DQ Issue'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: DQ Issue
+
+	partition v_fact_fulfillment = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database(Server, Database),
+				    View = Source{[Schema="bi",Item="v_fact_fulfillment"]}[Data],
+				    Selected = Table.SelectColumns(View, {"Order ID", "purchase_date_key", "approved_date_key", "carrier_date_key", "delivered_date_key", "estimated_date_key", "customer_key", "seller_key", "customer_geo_key", "seller_geo_key", "order_status_key", "Item Count", "Order Value", "Freight Total", "Is Delivered", "Is Late", "Is Dispatch Late", "Has Carrier Date", "Approval Lag (days)", "Dispatch Lag (days)", "Transit Lag (days)", "Delivery Lag (days)", "Promised Lag (days)", "Delay Days", "Distance (km)", "DQ Issue"})
+				in
+				    Selected
