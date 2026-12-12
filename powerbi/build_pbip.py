@@ -2,6 +2,8 @@
 
 Chạy: make pbip  (cần Postgres đang chạy và make build đã tạo schema bi).
 Máy ảo trên Mac: PBI_SERVER=<IP của Mac>:5432 make pbip.
+Bản offline (không cần kết nối Postgres): make pbip-offline → powerbi/dist/olist_dw_offline.zip, gồm
+file .pbip + thư mục data/ chứa CSV chụp từ schema bi. Giải nén vào C:\olist (hoặc sửa tham số DataFolder).
 Bố cục trang theo powerbi/dashboard_spec.md. Sửa trong Power BI Desktop rồi lưu đè cũng được; chạy lại script
 sẽ ghi đè các thay đổi đó.
 """
@@ -11,6 +13,7 @@ import json
 import os
 import re
 import shutil
+import sys
 import uuid
 from pathlib import Path
 
@@ -18,8 +21,11 @@ from ml.common.db import read_sql
 
 ROOT = Path(__file__).resolve().parent
 NAME = "olist_dw"
-SM = ROOT / f"{NAME}.SemanticModel"
-RP = ROOT / f"{NAME}.Report"
+OFFLINE = "--offline" in sys.argv
+OUT = ROOT / "dist" / "offline" if OFFLINE else ROOT
+SM = OUT / f"{NAME}.SemanticModel"
+RP = OUT / f"{NAME}.Report"
+DATA_FOLDER = os.environ.get("PBI_DATA_FOLDER", r"C:\olist\data")
 SCHEMA = "https://developer.microsoft.com/json-schemas/fabric"
 # Máy ảo Windows trên Mac: PBI_SERVER=<IP của Mac>:5432 make pbip (hoặc sửa tham số Server trong Desktop)
 SERVER = os.environ.get("PBI_SERVER", "localhost:5432")
@@ -72,6 +78,8 @@ TYPE_MAP = {
     "date": "dateTime", "timestamp with time zone": "dateTime", "timestamp without time zone": "dateTime",
     "boolean": "boolean",
 }
+M_TYPE = {"int64": "Int64.Type", "double": "type number", "string": "type text",
+          "dateTime": "type datetime", "boolean": "type logical"}
 WHAT_IF = {"W Growth": 0.30, "W Size": 0.30, "W Supply Gap": 0.25, "W On-time": 0.15}
 
 
@@ -121,14 +129,26 @@ def table_tmdl(table: str, cols: list[tuple[str, str]]) -> str:
             lines.append(f"\t\tsortByColumn: {q(SORT_BY[(table, col)])}")
         lines.append("")
     names = ", ".join(json.dumps(c) for c, _ in cols)
+    if OFFLINE:
+        types = ", ".join(f"{{{json.dumps(c)}, {M_TYPE[t]}}}" for c, t in cols)
+        body = [
+            f'Csv.Document(File.Contents(DataFolder & "\\{table}.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),',
+            "Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),",
+            f'Selected = Table.TransformColumnTypes(Promoted, {{{types}}}, "en-US")',
+        ]
+    else:
+        body = [
+            "PostgreSQL.Database(Server, Database),",
+            f'View = Source{{[Schema="bi",Item="{table}"]}}[Data],',
+            f"Selected = Table.SelectColumns(View, {{{names}}})",
+        ]
     lines += [
         f"\tpartition {q(table)} = m",
         "\t\tmode: import",
         "\t\tsource =",
         "\t\t\t\tlet",
-        "\t\t\t\t    Source = PostgreSQL.Database(Server, Database),",
-        f'\t\t\t\t    View = Source{{[Schema="bi",Item="{table}"]}}[Data],',
-        f"\t\t\t\t    Selected = Table.SelectColumns(View, {{{names}}})",
+        "\t\t\t\t    Source = " + body[0],
+        *[f"\t\t\t\t    {b}" for b in body[1:]],
         "\t\t\t\tin",
         "\t\t\t\t    Selected",
         "",
@@ -259,12 +279,18 @@ def write_semantic_model(measures: list[dict]) -> None:
         "\tannotation __PBI_TimeIntelligenceEnabled = 0",
         "",
     ]))
-    (d / "expressions.tmdl").write_text("\n".join([
+    params = [
+        f'expression DataFolder = "{DATA_FOLDER}" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]',
+        "",
+    ] if OFFLINE else [
         f'expression Server = "{SERVER}" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]',
         "",
         'expression Database = "olist_dw" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]',
         "",
-    ]))
+    ]
+    (d / "expressions.tmdl").write_text("\n".join(params))
+    if OFFLINE:
+        export_csv(cols)
     for t in TABLES:
         (d / "tables" / f"{t}.tmdl").write_text(table_tmdl(t, cols[t]))
     (d / "tables" / "_Measures.tmdl").write_text(measures_tmdl(measures))
@@ -280,6 +306,26 @@ def write_semantic_model(measures: list[dict]) -> None:
         rel.append(f"\ttoColumn: {q(tt)}.{q(tc)}")
         rel.append("")
     (d / "relationships.tmdl").write_text("\n".join(rel))
+
+
+def export_csv(cols: dict[str, list[tuple[str, str]]]) -> None:
+    """Chụp các view bi ra CSV (UTF-8, ngày ISO, số dấu chấm, bool true/false) cho bản offline."""
+    out = OUT / "data"
+    out.mkdir(parents=True, exist_ok=True)
+    for t in TABLES:
+        select = ", ".join(
+            f"{json.dumps(c)}::timestamp as {json.dumps(c)}" if dt == "dateTime" else json.dumps(c)
+            for c, dt in cols[t]
+        )
+        df = read_sql(f"select {select} from bi.{t}")
+        for c, dt in cols[t]:
+            if dt == "int64":
+                df[c] = df[c].astype("Int64")
+            elif dt == "boolean":
+                df[c] = df[c].map({True: "true", False: "false"})
+            elif dt == "dateTime":
+                df[c] = df[c].dt.strftime("%Y-%m-%d %H:%M:%S")
+        df.to_csv(out / f"{t}.csv", index=False, encoding="utf-8")
 
 
 # ----------------------------------------------------------------------------- report helpers
@@ -681,19 +727,22 @@ def write_report() -> None:
 
 
 def main() -> None:
-    for path in (SM, RP):
+    for path in (SM, RP, OUT / "data"):
         if path.exists():
             shutil.rmtree(path)
     measures = parse_measures(ROOT / "measures.dax")
     write_semantic_model(measures)
     write_report()
-    (ROOT / f"{NAME}.pbip").write_text(json.dumps({
+    (OUT / f"{NAME}.pbip").write_text(json.dumps({
         "$schema": f"{SCHEMA}/pbip/pbipProperties/1.0.0/schema.json",
         "version": "1.0",
         "artifacts": [{"report": {"path": f"{NAME}.Report"}}],
         "settings": {"enableAutoRecovery": True},
     }, indent=2) + "\n")
     print(f"{NAME}.pbip: {len(TABLES)} view, {len(measures)} measure, {len(RELATIONSHIPS)} relationship, {len(pages())} trang")
+    if OFFLINE:
+        zip_path = shutil.make_archive(str(ROOT / "dist" / f"{NAME}_offline"), "zip", OUT)
+        print(f"Bản offline: {zip_path} (giải nén vào {DATA_FOLDER.rsplit(chr(92), 1)[0]})")
 
 
 if __name__ == "__main__":

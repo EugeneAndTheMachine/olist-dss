@@ -19,6 +19,10 @@ Nguyên tắc: mỗi trang trả lời một câu hỏi, tối đa 6 visual, dù
 
 Nếu Desktop báo lỗi khi mở, chụp màn hình thông báo gửi lại để sửa generator.
 
+**Bản offline (không cần kết nối Postgres).** `make pbip-offline` chụp 23 view `bi` ra CSV và sinh
+`powerbi/dist/olist_dw_offline.zip` (~22 MB, không commit). Giải nén vào `C:\olist` rồi mở `C:\olist\olist_dw.pbip` → *Refresh*;
+không cần đăng nhập. Giải nén chỗ khác thì sửa tham số `DataFolder`. Dữ liệu là ảnh chụp: dữ liệu DW đổi thì chạy lại lệnh.
+
 ---
 
 ## 1. Chạy Power BI Desktop trên Mac

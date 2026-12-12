@@ -15,7 +15,7 @@ DBT := $(UV) run dbt
 COMPOSE := docker compose
 # DDL idempotent (schemas, meta, ml.*); 00_databases.sql chỉ chạy lần đầu nên không áp lại
 
-.PHONY: help venv lock up up-airflow down ingest load-raw db-init dbt-profile dbt-deps seed build ml-p1 ml-p2 ml-p3 ml ml-recommendations meta pbip docs docs-serve all replay reset-db
+.PHONY: help venv lock up up-airflow down ingest load-raw db-init dbt-profile dbt-deps seed build ml-p1 ml-p2 ml-p3 ml ml-recommendations meta pbip pbip-offline docs docs-serve all replay reset-db
 
 help:
 	@echo "make venv                 # uv sync: tạo/cập nhật .venv theo uv.lock"
@@ -88,6 +88,10 @@ meta:
 # Sinh lại powerbi/olist_dw.pbip từ schema bi + powerbi/measures.dax (ghi đè chỉnh sửa trong Desktop)
 pbip:
 	$(PYTHON) -m powerbi.build_pbip
+
+# Bản không cần Postgres: .pbip + CSV chụp từ schema bi → powerbi/dist/olist_dw_offline.zip
+pbip-offline:
+	$(PYTHON) -m powerbi.build_pbip --offline
 
 docs: dbt-profile
 	$(DBT) docs generate
