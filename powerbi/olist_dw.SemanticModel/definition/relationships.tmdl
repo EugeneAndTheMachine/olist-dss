@@ -37,6 +37,8 @@ relationship 2d9b579b-21a2-5db1-b0ab-e8dab5247856
 	toColumn: v_dim_state.state_code
 
 relationship c2d44212-ee29-5946-9b23-3d55b4be6094
+	fromCardinality: one
+	crossFilteringBehavior: bothDirections
 	fromColumn: v_area_opportunity.state_code
 	toColumn: v_dim_state.state_code
 

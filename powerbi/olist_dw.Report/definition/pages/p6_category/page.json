@@ -1,8 +1,0 @@
-{
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.0.0/schema.json",
-  "name": "p6_category",
-  "displayName": "6 P3 Category",
-  "displayOption": "FitToPage",
-  "height": 720,
-  "width": 1280
-}

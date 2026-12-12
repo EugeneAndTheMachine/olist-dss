@@ -53,7 +53,7 @@ RELATIONSHIPS = [
     ("v_dim_customer_geo", "state_code", "v_dim_state", "state_code", False),
     ("v_fact_category_month", "customer_state_code", "v_dim_state", "state_code", False),
     ("v_area_segment", "state_code", "v_dim_state", "state_code", True),
-    ("v_area_opportunity", "state_code", "v_dim_state", "state_code", False),
+    ("v_area_opportunity", "state_code", "v_dim_state", "state_code", True),  # bấm 1 bang → lọc dự báo
     ("v_area_forecast", "state_code", "v_dim_state", "state_code", False),
     ("v_courier_plan", "State Code", "v_dim_state", "state_code", False),
     ("v_fact_fulfillment", "order_status_key", "v_dim_order_status", "order_status_key", False),
@@ -519,160 +519,78 @@ class Page:
 # ----------------------------------------------------------------------------- pages (dashboard_spec.md mục 3)
 
 def pages() -> list[Page]:
+    """3 trang, mỗi trang một bài toán: số tổng quan → biểu đồ giải thích → bảng hành động."""
     ym = C("v_dim_date", "Year Month")
     region = C("v_dim_state", "region_name")
     state = C("v_dim_state", "state_code")
     out = []
 
-    p = Page("p1_exec", "1 Executive", "How is the marketplace doing?")
-    p.slicer(ym, 840, 10, title="Month", sync=True)
-    p.slicer(region, 1060, 10, title="Region", sync=True)
-    p.cards(["GMV", "Orders", "AOV", "Late Rate", "Avg Review Score"])
-    p.chart("lineClusteredColumnComboChart", {"Category": [ym], "Y": [M("GMV")], "Y2": [M("Orders")]},
-            20, 170, 760, 270, title="GMV and orders by month")
+    # P1: giao trễ ở đâu, đặt hub/courier ở đâu. Kịch bản hub cố định trọng số + phương pháp, chỉ chọn số hub.
+    hub = [filt_in("v_hub_scenario", "Weight Basis", ["delivered_orders"], "f_weight"),
+           filt_in("v_hub_scenario", "Method", ["p_median_milp"], "f_method")]
+    p = Page("p1_delivery", "P1 Delivery", "Where are deliveries late, and where should we add hubs?")
+    p.slicer(region, 840, 10, title="Region")
+    p.slicer(C("v_hub_scenario", "Hub Count (k)"), 1060, 10, title="Number of hubs", default=5, single=True)
+    for i, m in enumerate(["Orders", "Late Rate", "Score Late Orders"]):
+        p.chart("card", {"Values": [M(m)]}, 20 + i * 310, 70, 300, 90)
+    p.chart("card", {"Values": [M("Hub Demand Within 300km")]}, 950, 70, 310, 90, filters=hub)
     p.chart("clusteredBarChart", {"Category": [C("v_dim_state", "state_name")], "Y": [M("Late Rate")]},
-            800, 170, 460, 540, title="Late rate by state", sort=(M("Late Rate"), "Descending"))
-    p.chart("clusteredColumnChart", {"Category": [region], "Y": [M("GMV")]},
-            20, 450, 370, 260, title="GMV by region", sort=(M("GMV"), "Descending"))
-    p.chart("clusteredBarChart", {"Category": [C("v_recommendations", "decision_maker")], "Y": [M("Recommendations")]},
-            410, 450, 370, 260, title="Recommendations by decision maker")
-    out.append(p)
-
-    p = Page("p2_logistics", "2 P1 Logistics", "Where are orders late, and why?")
-    p.slicer(ym, 840, 10, title="Month", sync=True)
-    p.slicer(region, 1060, 10, title="Region", sync=True)
-    p.cards(["Late Orders", "Late Rate", "Transit Share", "Score On-time Orders", "Score Late Orders"])
-    p.chart("scatterChart", {"Category": [state], "X": [M("Orders")], "Y": [M("Late Rate")], "Size": [M("Late Orders")]},
-            20, 170, 620, 300, title="Orders vs late rate by state (bubble = late orders)")
-    p.chart("lineChart", {"Category": [ym], "Y": [M("Late Rate")]}, 660, 170, 600, 300, title="Late rate by month")
-    p.chart("clusteredColumnChart", {"Category": [state], "Y": [M("Avg Dispatch Days"), M("Avg Transit Days")]},
-            20, 480, 1240, 230, title="Days with the seller vs with the carrier, by state",
-            sort=(M("Avg Transit Days"), "Descending"))
-    out.append(p)
-
-    p = Page("p3_logistics_plan", "3 P1 Hubs & Couriers", "Where should we add hubs and couriers?")
-    k = p.slicer(C("v_hub_scenario", "Hub Count (k)"), 620, 10, w=200, title="Number of hubs", default=5, single=True)
-    p.slicer(C("v_hub_scenario", "Weight Basis"), 840, 10, title="Weight", default="delivered_orders", single=True)
-    p.slicer(C("v_hub_scenario", "Method"), 1060, 10, title="Method", default="p_median_milp", single=True)
-    p.cards(["Hub Avg Distance km", "Hub Demand Within 300km", "Hub Predicted Late Rate", "High Risk Orders"])
+            20, 170, 400, 300, title="Late rate by state", sort=(M("Late Rate"), "Descending"))
+    p.chart("lineChart", {"Category": [ym], "Y": [M("Late Rate")]}, 440, 170, 400, 300, title="Late rate by month")
     p.chart("scatterChart", {"Category": [C("v_hub_location", "Geo Cell ID")], "Series": [C("v_hub_location", "State Code")],
                              "X": [M("Hub Lng")], "Y": [M("Hub Lat")], "Size": [M("Hub Assigned Orders")]},
-            20, 170, 420, 300, title="Hub locations (longitude, latitude)")
-    line = p.chart("lineChart", {"Category": [C("v_hub_scenario", "Hub Count (k)")], "Y": [M("Hub Demand Within 300km")]},
-                   460, 170, 380, 300, title="Demand within 300 km by number of hubs")
-    p.no_filter.append((k, line))
-    p.chart("clusteredBarChart", {"Category": [C("v_late_risk_drivers", "Feature")], "Y": [M("Driver Importance")]},
-            860, 170, 400, 300, title="What drives late-delivery risk",
-            sort=(M("Driver Importance"), "Descending"),
-            filters=[filt_top("v_late_risk_drivers", "Feature", "Driver Importance", 8, "f_top_drivers")])
+            860, 170, 400, 300, title="Proposed hubs (longitude, latitude)", filters=hub)
     p.chart("tableEx", {"Values": [C("v_courier_plan", "Priority Rank"), C("v_courier_plan", "State Code"),
-                                   C("v_courier_plan", "Forecast Late Orders"), C("v_courier_plan", "Current Late Rate"),
-                                   C("v_courier_plan", "Recommended Focus")]},
-            20, 480, 760, 230, title="Courier plan, September 2018",
+                                   C("v_courier_plan", "Forecast Late Orders"), C("v_courier_plan", "Recommended Focus")]},
+            20, 480, 620, 230, title="Where to add couriers, September 2018",
             sort=(C("v_courier_plan", "Priority Rank"), "Ascending"),
             filters=[filt_in("v_courier_plan", "Forecast Month", ["datetime'2018-09-01T00:00:00'"], "f_month")])
     p.chart("tableEx", {"Values": [C("v_recommendations", "subject_id"), C("v_recommendations", "action"),
                                    C("v_recommendations", "rationale")]},
-            800, 480, 460, 230, title="Recommendations",
+            660, 480, 600, 230, title="Recommendations for logistics",
             filters=[filt_in("v_recommendations", "decision_maker", ["logistics"], "f_dm")])
     out.append(p)
 
-    p = Page("p4_regional", "4 P2 Regional", "Which markets are large but served from other states?")
-    p.slicer(ym, 840, 10, title="Month", sync=True)
-    p.slicer(region, 1060, 10, title="Region", sync=True)
-    p.cards(["Market GMV", "New Customers", "Local Share", "Orders per 1000"])
-    p.chart("clusteredBarChart", {"Category": [state], "Y": [M("Supply Gap Share")]},
-            20, 170, 400, 540, title="Share of GMV bought from other states",
-            sort=(M("Supply Gap Share"), "Descending"))
-    p.chart("scatterChart", {"Category": [state], "Series": [C("v_area_segment", "segment")],
-                             "X": [M("Market GMV")], "Y": [M("Local Share")], "Size": [M("Market Orders")]},
-            440, 170, 820, 300, title="Market size vs local sellers, by segment")
-    p.chart("tableEx", {"Values": [state, C("v_area_segment", "segment"), M("Market GMV"), M("Orders per 1000"),
-                                   M("Local Share"), M("Market Late Rate")]},
-            440, 480, 820, 230, title="States", sort=(M("Market GMV"), "Descending"))
-    out.append(p)
-
-    p = Page("p5_expansion", "5 P2 Expansion", "Which states should we expand in first?")
-    p.text("Weights (default 0.30 / 0.30 / 0.25 / 0.15)", 20, 62, 400, 24)
+    # P2: bang nào mở rộng trước. Thanh trượt trọng số = pha Design; bảng xếp hạng = pha Choice.
+    p = Page("p2_expansion", "P2 Expansion", "Which states should we expand into first?")
     for i, name in enumerate(WHAT_IF):
-        p.slicer(C(name, "Value"), 20 + i * 190, 86, w=180, title=name.replace("W ", "Weight: "), single=True)
-    rank = p.chart("tableEx", {"Values": [C("v_area_opportunity", "state_code"), C("v_area_opportunity", "segment"),
-                                          M("Opportunity Score (What-if)"), M("Opportunity Rank (What-if)"),
-                                          M("Rank Change vs ML"), C("v_area_opportunity", "recommended_action"),
-                                          C("v_area_opportunity", "top_drivers")]},
-                   20, 150, 760, 560, title="Opportunity ranking",
-                   sort=(M("Opportunity Score (What-if)"), "Descending"),
-                   filters=[filt_in("v_area_opportunity", "low_volume_flag", [0], "f_lowvol")])
-    st = p.slicer(state, 800, 86, w=460, title="State for the forecast (empty = all states)")
-    p.no_filter.append((st, rank))
+        p.slicer(C(name, "Value"), 20 + i * 190, 70, w=180, title=name.replace("W ", "Weight: "), single=True)
+    p.text("Move the weights to re-rank. Click a state to see its forecast.", 800, 80, 460, 40)
+    p.chart("tableEx", {"Values": [state, C("v_area_opportunity", "segment"), M("Opportunity Rank (What-if)"),
+                                   M("Opportunity Score (What-if)"), C("v_area_opportunity", "recommended_action")]},
+            20, 140, 760, 570, title="Expansion ranking",
+            sort=(M("Opportunity Score (What-if)"), "Descending"),
+            filters=[filt_in("v_area_opportunity", "low_volume_flag", [0], "f_lowvol")])
     p.chart("lineChart", {"Category": [C("v_area_forecast", "month")],
                           "Y": [M("Area Actual"), M("Area Forecast"), M("Area Forecast Low"), M("Area Forecast High")]},
-            800, 150, 460, 290, title="GMV: test months and 3-month forecast",
+            800, 140, 460, 280, title="GMV: actual and 3-month forecast",
             filters=[filt_in("v_area_forecast", "metric", ["gmv"], "f_metric"),
                      filt_in("v_area_forecast", "geo_level", ["state"], "f_level")])
-    p.chart("tableEx", {"Values": [C("v_recommendations", "subject_id"), C("v_recommendations", "action"),
-                                   C("v_recommendations", "rationale")]},
-            800, 450, 460, 260, title="Recommendations",
-            filters=[filt_in("v_recommendations", "decision_maker", ["expansion"], "f_dm")])
+    p.chart("clusteredBarChart", {"Category": [state], "Y": [M("Supply Gap Share")]},
+            800, 430, 460, 280, title="Share of GMV bought from other states (top 10)",
+            sort=(M("Supply Gap Share"), "Descending"),
+            filters=[filt_top("v_dim_state", "state_code", "Supply Gap Share", 10, "f_top10")])
     out.append(p)
 
-    p = Page("p6_category", "6 P3 Category", "Which categories sell well, and which have quality problems?")
-    p.slicer(ym, 840, 10, title="Month", sync=True)
-    p.slicer(C("v_dim_category", "category_group"), 1060, 10, title="Category group")
-    p.cards(["Cat GMV", "Cat Avg Score", "Cat Low Score Rate", "Cat Late Rate", "Cat Freight Ratio"])
+    # P3: ngành nào đẩy, ngành nào sửa.
+    p = Page("p3_category", "P3 Categories", "Which categories should we grow, and which should we fix?")
+    p.slicer(C("v_category_opportunity", "portfolio_class"), 1060, 10, title="Portfolio class")
+    p.cards(["Cat GMV", "Cat Avg Score", "Categories Grow", "Categories Quality Flag"])
+    p.chart("scatterChart", {"Category": [C("v_category_opportunity", "category_code")],
+                             "Series": [C("v_category_opportunity", "portfolio_class")],
+                             "X": [M("Opp GMV Share")], "Y": [M("Opp Relative Growth")], "Size": [M("Opp GMV 12m")]},
+            20, 170, 620, 300, title="Growth vs share (bubble = GMV, last 12 months)",
+            filters=[filt_not_blank("v_category_opportunity", "portfolio_class", "f_class")])
     p.chart("clusteredBarChart", {"Category": [C("v_dim_category", "category_name")], "Y": [M("Cat GMV")]},
-            20, 170, 500, 540, title="Top 15 categories by GMV", sort=(M("Cat GMV"), "Descending"),
+            660, 170, 600, 300, title="Top 15 categories by GMV", sort=(M("Cat GMV"), "Descending"),
             filters=[filt_top("v_dim_category", "category_name", "Cat GMV", 15, "f_top15")])
-    p.chart("scatterChart", {"Category": [C("v_dim_category", "category_name")],
-                             "X": [M("Cat GMV Share")], "Y": [M("Cat Avg Score")], "Size": [M("Cat Orders")]},
-            540, 170, 720, 300, title="GMV share vs review score")
-    p.chart("lineChart", {"Category": [ym], "Y": [M("Cat GMV")], "Series": [C("v_dim_category", "category_group")]},
-            540, 480, 720, 230, title="GMV by month and category group")
-    out.append(p)
-
-    p = Page("p7_portfolio", "7 P3 Portfolio", "Which categories should we grow, and which should we fix?")
-    p.slicer(C("v_category_opportunity", "portfolio_class"), 620, 10, title="Portfolio class")
-    fg = p.slicer(C("v_category_forecast", "category_group"), 840, 10, w=420, title="Group for the forecast (empty = all)")
-    p.cards(["Categories Grow", "Categories Quality Flag"], h=80)
-    scatter = p.chart("scatterChart", {"Category": [C("v_category_opportunity", "category_code")],
-                                       "Series": [C("v_category_opportunity", "portfolio_class")],
-                                       "X": [M("Opp GMV Share")], "Y": [M("Opp Relative Growth")],
-                                       "Size": [M("Opp GMV 12m")]},
-                      20, 160, 620, 310, title="Growth–share matrix (growth relative to the platform)",
-                      filters=[filt_not_blank("v_category_opportunity", "portfolio_class", "f_class")])
-    p.no_filter.append((fg, scatter))
-    p.chart("lineChart", {"Category": [C("v_category_forecast", "month")],
-                          "Y": [M("Cat Actual"), M("Cat Forecast"), M("Cat Forecast Low"), M("Cat Forecast High")]},
-            660, 160, 600, 310, title="GMV: test months and 3-month forecast",
-            filters=[filt_in("v_category_forecast", "metric", ["gmv"], "f_metric"),
-                     filt_in("v_category_forecast", "category_level", ["group"], "f_level")])
     p.chart("tableEx", {"Values": [C("v_category_opportunity", "rank"), C("v_category_opportunity", "category_code"),
                                    C("v_category_opportunity", "portfolio_class"),
-                                   C("v_category_opportunity", "opportunity_score"),
                                    C("v_category_opportunity", "quality_flag"),
-                                   C("v_category_opportunity", "recruit_sellers_flag"),
                                    C("v_category_opportunity", "recommended_action")]},
             20, 480, 1240, 230, title="Category ranking",
             sort=(C("v_category_opportunity", "rank"), "Ascending"),
             filters=[filt_in("v_category_opportunity", "low_volume_flag", [0], "f_lowvol")])
-    out.append(p)
-
-    p = Page("p8_quality", "8 Data Quality", "How far can we trust these numbers?")
-    p.cards(["Test Pass Rate", "Tests Total", "DQ Issue Share", "Failed Steps", "Last Pipeline Run"])
-    p.chart("clusteredColumnChart", {"Category": [C("v_dq_results", "test_type")], "Y": [M("Tests Total")],
-                                     "Series": [C("v_dq_results", "status")]},
-            20, 170, 400, 300, title="dbt tests in the last build")
-    p.chart("tableEx", {"Values": [C("v_fact_fulfillment", "DQ Issue"), M("Order Rows")]},
-            440, 170, 400, 300, title="Orders with inconsistent timestamps",
-            sort=(M("Order Rows"), "Descending"),
-            filters=[filt_not_blank("v_fact_fulfillment", "DQ Issue", "f_issue")])
-    p.chart("tableEx", {"Values": [C("v_model_registry", "model_name"), C("v_model_registry", "model_version"),
-                                   C("v_model_registry", "trained_at"), C("v_model_registry", "train_window")]},
-            860, 170, 400, 300, title="Latest model runs")
-    p.chart("tableEx", {"Values": [C("v_etl_run_log", "started_at"), C("v_etl_run_log", "step"),
-                                   C("v_etl_run_log", "status"), C("v_etl_run_log", "duration_s"),
-                                   C("v_etl_run_log", "rows_out")]},
-            20, 480, 1240, 230, title="Pipeline log", sort=(C("v_etl_run_log", "started_at"), "Descending"))
     out.append(p)
     return out
 

@@ -4,7 +4,7 @@ Bố cục trang: `dashboard_spec.md` mục 3.
 Power BI Desktop **chỉ chạy trên Windows**; trên Mac dùng máy ảo, xem `dashboard_spec.md` mục 1.
 
 > File **`olist_dw.pbip`** sinh bằng `make pbip`; cách mở: [`dashboard_spec.md`](dashboard_spec.md) mục 0.
-> Semantic model, relationship, bố cục 8 trang: **[`dashboard_spec.md`](dashboard_spec.md)**. Measure: **[`measures.dax`](measures.dax)**.
+> Semantic model, relationship, bố cục 3 trang (P1, P2, P3): **[`dashboard_spec.md`](dashboard_spec.md)**. Measure: **[`measures.dax`](measures.dax)**.
 
 ## 1. Cài đặt
 
