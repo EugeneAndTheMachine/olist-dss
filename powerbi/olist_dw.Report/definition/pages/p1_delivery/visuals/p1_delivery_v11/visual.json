@@ -2,95 +2,107 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
   "name": "p1_delivery_v11",
   "position": {
-    "x": 20,
-    "y": 480,
+    "x": 860,
+    "y": 170,
     "z": 11000,
-    "width": 620,
-    "height": 230,
+    "width": 400,
+    "height": 300,
     "tabOrder": 11000
   },
   "visual": {
-    "visualType": "tableEx",
+    "visualType": "scatterChart",
     "query": {
       "queryState": {
-        "Values": {
+        "Category": {
           "projections": [
             {
               "field": {
                 "Column": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "v_courier_plan"
+                      "Entity": "v_hub_location"
                     }
                   },
-                  "Property": "Priority Rank"
+                  "Property": "Geo Cell ID"
                 }
               },
-              "queryRef": "v_courier_plan.Priority Rank",
-              "nativeQueryRef": "Priority Rank"
-            },
+              "queryRef": "v_hub_location.Geo Cell ID",
+              "nativeQueryRef": "Geo Cell ID"
+            }
+          ]
+        },
+        "Series": {
+          "projections": [
             {
               "field": {
                 "Column": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "v_courier_plan"
+                      "Entity": "v_hub_location"
                     }
                   },
                   "Property": "State Code"
                 }
               },
-              "queryRef": "v_courier_plan.State Code",
+              "queryRef": "v_hub_location.State Code",
               "nativeQueryRef": "State Code"
-            },
+            }
+          ]
+        },
+        "X": {
+          "projections": [
             {
               "field": {
-                "Column": {
+                "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "v_courier_plan"
+                      "Entity": "_Measures"
                     }
                   },
-                  "Property": "Forecast Late Orders"
+                  "Property": "Hub Lng"
                 }
               },
-              "queryRef": "v_courier_plan.Forecast Late Orders",
-              "nativeQueryRef": "Forecast Late Orders"
-            },
+              "queryRef": "_Measures.Hub Lng",
+              "nativeQueryRef": "Hub Lng"
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
             {
               "field": {
-                "Column": {
+                "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "v_courier_plan"
+                      "Entity": "_Measures"
                     }
                   },
-                  "Property": "Recommended Focus"
+                  "Property": "Hub Lat"
                 }
               },
-              "queryRef": "v_courier_plan.Recommended Focus",
-              "nativeQueryRef": "Recommended Focus"
+              "queryRef": "_Measures.Hub Lat",
+              "nativeQueryRef": "Hub Lat"
+            }
+          ]
+        },
+        "Size": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Hub Assigned Orders"
+                }
+              },
+              "queryRef": "_Measures.Hub Assigned Orders",
+              "nativeQueryRef": "Hub Assigned Orders"
             }
           ]
         }
-      },
-      "sortDefinition": {
-        "sort": [
-          {
-            "field": {
-              "Column": {
-                "Expression": {
-                  "SourceRef": {
-                    "Entity": "v_courier_plan"
-                  }
-                },
-                "Property": "Priority Rank"
-              }
-            },
-            "direction": "Ascending"
-          }
-        ],
-        "isDefaultSort": false
       }
     },
     "visualContainerObjects": {
@@ -107,7 +119,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Where to add couriers, September 2018'"
+                  "Value": "'Proposed hubs (longitude, latitude)'"
                 }
               }
             }
@@ -119,15 +131,15 @@
   "filterConfig": {
     "filters": [
       {
-        "name": "f_month",
+        "name": "f_weight",
         "field": {
           "Column": {
             "Expression": {
               "SourceRef": {
-                "Entity": "v_courier_plan"
+                "Entity": "v_hub_scenario"
               }
             },
-            "Property": "Forecast Month"
+            "Property": "Weight Basis"
           }
         },
         "type": "Categorical",
@@ -136,7 +148,7 @@
           "From": [
             {
               "Name": "t",
-              "Entity": "v_courier_plan",
+              "Entity": "v_hub_scenario",
               "Type": 0
             }
           ],
@@ -152,7 +164,7 @@
                             "Source": "t"
                           }
                         },
-                        "Property": "Forecast Month"
+                        "Property": "Weight Basis"
                       }
                     }
                   ],
@@ -160,7 +172,60 @@
                     [
                       {
                         "Literal": {
-                          "Value": "datetime'2018-09-01T00:00:00'"
+                          "Value": "'delivered_orders'"
+                        }
+                      }
+                    ]
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "name": "f_method",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "v_hub_scenario"
+              }
+            },
+            "Property": "Method"
+          }
+        },
+        "type": "Categorical",
+        "filter": {
+          "Version": 2,
+          "From": [
+            {
+              "Name": "t",
+              "Entity": "v_hub_scenario",
+              "Type": 0
+            }
+          ],
+          "Where": [
+            {
+              "Condition": {
+                "In": {
+                  "Expressions": [
+                    {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Source": "t"
+                          }
+                        },
+                        "Property": "Method"
+                      }
+                    }
+                  ],
+                  "Values": [
+                    [
+                      {
+                        "Literal": {
+                          "Value": "'p_median_milp'"
                         }
                       }
                     ]

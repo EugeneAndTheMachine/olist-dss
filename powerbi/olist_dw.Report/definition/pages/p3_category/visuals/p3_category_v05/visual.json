@@ -2,7 +2,7 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
   "name": "p3_category_v05",
   "position": {
-    "x": 645,
+    "x": 20,
     "y": 70,
     "z": 5000,
     "width": 302,
@@ -23,11 +23,11 @@
                       "Entity": "_Measures"
                     }
                   },
-                  "Property": "Categories Grow"
+                  "Property": "Cat GMV"
                 }
               },
-              "queryRef": "_Measures.Categories Grow",
-              "nativeQueryRef": "Categories Grow"
+              "queryRef": "_Measures.Cat GMV",
+              "nativeQueryRef": "Cat GMV"
             }
           ]
         }

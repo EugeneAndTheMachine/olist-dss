@@ -2,7 +2,7 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
   "name": "p1_delivery_v02",
   "position": {
-    "x": 840,
+    "x": 620,
     "y": 10,
     "z": 2000,
     "width": 200,
@@ -20,14 +20,14 @@
                 "Column": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "v_dim_state"
+                      "Entity": "v_dim_date"
                     }
                   },
-                  "Property": "region_name"
+                  "Property": "Year"
                 }
               },
-              "queryRef": "v_dim_state.region_name",
-              "nativeQueryRef": "region_name"
+              "queryRef": "v_dim_date.Year",
+              "nativeQueryRef": "Year"
             }
           ]
         }
@@ -62,13 +62,18 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Region'"
+                  "Value": "'Year'"
                 }
               }
             }
           }
         }
       ]
+    },
+    "syncGroup": {
+      "groupName": "v_dim_date.Year",
+      "fieldChanges": true,
+      "filterChanges": true
     }
   }
 }

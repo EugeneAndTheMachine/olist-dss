@@ -127,7 +127,7 @@ Người dùng: trưởng bộ phận logistics.
 
 | Vị trí | Visual | Trường |
 | --- | --- | --- |
-| Slicer | Region · Number of hubs (mặc định 5) | `v_dim_state[region_name]`, `v_hub_scenario[Hub Count (k)]` |
+| Slicer | Year · Customer region · Number of hubs (mặc định 5) | `v_dim_date[Year]`, `v_dim_state[region_name]`, `v_hub_scenario[Hub Count (k)]` |
 | Card | Orders · Late Rate · Score Late Orders · Hub Demand Within 300km | card hub lọc sẵn `Weight Basis = delivered_orders`, `Method = p_median_milp` |
 | Giữa trái | Bar: Late Rate theo bang | `v_dim_state[state_name]` |
 | Giữa | Line: Late Rate theo tháng | `v_dim_date[Year Month]` |
@@ -143,7 +143,8 @@ Người dùng: trưởng bộ phận phát triển thị trường. Đây là t
 
 | Vị trí | Visual | Trường |
 | --- | --- | --- |
-| Slicer (4) | Weight: Growth · Size · Supply Gap · On-time | bảng what-if, mặc định 0,30 / 0,30 / 0,25 / 0,15; bỏ chọn = mặc định |
+| Slicer | Customer region · Market segment | `v_dim_state[region_name]`, `v_area_segment[segment]` (thuộc tính của bang, nối 1–1 với `v_dim_state`) |
+| Slider (4) | Weight: Growth · Size · Supply Gap · On-time | bảng what-if, mặc định 0,30 / 0,30 / 0,25 / 0,15; bỏ chọn = mặc định |
 | Lớn trái | Bảng xếp hạng | `v_dim_state[state_code]`, `segment`, [Opportunity Rank (What-if)], [Opportunity Score (What-if)], `recommended_action`; filter `low_volume_flag = 0` |
 | Phải trên | Line: GMV thực tế và dự báo 3 tháng; bấm một bang trong bảng để xem riêng bang đó | [Area Actual], [Area Forecast], [Area Forecast Low], [Area Forecast High]; filter `geo_level = state`, `metric = gmv` |
 | Phải dưới | Bar: tỷ lệ GMV mua từ seller bang khác (top 10) | [Supply Gap Share] theo `v_dim_state[state_code]` |
@@ -156,7 +157,7 @@ Người dùng: trưởng bộ phận ngành hàng.
 
 | Vị trí | Visual | Trường |
 | --- | --- | --- |
-| Slicer | Portfolio class | `v_category_opportunity[portfolio_class]` |
+| Slicer | Year · Customer region · Category group | `v_dim_date[Year]`, `v_dim_state[region_name]`, `v_dim_category[category_group]` |
 | Card | Cat GMV · Cat Avg Score · Categories Grow · Categories Quality Flag | |
 | Giữa trái | Scatter: x = GMV share, y = tăng trưởng so với sàn, màu = portfolio class, bong bóng = GMV 12 tháng | [Opp GMV Share], [Opp Relative Growth], [Opp GMV 12m] |
 | Giữa phải | Bar: top 15 ngành theo GMV | `v_dim_category[category_name]`, Top N = 15 |
@@ -164,11 +165,25 @@ Người dùng: trưởng bộ phận ngành hàng.
 
 ---
 
-## 4. Tương tác
+## 4. Filter và tương tác
 
-- Trang P1: chọn số hub → card và bản đồ hub đổi theo; chọn vùng → các biểu đồ bang và bảng courier lọc theo.
-- Trang P2: kéo 4 trọng số → bảng xếp hạng đổi thứ tự; bấm một bang → biểu đồ dự báo hiện riêng bang đó.
-- Trang P3: chọn portfolio class → scatter và bảng lọc theo.
+Filter chỉ lấy từ dimension, nhờ star schema một slicer lọc được mọi fact nối tới dim đó. Mỗi trang tối đa 3 filter.
+`Year` và `Customer region` **đồng bộ giữa các trang** (chọn ở trang này thì trang khác giữ nguyên).
+
+| Filter (dim) | P1 Delivery | P2 Expansion | P3 Categories |
+| --- | --- | --- | --- |
+| Year (`v_dim_date`) | card đơn hàng, 2 biểu đồ trễ | không dùng (xếp hạng và dự báo là kết quả ML, không theo năm) | card GMV/điểm, top 15 ngành |
+| Customer region (`v_dim_state`) | card, 2 biểu đồ trễ, bảng courier | bảng xếp hạng, dự báo, supply gap | card GMV/điểm, top 15 ngành |
+| Market segment (`v_area_segment`, thuộc tính bang) | | bảng xếp hạng, dự báo, supply gap | |
+| Category group (`v_dim_category`) | | | mọi visual |
+
+Không bị lọc, có chủ ý: kế hoạch hub (phương án cho cả nước), bảng đề xuất, và ở P3 thì scatter + bảng xếp hạng ngành
+không theo Year/Region (điểm ML tính cho cả sàn). Hạng what-if ở P2 luôn là hạng trên cả 27 bang; filter chỉ ẩn bớt dòng.
+
+Tương tác khác:
+- P1: chọn số hub → card và bản đồ hub đổi theo. P2: kéo trọng số → bảng đổi thứ tự; bấm một bang → dự báo của bang đó.
+  P3: bấm một màu ở chú thích scatter → lọc theo portfolio class.
+- Bấm một thanh / một dòng ở bất kỳ visual nào cũng lọc chéo các visual còn lại trên trang.
 - Không dùng visual bản đồ (Bing Maps đã ngừng, Azure Maps cần bật riêng): bản đồ hub vẽ bằng scatter kinh độ / vĩ độ.
 - Số liệu chất lượng dữ liệu (dbt test, nhật ký pipeline) vẫn có trong model (`v_dq_results`, `v_etl_run_log`,
   `v_model_registry`, folder measure 5 DQ) nhưng không có trang riêng; báo cáo trích trực tiếp.

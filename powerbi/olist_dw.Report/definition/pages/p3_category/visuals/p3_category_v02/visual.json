@@ -2,7 +2,7 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
   "name": "p3_category_v02",
   "position": {
-    "x": 1060,
+    "x": 620,
     "y": 10,
     "z": 2000,
     "width": 200,
@@ -20,14 +20,14 @@
                 "Column": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "v_category_opportunity"
+                      "Entity": "v_dim_date"
                     }
                   },
-                  "Property": "portfolio_class"
+                  "Property": "Year"
                 }
               },
-              "queryRef": "v_category_opportunity.portfolio_class",
-              "nativeQueryRef": "portfolio_class"
+              "queryRef": "v_dim_date.Year",
+              "nativeQueryRef": "Year"
             }
           ]
         }
@@ -62,13 +62,18 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Portfolio class'"
+                  "Value": "'Year'"
                 }
               }
             }
           }
         }
       ]
+    },
+    "syncGroup": {
+      "groupName": "v_dim_date.Year",
+      "fieldChanges": true,
+      "filterChanges": true
     }
   }
 }

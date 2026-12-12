@@ -2,7 +2,7 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
   "name": "p1_delivery_v10",
   "position": {
-    "x": 860,
+    "x": 440,
     "y": 170,
     "z": 10000,
     "width": 400,
@@ -10,7 +10,7 @@
     "tabOrder": 10000
   },
   "visual": {
-    "visualType": "scatterChart",
+    "visualType": "lineChart",
     "query": {
       "queryState": {
         "Category": {
@@ -20,50 +20,14 @@
                 "Column": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "v_hub_location"
+                      "Entity": "v_dim_date"
                     }
                   },
-                  "Property": "Geo Cell ID"
+                  "Property": "Year Month"
                 }
               },
-              "queryRef": "v_hub_location.Geo Cell ID",
-              "nativeQueryRef": "Geo Cell ID"
-            }
-          ]
-        },
-        "Series": {
-          "projections": [
-            {
-              "field": {
-                "Column": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "v_hub_location"
-                    }
-                  },
-                  "Property": "State Code"
-                }
-              },
-              "queryRef": "v_hub_location.State Code",
-              "nativeQueryRef": "State Code"
-            }
-          ]
-        },
-        "X": {
-          "projections": [
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "_Measures"
-                    }
-                  },
-                  "Property": "Hub Lng"
-                }
-              },
-              "queryRef": "_Measures.Hub Lng",
-              "nativeQueryRef": "Hub Lng"
+              "queryRef": "v_dim_date.Year Month",
+              "nativeQueryRef": "Year Month"
             }
           ]
         },
@@ -77,29 +41,11 @@
                       "Entity": "_Measures"
                     }
                   },
-                  "Property": "Hub Lat"
+                  "Property": "Late Rate"
                 }
               },
-              "queryRef": "_Measures.Hub Lat",
-              "nativeQueryRef": "Hub Lat"
-            }
-          ]
-        },
-        "Size": {
-          "projections": [
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "_Measures"
-                    }
-                  },
-                  "Property": "Hub Assigned Orders"
-                }
-              },
-              "queryRef": "_Measures.Hub Assigned Orders",
-              "nativeQueryRef": "Hub Assigned Orders"
+              "queryRef": "_Measures.Late Rate",
+              "nativeQueryRef": "Late Rate"
             }
           ]
         }
@@ -119,7 +65,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Proposed hubs (longitude, latitude)'"
+                  "Value": "'Late rate by month'"
                 }
               }
             }
@@ -127,115 +73,5 @@
         }
       ]
     }
-  },
-  "filterConfig": {
-    "filters": [
-      {
-        "name": "f_weight",
-        "field": {
-          "Column": {
-            "Expression": {
-              "SourceRef": {
-                "Entity": "v_hub_scenario"
-              }
-            },
-            "Property": "Weight Basis"
-          }
-        },
-        "type": "Categorical",
-        "filter": {
-          "Version": 2,
-          "From": [
-            {
-              "Name": "t",
-              "Entity": "v_hub_scenario",
-              "Type": 0
-            }
-          ],
-          "Where": [
-            {
-              "Condition": {
-                "In": {
-                  "Expressions": [
-                    {
-                      "Column": {
-                        "Expression": {
-                          "SourceRef": {
-                            "Source": "t"
-                          }
-                        },
-                        "Property": "Weight Basis"
-                      }
-                    }
-                  ],
-                  "Values": [
-                    [
-                      {
-                        "Literal": {
-                          "Value": "'delivered_orders'"
-                        }
-                      }
-                    ]
-                  ]
-                }
-              }
-            }
-          ]
-        }
-      },
-      {
-        "name": "f_method",
-        "field": {
-          "Column": {
-            "Expression": {
-              "SourceRef": {
-                "Entity": "v_hub_scenario"
-              }
-            },
-            "Property": "Method"
-          }
-        },
-        "type": "Categorical",
-        "filter": {
-          "Version": 2,
-          "From": [
-            {
-              "Name": "t",
-              "Entity": "v_hub_scenario",
-              "Type": 0
-            }
-          ],
-          "Where": [
-            {
-              "Condition": {
-                "In": {
-                  "Expressions": [
-                    {
-                      "Column": {
-                        "Expression": {
-                          "SourceRef": {
-                            "Source": "t"
-                          }
-                        },
-                        "Property": "Method"
-                      }
-                    }
-                  ],
-                  "Values": [
-                    [
-                      {
-                        "Literal": {
-                          "Value": "'p_median_milp'"
-                        }
-                      }
-                    ]
-                  ]
-                }
-              }
-            }
-          ]
-        }
-      }
-    ]
   }
 }

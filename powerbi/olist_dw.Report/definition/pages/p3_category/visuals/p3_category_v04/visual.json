@@ -2,36 +2,73 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
   "name": "p3_category_v04",
   "position": {
-    "x": 332,
-    "y": 70,
+    "x": 1060,
+    "y": 10,
     "z": 4000,
-    "width": 302,
-    "height": 90,
+    "width": 200,
+    "height": 56,
     "tabOrder": 4000
   },
   "visual": {
-    "visualType": "card",
+    "visualType": "slicer",
     "query": {
       "queryState": {
         "Values": {
           "projections": [
             {
               "field": {
-                "Measure": {
+                "Column": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "_Measures"
+                      "Entity": "v_dim_category"
                     }
                   },
-                  "Property": "Cat Avg Score"
+                  "Property": "category_group"
                 }
               },
-              "queryRef": "_Measures.Cat Avg Score",
-              "nativeQueryRef": "Cat Avg Score"
+              "queryRef": "v_dim_category.category_group",
+              "nativeQueryRef": "category_group"
             }
           ]
         }
       }
+    },
+    "objects": {
+      "data": [
+        {
+          "properties": {
+            "mode": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Dropdown'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Category group'"
+                }
+              }
+            }
+          }
+        }
+      ]
     }
   }
 }

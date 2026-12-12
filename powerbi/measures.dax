@@ -195,12 +195,13 @@ RETURN
         )
     )
 
+// Hạng trên toàn bộ bang (giống cột rank của ML); slicer vùng / phân khúc chỉ ẩn bớt dòng, không đổi hạng.
 Opportunity Rank (What-if) =
 IF (
     NOT ISBLANK ( [Opportunity Score (What-if)] ),
     RANKX (
         ALL ( v_area_opportunity ),
-        CALCULATE ( [Opportunity Score (What-if)], REMOVEFILTERS ( v_dim_state ) ),
+        CALCULATE ( [Opportunity Score (What-if)], REMOVEFILTERS ( v_dim_state ), REMOVEFILTERS ( v_area_segment ) ),
         [Opportunity Score (What-if)], DESC, DENSE
     )
 )

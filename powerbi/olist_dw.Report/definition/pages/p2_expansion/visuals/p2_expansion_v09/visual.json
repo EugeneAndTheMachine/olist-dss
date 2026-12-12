@@ -2,18 +2,18 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
   "name": "p2_expansion_v09",
   "position": {
-    "x": 800,
-    "y": 430,
+    "x": 20,
+    "y": 140,
     "z": 9000,
-    "width": 460,
-    "height": 280,
+    "width": 760,
+    "height": 570,
     "tabOrder": 9000
   },
   "visual": {
-    "visualType": "clusteredBarChart",
+    "visualType": "tableEx",
     "query": {
       "queryState": {
-        "Category": {
+        "Values": {
           "projections": [
             {
               "field": {
@@ -28,11 +28,21 @@
               },
               "queryRef": "v_dim_state.state_code",
               "nativeQueryRef": "state_code"
-            }
-          ]
-        },
-        "Y": {
-          "projections": [
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "v_area_opportunity"
+                    }
+                  },
+                  "Property": "segment"
+                }
+              },
+              "queryRef": "v_area_opportunity.segment",
+              "nativeQueryRef": "segment"
+            },
             {
               "field": {
                 "Measure": {
@@ -41,11 +51,39 @@
                       "Entity": "_Measures"
                     }
                   },
-                  "Property": "Supply Gap Share"
+                  "Property": "Opportunity Rank (What-if)"
                 }
               },
-              "queryRef": "_Measures.Supply Gap Share",
-              "nativeQueryRef": "Supply Gap Share"
+              "queryRef": "_Measures.Opportunity Rank (What-if)",
+              "nativeQueryRef": "Opportunity Rank (What-if)"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Opportunity Score (What-if)"
+                }
+              },
+              "queryRef": "_Measures.Opportunity Score (What-if)",
+              "nativeQueryRef": "Opportunity Score (What-if)"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "v_area_opportunity"
+                    }
+                  },
+                  "Property": "recommended_action"
+                }
+              },
+              "queryRef": "v_area_opportunity.recommended_action",
+              "nativeQueryRef": "recommended_action"
             }
           ]
         }
@@ -60,7 +98,7 @@
                     "Entity": "_Measures"
                   }
                 },
-                "Property": "Supply Gap Share"
+                "Property": "Opportunity Score (What-if)"
               }
             },
             "direction": "Descending"
@@ -83,7 +121,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Share of GMV bought from other states (top 10)'"
+                  "Value": "'Expansion ranking'"
                 }
               }
             }
@@ -95,76 +133,24 @@
   "filterConfig": {
     "filters": [
       {
-        "name": "f_top10",
+        "name": "f_lowvol",
         "field": {
           "Column": {
             "Expression": {
               "SourceRef": {
-                "Entity": "v_dim_state"
+                "Entity": "v_area_opportunity"
               }
             },
-            "Property": "state_code"
+            "Property": "low_volume_flag"
           }
         },
-        "type": "TopN",
+        "type": "Categorical",
         "filter": {
           "Version": 2,
           "From": [
             {
-              "Name": "subquery",
-              "Expression": {
-                "Subquery": {
-                  "Query": {
-                    "Version": 2,
-                    "From": [
-                      {
-                        "Name": "t",
-                        "Entity": "v_dim_state",
-                        "Type": 0
-                      },
-                      {
-                        "Name": "m",
-                        "Entity": "_Measures",
-                        "Type": 0
-                      }
-                    ],
-                    "Select": [
-                      {
-                        "Column": {
-                          "Expression": {
-                            "SourceRef": {
-                              "Source": "t"
-                            }
-                          },
-                          "Property": "state_code"
-                        },
-                        "Name": "field"
-                      }
-                    ],
-                    "OrderBy": [
-                      {
-                        "Direction": 2,
-                        "Expression": {
-                          "Measure": {
-                            "Expression": {
-                              "SourceRef": {
-                                "Source": "m"
-                              }
-                            },
-                            "Property": "Supply Gap Share"
-                          }
-                        }
-                      }
-                    ],
-                    "Top": 10
-                  }
-                }
-              },
-              "Type": 2
-            },
-            {
               "Name": "t",
-              "Entity": "v_dim_state",
+              "Entity": "v_area_opportunity",
               "Type": 0
             }
           ],
@@ -180,15 +166,19 @@
                             "Source": "t"
                           }
                         },
-                        "Property": "state_code"
+                        "Property": "low_volume_flag"
                       }
                     }
                   ],
-                  "Table": {
-                    "SourceRef": {
-                      "Source": "subquery"
-                    }
-                  }
+                  "Values": [
+                    [
+                      {
+                        "Literal": {
+                          "Value": "0L"
+                        }
+                      }
+                    ]
+                  ]
                 }
               }
             }

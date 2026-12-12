@@ -2,10 +2,10 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
   "name": "p1_delivery_v12",
   "position": {
-    "x": 660,
+    "x": 20,
     "y": 480,
     "z": 12000,
-    "width": 600,
+    "width": 620,
     "height": 230,
     "tabOrder": 12000
   },
@@ -20,45 +20,77 @@
                 "Column": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "v_recommendations"
+                      "Entity": "v_courier_plan"
                     }
                   },
-                  "Property": "subject_id"
+                  "Property": "Priority Rank"
                 }
               },
-              "queryRef": "v_recommendations.subject_id",
-              "nativeQueryRef": "subject_id"
+              "queryRef": "v_courier_plan.Priority Rank",
+              "nativeQueryRef": "Priority Rank"
             },
             {
               "field": {
                 "Column": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "v_recommendations"
+                      "Entity": "v_courier_plan"
                     }
                   },
-                  "Property": "action"
+                  "Property": "State Code"
                 }
               },
-              "queryRef": "v_recommendations.action",
-              "nativeQueryRef": "action"
+              "queryRef": "v_courier_plan.State Code",
+              "nativeQueryRef": "State Code"
             },
             {
               "field": {
                 "Column": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "v_recommendations"
+                      "Entity": "v_courier_plan"
                     }
                   },
-                  "Property": "rationale"
+                  "Property": "Forecast Late Orders"
                 }
               },
-              "queryRef": "v_recommendations.rationale",
-              "nativeQueryRef": "rationale"
+              "queryRef": "v_courier_plan.Forecast Late Orders",
+              "nativeQueryRef": "Forecast Late Orders"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "v_courier_plan"
+                    }
+                  },
+                  "Property": "Recommended Focus"
+                }
+              },
+              "queryRef": "v_courier_plan.Recommended Focus",
+              "nativeQueryRef": "Recommended Focus"
             }
           ]
         }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Column": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "v_courier_plan"
+                  }
+                },
+                "Property": "Priority Rank"
+              }
+            },
+            "direction": "Ascending"
+          }
+        ],
+        "isDefaultSort": false
       }
     },
     "visualContainerObjects": {
@@ -75,7 +107,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Recommendations for logistics'"
+                  "Value": "'Where to add couriers, September 2018'"
                 }
               }
             }
@@ -87,15 +119,15 @@
   "filterConfig": {
     "filters": [
       {
-        "name": "f_dm",
+        "name": "f_month",
         "field": {
           "Column": {
             "Expression": {
               "SourceRef": {
-                "Entity": "v_recommendations"
+                "Entity": "v_courier_plan"
               }
             },
-            "Property": "decision_maker"
+            "Property": "Forecast Month"
           }
         },
         "type": "Categorical",
@@ -104,7 +136,7 @@
           "From": [
             {
               "Name": "t",
-              "Entity": "v_recommendations",
+              "Entity": "v_courier_plan",
               "Type": 0
             }
           ],
@@ -120,7 +152,7 @@
                             "Source": "t"
                           }
                         },
-                        "Property": "decision_maker"
+                        "Property": "Forecast Month"
                       }
                     }
                   ],
@@ -128,7 +160,7 @@
                     [
                       {
                         "Literal": {
-                          "Value": "'logistics'"
+                          "Value": "datetime'2018-09-01T00:00:00'"
                         }
                       }
                     ]

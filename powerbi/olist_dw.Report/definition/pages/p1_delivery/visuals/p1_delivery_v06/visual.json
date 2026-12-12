@@ -2,7 +2,7 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
   "name": "p1_delivery_v06",
   "position": {
-    "x": 640,
+    "x": 330,
     "y": 70,
     "z": 6000,
     "width": 300,
@@ -23,11 +23,11 @@
                       "Entity": "_Measures"
                     }
                   },
-                  "Property": "Score Late Orders"
+                  "Property": "Late Rate"
                 }
               },
-              "queryRef": "_Measures.Score Late Orders",
-              "nativeQueryRef": "Score Late Orders"
+              "queryRef": "_Measures.Late Rate",
+              "nativeQueryRef": "Late Rate"
             }
           ]
         }

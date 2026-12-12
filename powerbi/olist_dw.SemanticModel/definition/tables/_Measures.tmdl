@@ -237,7 +237,7 @@ table _Measures
 			    NOT ISBLANK ( [Opportunity Score (What-if)] ),
 			    RANKX (
 			        ALL ( v_area_opportunity ),
-			        CALCULATE ( [Opportunity Score (What-if)], REMOVEFILTERS ( v_dim_state ) ),
+			        CALCULATE ( [Opportunity Score (What-if)], REMOVEFILTERS ( v_dim_state ), REMOVEFILTERS ( v_area_segment ) ),
 			        [Opportunity Score (What-if)], DESC, DENSE
 			    )
 			)

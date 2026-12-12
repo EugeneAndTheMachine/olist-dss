@@ -3,32 +3,18 @@
   "name": "p3_category_v09",
   "position": {
     "x": 20,
-    "y": 480,
+    "y": 170,
     "z": 9000,
-    "width": 1240,
-    "height": 230,
+    "width": 620,
+    "height": 300,
     "tabOrder": 9000
   },
   "visual": {
-    "visualType": "tableEx",
+    "visualType": "scatterChart",
     "query": {
       "queryState": {
-        "Values": {
+        "Category": {
           "projections": [
-            {
-              "field": {
-                "Column": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "v_category_opportunity"
-                    }
-                  },
-                  "Property": "rank"
-                }
-              },
-              "queryRef": "v_category_opportunity.rank",
-              "nativeQueryRef": "rank"
-            },
             {
               "field": {
                 "Column": {
@@ -42,7 +28,11 @@
               },
               "queryRef": "v_category_opportunity.category_code",
               "nativeQueryRef": "category_code"
-            },
+            }
+          ]
+        },
+        "Series": {
+          "projections": [
             {
               "field": {
                 "Column": {
@@ -56,55 +46,63 @@
               },
               "queryRef": "v_category_opportunity.portfolio_class",
               "nativeQueryRef": "portfolio_class"
-            },
+            }
+          ]
+        },
+        "X": {
+          "projections": [
             {
               "field": {
-                "Column": {
+                "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "v_category_opportunity"
+                      "Entity": "_Measures"
                     }
                   },
-                  "Property": "quality_flag"
+                  "Property": "Opp GMV Share"
                 }
               },
-              "queryRef": "v_category_opportunity.quality_flag",
-              "nativeQueryRef": "quality_flag"
-            },
+              "queryRef": "_Measures.Opp GMV Share",
+              "nativeQueryRef": "Opp GMV Share"
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
             {
               "field": {
-                "Column": {
+                "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "v_category_opportunity"
+                      "Entity": "_Measures"
                     }
                   },
-                  "Property": "recommended_action"
+                  "Property": "Opp Relative Growth"
                 }
               },
-              "queryRef": "v_category_opportunity.recommended_action",
-              "nativeQueryRef": "recommended_action"
+              "queryRef": "_Measures.Opp Relative Growth",
+              "nativeQueryRef": "Opp Relative Growth"
+            }
+          ]
+        },
+        "Size": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Opp GMV 12m"
+                }
+              },
+              "queryRef": "_Measures.Opp GMV 12m",
+              "nativeQueryRef": "Opp GMV 12m"
             }
           ]
         }
-      },
-      "sortDefinition": {
-        "sort": [
-          {
-            "field": {
-              "Column": {
-                "Expression": {
-                  "SourceRef": {
-                    "Entity": "v_category_opportunity"
-                  }
-                },
-                "Property": "rank"
-              }
-            },
-            "direction": "Ascending"
-          }
-        ],
-        "isDefaultSort": false
       }
     },
     "visualContainerObjects": {
@@ -121,7 +119,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Category ranking'"
+                  "Value": "'Growth vs share (bubble = GMV, last 12 months)'"
                 }
               }
             }
@@ -133,7 +131,7 @@
   "filterConfig": {
     "filters": [
       {
-        "name": "f_lowvol",
+        "name": "f_class",
         "field": {
           "Column": {
             "Expression": {
@@ -141,10 +139,10 @@
                 "Entity": "v_category_opportunity"
               }
             },
-            "Property": "low_volume_flag"
+            "Property": "portfolio_class"
           }
         },
-        "type": "Categorical",
+        "type": "Advanced",
         "filter": {
           "Version": 2,
           "From": [
@@ -157,28 +155,27 @@
           "Where": [
             {
               "Condition": {
-                "In": {
-                  "Expressions": [
-                    {
-                      "Column": {
-                        "Expression": {
-                          "SourceRef": {
-                            "Source": "t"
-                          }
-                        },
-                        "Property": "low_volume_flag"
-                      }
-                    }
-                  ],
-                  "Values": [
-                    [
-                      {
+                "Not": {
+                  "Expression": {
+                    "Comparison": {
+                      "ComparisonKind": 0,
+                      "Left": {
+                        "Column": {
+                          "Expression": {
+                            "SourceRef": {
+                              "Source": "t"
+                            }
+                          },
+                          "Property": "portfolio_class"
+                        }
+                      },
+                      "Right": {
                         "Literal": {
-                          "Value": "0L"
+                          "Value": "null"
                         }
                       }
-                    ]
-                  ]
+                    }
+                  }
                 }
               }
             }

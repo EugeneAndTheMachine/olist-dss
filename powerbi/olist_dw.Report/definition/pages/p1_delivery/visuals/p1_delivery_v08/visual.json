@@ -2,36 +2,18 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
   "name": "p1_delivery_v08",
   "position": {
-    "x": 20,
-    "y": 170,
+    "x": 950,
+    "y": 70,
     "z": 8000,
-    "width": 400,
-    "height": 300,
+    "width": 310,
+    "height": 90,
     "tabOrder": 8000
   },
   "visual": {
-    "visualType": "clusteredBarChart",
+    "visualType": "card",
     "query": {
       "queryState": {
-        "Category": {
-          "projections": [
-            {
-              "field": {
-                "Column": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "v_dim_state"
-                    }
-                  },
-                  "Property": "state_name"
-                }
-              },
-              "queryRef": "v_dim_state.state_name",
-              "nativeQueryRef": "state_name"
-            }
-          ]
-        },
-        "Y": {
+        "Values": {
           "projections": [
             {
               "field": {
@@ -41,55 +23,125 @@
                       "Entity": "_Measures"
                     }
                   },
-                  "Property": "Late Rate"
+                  "Property": "Hub Demand Within 300km"
                 }
               },
-              "queryRef": "_Measures.Late Rate",
-              "nativeQueryRef": "Late Rate"
+              "queryRef": "_Measures.Hub Demand Within 300km",
+              "nativeQueryRef": "Hub Demand Within 300km"
+            }
+          ]
+        }
+      }
+    }
+  },
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "f_weight",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "v_hub_scenario"
+              }
+            },
+            "Property": "Weight Basis"
+          }
+        },
+        "type": "Categorical",
+        "filter": {
+          "Version": 2,
+          "From": [
+            {
+              "Name": "t",
+              "Entity": "v_hub_scenario",
+              "Type": 0
+            }
+          ],
+          "Where": [
+            {
+              "Condition": {
+                "In": {
+                  "Expressions": [
+                    {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Source": "t"
+                          }
+                        },
+                        "Property": "Weight Basis"
+                      }
+                    }
+                  ],
+                  "Values": [
+                    [
+                      {
+                        "Literal": {
+                          "Value": "'delivered_orders'"
+                        }
+                      }
+                    ]
+                  ]
+                }
+              }
             }
           ]
         }
       },
-      "sortDefinition": {
-        "sort": [
-          {
-            "field": {
-              "Measure": {
-                "Expression": {
-                  "SourceRef": {
-                    "Entity": "_Measures"
-                  }
-                },
-                "Property": "Late Rate"
+      {
+        "name": "f_method",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "v_hub_scenario"
               }
             },
-            "direction": "Descending"
+            "Property": "Method"
           }
-        ],
-        "isDefaultSort": false
-      }
-    },
-    "visualContainerObjects": {
-      "title": [
-        {
-          "properties": {
-            "show": {
-              "expr": {
-                "Literal": {
-                  "Value": "true"
-                }
-              }
-            },
-            "text": {
-              "expr": {
-                "Literal": {
-                  "Value": "'Late rate by state'"
+        },
+        "type": "Categorical",
+        "filter": {
+          "Version": 2,
+          "From": [
+            {
+              "Name": "t",
+              "Entity": "v_hub_scenario",
+              "Type": 0
+            }
+          ],
+          "Where": [
+            {
+              "Condition": {
+                "In": {
+                  "Expressions": [
+                    {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Source": "t"
+                          }
+                        },
+                        "Property": "Method"
+                      }
+                    }
+                  ],
+                  "Values": [
+                    [
+                      {
+                        "Literal": {
+                          "Value": "'p_median_milp'"
+                        }
+                      }
+                    ]
+                  ]
                 }
               }
             }
-          }
+          ]
         }
-      ]
-    }
+      }
+    ]
   }
 }

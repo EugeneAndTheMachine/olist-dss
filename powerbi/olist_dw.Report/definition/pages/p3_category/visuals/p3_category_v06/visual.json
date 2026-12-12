@@ -2,7 +2,7 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
   "name": "p3_category_v06",
   "position": {
-    "x": 958,
+    "x": 332,
     "y": 70,
     "z": 6000,
     "width": 302,
@@ -23,11 +23,11 @@
                       "Entity": "_Measures"
                     }
                   },
-                  "Property": "Categories Quality Flag"
+                  "Property": "Cat Avg Score"
                 }
               },
-              "queryRef": "_Measures.Categories Quality Flag",
-              "nativeQueryRef": "Categories Quality Flag"
+              "queryRef": "_Measures.Cat Avg Score",
+              "nativeQueryRef": "Cat Avg Score"
             }
           ]
         }

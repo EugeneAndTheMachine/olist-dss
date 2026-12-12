@@ -2,15 +2,15 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
   "name": "p2_expansion_v07",
   "position": {
-    "x": 20,
-    "y": 140,
+    "x": 1060,
+    "y": 10,
     "z": 7000,
-    "width": 760,
-    "height": 570,
+    "width": 200,
+    "height": 56,
     "tabOrder": 7000
   },
   "visual": {
-    "visualType": "tableEx",
+    "visualType": "slicer",
     "query": {
       "queryState": {
         "Values": {
@@ -20,92 +20,33 @@
                 "Column": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "v_dim_state"
-                    }
-                  },
-                  "Property": "state_code"
-                }
-              },
-              "queryRef": "v_dim_state.state_code",
-              "nativeQueryRef": "state_code"
-            },
-            {
-              "field": {
-                "Column": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "v_area_opportunity"
+                      "Entity": "v_area_segment"
                     }
                   },
                   "Property": "segment"
                 }
               },
-              "queryRef": "v_area_opportunity.segment",
+              "queryRef": "v_area_segment.segment",
               "nativeQueryRef": "segment"
-            },
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "_Measures"
-                    }
-                  },
-                  "Property": "Opportunity Rank (What-if)"
-                }
-              },
-              "queryRef": "_Measures.Opportunity Rank (What-if)",
-              "nativeQueryRef": "Opportunity Rank (What-if)"
-            },
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "_Measures"
-                    }
-                  },
-                  "Property": "Opportunity Score (What-if)"
-                }
-              },
-              "queryRef": "_Measures.Opportunity Score (What-if)",
-              "nativeQueryRef": "Opportunity Score (What-if)"
-            },
-            {
-              "field": {
-                "Column": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "v_area_opportunity"
-                    }
-                  },
-                  "Property": "recommended_action"
-                }
-              },
-              "queryRef": "v_area_opportunity.recommended_action",
-              "nativeQueryRef": "recommended_action"
             }
           ]
         }
-      },
-      "sortDefinition": {
-        "sort": [
-          {
-            "field": {
-              "Measure": {
-                "Expression": {
-                  "SourceRef": {
-                    "Entity": "_Measures"
-                  }
-                },
-                "Property": "Opportunity Score (What-if)"
-              }
-            },
-            "direction": "Descending"
-          }
-        ],
-        "isDefaultSort": false
       }
+    },
+    "objects": {
+      "data": [
+        {
+          "properties": {
+            "mode": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Dropdown'"
+                }
+              }
+            }
+          }
+        }
+      ]
     },
     "visualContainerObjects": {
       "title": [
@@ -121,7 +62,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Expansion ranking'"
+                  "Value": "'Market segment'"
                 }
               }
             }
@@ -129,62 +70,5 @@
         }
       ]
     }
-  },
-  "filterConfig": {
-    "filters": [
-      {
-        "name": "f_lowvol",
-        "field": {
-          "Column": {
-            "Expression": {
-              "SourceRef": {
-                "Entity": "v_area_opportunity"
-              }
-            },
-            "Property": "low_volume_flag"
-          }
-        },
-        "type": "Categorical",
-        "filter": {
-          "Version": 2,
-          "From": [
-            {
-              "Name": "t",
-              "Entity": "v_area_opportunity",
-              "Type": 0
-            }
-          ],
-          "Where": [
-            {
-              "Condition": {
-                "In": {
-                  "Expressions": [
-                    {
-                      "Column": {
-                        "Expression": {
-                          "SourceRef": {
-                            "Source": "t"
-                          }
-                        },
-                        "Property": "low_volume_flag"
-                      }
-                    }
-                  ],
-                  "Values": [
-                    [
-                      {
-                        "Literal": {
-                          "Value": "0L"
-                        }
-                      }
-                    ]
-                  ]
-                }
-              }
-            }
-          ]
-        }
-      }
-    ]
   }
 }

@@ -2,7 +2,7 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
   "name": "p1_delivery_v09",
   "position": {
-    "x": 440,
+    "x": 20,
     "y": 170,
     "z": 9000,
     "width": 400,
@@ -10,7 +10,7 @@
     "tabOrder": 9000
   },
   "visual": {
-    "visualType": "lineChart",
+    "visualType": "clusteredBarChart",
     "query": {
       "queryState": {
         "Category": {
@@ -20,14 +20,14 @@
                 "Column": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "v_dim_date"
+                      "Entity": "v_dim_state"
                     }
                   },
-                  "Property": "Year Month"
+                  "Property": "state_name"
                 }
               },
-              "queryRef": "v_dim_date.Year Month",
-              "nativeQueryRef": "Year Month"
+              "queryRef": "v_dim_state.state_name",
+              "nativeQueryRef": "state_name"
             }
           ]
         },
@@ -49,6 +49,24 @@
             }
           ]
         }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Measure": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "_Measures"
+                  }
+                },
+                "Property": "Late Rate"
+              }
+            },
+            "direction": "Descending"
+          }
+        ],
+        "isDefaultSort": false
       }
     },
     "visualContainerObjects": {
@@ -65,7 +83,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Late rate by month'"
+                  "Value": "'Late rate by state'"
                 }
               }
             }

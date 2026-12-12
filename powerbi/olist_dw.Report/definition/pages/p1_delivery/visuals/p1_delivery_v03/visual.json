@@ -2,7 +2,7 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
   "name": "p1_delivery_v03",
   "position": {
-    "x": 1060,
+    "x": 840,
     "y": 10,
     "z": 3000,
     "width": 200,
@@ -20,14 +20,14 @@
                 "Column": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "v_hub_scenario"
+                      "Entity": "v_dim_state"
                     }
                   },
-                  "Property": "Hub Count (k)"
+                  "Property": "region_name"
                 }
               },
-              "queryRef": "v_hub_scenario.Hub Count (k)",
-              "nativeQueryRef": "Hub Count (k)"
+              "queryRef": "v_dim_state.region_name",
+              "nativeQueryRef": "region_name"
             }
           ]
         }
@@ -42,66 +42,6 @@
                 "Literal": {
                   "Value": "'Dropdown'"
                 }
-              }
-            }
-          }
-        }
-      ],
-      "selection": [
-        {
-          "properties": {
-            "singleSelect": {
-              "expr": {
-                "Literal": {
-                  "Value": "true"
-                }
-              }
-            }
-          }
-        }
-      ],
-      "general": [
-        {
-          "properties": {
-            "filter": {
-              "filter": {
-                "Version": 2,
-                "From": [
-                  {
-                    "Name": "t",
-                    "Entity": "v_hub_scenario",
-                    "Type": 0
-                  }
-                ],
-                "Where": [
-                  {
-                    "Condition": {
-                      "In": {
-                        "Expressions": [
-                          {
-                            "Column": {
-                              "Expression": {
-                                "SourceRef": {
-                                  "Source": "t"
-                                }
-                              },
-                              "Property": "Hub Count (k)"
-                            }
-                          }
-                        ],
-                        "Values": [
-                          [
-                            {
-                              "Literal": {
-                                "Value": "5L"
-                              }
-                            }
-                          ]
-                        ]
-                      }
-                    }
-                  }
-                ]
               }
             }
           }
@@ -122,13 +62,18 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Number of hubs'"
+                  "Value": "'Customer region'"
                 }
               }
             }
           }
         }
       ]
+    },
+    "syncGroup": {
+      "groupName": "v_dim_state.region_name",
+      "fieldChanges": true,
+      "filterChanges": true
     }
   }
 }

@@ -522,6 +522,8 @@ def pages() -> list[Page]:
     """3 trang, mỗi trang một bài toán: số tổng quan → biểu đồ giải thích → bảng hành động."""
     ym = C("v_dim_date", "Year Month")
     region = C("v_dim_state", "region_name")
+    year = C("v_dim_date", "Year")
+    # Filter chỉ lấy từ dim (star schema): Year (dim_date) và Customer region (dim_state) đồng bộ giữa các trang.
     state = C("v_dim_state", "state_code")
     out = []
 
@@ -529,7 +531,8 @@ def pages() -> list[Page]:
     hub = [filt_in("v_hub_scenario", "Weight Basis", ["delivered_orders"], "f_weight"),
            filt_in("v_hub_scenario", "Method", ["p_median_milp"], "f_method")]
     p = Page("p1_delivery", "P1 Delivery", "Where are deliveries late, and where should we add hubs?")
-    p.slicer(region, 840, 10, title="Region")
+    p.slicer(year, 620, 10, title="Year", sync=True)
+    p.slicer(region, 840, 10, title="Customer region", sync=True)
     p.slicer(C("v_hub_scenario", "Hub Count (k)"), 1060, 10, title="Number of hubs", default=5, single=True)
     for i, m in enumerate(["Orders", "Late Rate", "Score Late Orders"]):
         p.chart("card", {"Values": [M(m)]}, 20 + i * 310, 70, 300, 90)
@@ -555,6 +558,8 @@ def pages() -> list[Page]:
     p = Page("p2_expansion", "P2 Expansion", "Which states should we expand into first?")
     for i, name in enumerate(WHAT_IF):
         p.slicer(C(name, "Value"), 20 + i * 190, 70, w=180, title=name.replace("W ", "Weight: "), single=True)
+    p.slicer(region, 840, 10, title="Customer region", sync=True)
+    p.slicer(C("v_area_segment", "segment"), 1060, 10, title="Market segment")
     p.text("Move the weights to re-rank. Click a state to see its forecast.", 800, 80, 460, 40)
     p.chart("tableEx", {"Values": [state, C("v_area_opportunity", "segment"), M("Opportunity Rank (What-if)"),
                                    M("Opportunity Score (What-if)"), C("v_area_opportunity", "recommended_action")]},
@@ -574,7 +579,9 @@ def pages() -> list[Page]:
 
     # P3: ngành nào đẩy, ngành nào sửa.
     p = Page("p3_category", "P3 Categories", "Which categories should we grow, and which should we fix?")
-    p.slicer(C("v_category_opportunity", "portfolio_class"), 1060, 10, title="Portfolio class")
+    p.slicer(year, 620, 10, title="Year", sync=True)
+    p.slicer(region, 840, 10, title="Customer region", sync=True)
+    p.slicer(C("v_dim_category", "category_group"), 1060, 10, title="Category group")
     p.cards(["Cat GMV", "Cat Avg Score", "Categories Grow", "Categories Quality Flag"])
     p.chart("scatterChart", {"Category": [C("v_category_opportunity", "category_code")],
                              "Series": [C("v_category_opportunity", "portfolio_class")],

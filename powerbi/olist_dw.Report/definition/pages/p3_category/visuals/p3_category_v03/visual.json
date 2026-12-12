@@ -2,36 +2,78 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
   "name": "p3_category_v03",
   "position": {
-    "x": 20,
-    "y": 70,
+    "x": 840,
+    "y": 10,
     "z": 3000,
-    "width": 302,
-    "height": 90,
+    "width": 200,
+    "height": 56,
     "tabOrder": 3000
   },
   "visual": {
-    "visualType": "card",
+    "visualType": "slicer",
     "query": {
       "queryState": {
         "Values": {
           "projections": [
             {
               "field": {
-                "Measure": {
+                "Column": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "_Measures"
+                      "Entity": "v_dim_state"
                     }
                   },
-                  "Property": "Cat GMV"
+                  "Property": "region_name"
                 }
               },
-              "queryRef": "_Measures.Cat GMV",
-              "nativeQueryRef": "Cat GMV"
+              "queryRef": "v_dim_state.region_name",
+              "nativeQueryRef": "region_name"
             }
           ]
         }
       }
+    },
+    "objects": {
+      "data": [
+        {
+          "properties": {
+            "mode": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Dropdown'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Customer region'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "syncGroup": {
+      "groupName": "v_dim_state.region_name",
+      "fieldChanges": true,
+      "filterChanges": true
     }
   }
 }
