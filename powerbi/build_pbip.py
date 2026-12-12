@@ -482,7 +482,7 @@ def pages() -> list[Page]:
     p.slicer(ym, 840, 10, title="Month", sync=True)
     p.slicer(region, 1060, 10, title="Region", sync=True)
     p.cards(["GMV", "Orders", "AOV", "Late Rate", "Avg Review Score"])
-    p.chart("lineClusteredColumnChart", {"Category": [ym], "Y": [M("GMV")], "Y2": [M("Orders")]},
+    p.chart("lineClusteredColumnComboChart", {"Category": [ym], "Y": [M("GMV")], "Y2": [M("Orders")]},
             20, 170, 760, 270, title="GMV and orders by month")
     p.chart("clusteredBarChart", {"Category": [C("v_dim_state", "state_name")], "Y": [M("Late Rate")]},
             800, 170, 460, 540, title="Late rate by state", sort=(M("Late Rate"), "Descending"))
