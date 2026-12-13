@@ -20,7 +20,7 @@ cp .env.example .env && uv sync && make all
 \texttt{ingest} & Copy the nine CSV files to the landing folder and upload them to the data lake & seconds \\
 \texttt{load-raw} & Load new lake files into the \texttt{raw} schema as one batch & about 10 s \\
 \texttt{db-init} & Create the \texttt{meta} and \texttt{ml} tables if they are missing & seconds \\
-\texttt{seed}, \texttt{build} & Build staging, warehouse and serving views with dbt and run all tests & about 11 s \\
+\texttt{seed}, \texttt{build} & Build staging, warehouse and serving views with dbt and run all tests & about 20 s \\
 \texttt{ml} & Run the models of the three problems and write the recommendations & about 3 min \\
 \texttt{meta}, \texttt{docs} & Publish test results and the data dictionary; generate dbt documentation & seconds \\
 \bottomrule

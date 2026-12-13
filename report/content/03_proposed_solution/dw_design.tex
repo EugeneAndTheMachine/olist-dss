@@ -1,7 +1,7 @@
 \subsection{Data Warehouse Design}
 \label{sub:dw_design}
 
-The warehouse follows Kimball's four-step process: choose the business processes, declare the grain of each, select the dimensions, and identify the measures \cite{kimball_toolkit}. It contains seven fact tables and seven dimensions. A payment fact was considered and left out, because none of the three decisions depends on how orders are paid. Table~\ref{tab:bus} shows which dimensions each fact uses (the bus matrix), Table~\ref{tab:facts} gives the type, grain and main measures of every fact, and Figure~\ref{fig:erd} shows the star around the central transaction fact. The complete column lists are in \ref{app:dictionary}.
+The warehouse follows Kimball's four-step process: choose the business processes, declare the grain of each, select the dimensions, and identify the measures \cite{kimball_toolkit}. It contains seven fact tables and seven dimensions. A payment fact was considered and left out, because none of the three decisions depends on how orders are paid. Table~\ref{tab:bus} shows which dimensions each fact uses (the bus matrix), Table~\ref{tab:facts} gives the type, grain and main measures of every fact, and Figure~\ref{fig:erd} shows the star around the central transaction fact. Row counts of all tables are in \ref{app:dictionary}.
 
 \providecommand{\dotdag}{\makebox[0pt][c]{$\bullet$}\makebox[0pt][l]{\hspace{0.45em}\scriptsize$\dagger$}}
 \begin{table}[H]
@@ -22,7 +22,7 @@ Regional market            & \texttt{fact\_geo\_month}                & $\bullet
 Category demand            & \texttt{fact\_category\_month}           & $\bullet$ &           & \dotdag   &           & \dotdag   &           & P3 \\
 \bottomrule
 \end{tabularx}
-\caption{Enterprise bus matrix: rows are business processes, columns are conformed dimensions, and a dot means that the process uses the dimension. The first three rows are event-level processes; the last four are snapshots at month grain, one of them factless. Columns: Date = \texttt{dim\_date}, Cust. = \texttt{dim\_customer}, Prod. = \texttt{dim\_product} (with \texttt{dim\_category}), Seller = \texttt{dim\_seller}, Geo. = \texttt{dim\_geography}, Status = \texttt{dim\_order\_status}. Used by: P1 = Logistics Manager, P2 = Expansion Manager, P3 = Category Manager. $^{\dagger}$Used at a rolled-up level (category and state), a conformed subset of the full dimension. Order-level facts use the primary seller of the order.}
+\caption[Enterprise bus matrix.]{Enterprise bus matrix: rows are business processes, columns are conformed dimensions, and a dot means that the process uses the dimension. The first three rows are event-level processes; the last four are snapshots at month grain, one of them factless. Columns: Date = \texttt{dim\_date}, Cust. = \texttt{dim\_customer}, Prod. = \texttt{dim\_product} (with \texttt{dim\_category}), Seller = \texttt{dim\_seller}, Geo. = \texttt{dim\_geography}, Status = \texttt{dim\_order\_status}. Used by: P1 = Logistics Manager, P2 = Expansion Manager, P3 = Category Manager. $^{\dagger}$Used at a rolled-up level (category and state), a conformed subset of the full dimension. Order-level facts use the primary seller of the order.}
 \label{tab:bus}
 \end{table}
 
@@ -69,7 +69,7 @@ Category demand            & \texttt{fact\_category\_month}           & $\bullet
 \NaviEdFigure{image/ch03/erd_star_schema.png}{Star schema around \texttt{fact\_order\_item}, showing the role-playing date and geography dimensions and the snowflaked category.}{fig:erd}
 
 \paragraph{Dimension highlights.}
-Each dimension is described only by its design decision; columns are listed in the appendix.
+Each dimension is described only by its design decision; column descriptions are published in the dbt documentation.
 \begin{itemize}[leftmargin=*,itemsep=1pt]
   \item \texttt{dim\_date} is a calendar spine from 2016-01-01 to 2019-12-31 with weekend and Black Friday week flags. It plays up to five roles in the fulfilment fact. Its key is \texttt{YYYYMMDD}, and the unknown key $-1$ means that the event has not happened yet (for example, an order not yet delivered).
   \item \texttt{dim\_geography} is the union of the zip prefixes in the geolocation, customer and seller tables. It has the hierarchy zip prefix $\rightarrow$ three-digit prefix $\rightarrow$ two-digit prefix $\rightarrow$ state $\rightarrow$ region, and a $0.5^{\circ}$ grid cell identifier used for hub placement. It plays two roles, customer and seller, so one fact can compare the two ends of a delivery.

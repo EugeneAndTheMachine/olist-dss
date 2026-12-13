@@ -3,25 +3,9 @@
 % Member names use Vietnamese letters: the T5 encoding is required (same trick as style/member.tex).
 \begingroup
 \fontencoding{T5}\selectfont
-% ------------------------------------------------------------------
-% Owner: Cả nhóm (nhóm trưởng tổng hợp)
-% Mục đích: BẮT BUỘC theo đề: báo cáo hoạt động nhóm và đóng góp từng thành viên.
-% Lấy nội dung từ:
-%   - teamwork/meeting_notes/
-%   - GitHub Issues [C-*], PR, commit history
-%   - docs/PROJECT_PLAN.md
-% Cần có:
-%   [ ] Mục tiêu nhóm, thoả thuận nhóm (đề bài 3.1)
-%   [ ] Vai trò từng người
-%   [ ] Nhật ký họp
-%   [ ] Ma trận đóng góp + tỷ lệ
-%   [ ] Phân công thuyết trình/video (đóng góp đều)
-%   [ ] Khó khăn và cách giải quyết
-% (Xoá khối comment này khi viết xong.)
-% ------------------------------------------------------------------
 
 \subsection{Group Objectives and Agreement}
-The group's objective was to build one warehouse that answers three decision problems, with each member owning one problem from data to dashboard. We agreed on four working rules:
+The group's objective was to build one warehouse that answers three decision problems, with one member leading the shared platform and each of the other three members owning one problem from data to dashboard. We agreed on four working rules:
 \begin{itemize}
   \item \emph{One owner per shared part.} Shared tables (staging, dimensions, common facts) were listed as GitHub issues; the first member to assign the issue became its owner, and others reused the result instead of building their own version.
   \item \emph{Contract first.} The owner posted the grain and columns of a table in the issue before coding, so that others could start in parallel.
@@ -34,54 +18,75 @@ The group's objective was to build one warehouse that answers three decision pro
 \centering
 \fontencoding{T5}\selectfont
 \renewcommand{\arraystretch}{1.2}
+\small
 \begin{tabularx}{\textwidth}{l l X}
 \toprule
-\textbf{Member} & \textbf{Problem} & \textbf{Main role} \\
+\textbf{Member} & \textbf{Area} & \textbf{Main role} \\
 \midrule
-Nguyễn Trường An & \TODO{role} & \TODO{role} \\
-Trần Đức Minh Hiếu & P2 Regional & Regional market, ML-2x, dashboard page P2 \\
-Vũ Xuân Vinh & P3 Category & Category analytics, ML-3x, dashboard page P3 \\
-Nguyễn Đình Ngọc Cẩn & P1 Logistics & Logistics analytics, ML-1x, dashboard page P1 \\
+Nguyễn Trường An & Leader, shared platform & Chose the dataset; set up the repository, Docker environment, data lake and raw layer; first staging, dimension and fact models; Airflow pipeline; data profiling; report template and Chapters 1--3 \\
+Trần Đức Minh Hiếu & P2 Regional market & Shared customer, seller and geography models; seller history (SCD Type~2) and incremental reload; P2 fact, KPIs and models ML-2a/2b/2c; Power BI report; Chapters 4--6 \\
+Vũ Xuân Vinh & P3 Category & Shared order-item, product, category and review models; recommendations table; P3 fact, KPIs and models ML-3a/3b; P3 report sections \\
+Nguyễn Đình Ngọc Cẩn & P1 Logistics & Fulfilment fact and logistics views; P1 KPIs and models ML-1a/1b/1c; P1 report sections \\
 \bottomrule
 \end{tabularx}
-\caption{Roles (planned split from the project plan; update with actual assignments).}
+\caption{Roles of the members.}
 \label{tab:roles}
 \end{table}
 
 \subsection{Meeting Log}
-Main milestones from the repository history:
-\begin{itemize}
-  \item 30 October -- 3 November 2026: platform (ingestion, data lake, raw layer, Airflow) and data profiling.
-  \item 6 -- 7 November: business logic reset, refactoring plan for three problems and work split.
-  \item 8 -- 15 November: shared staging, dimensions and facts; P1 models; P2 regional fact; P3 category fact and models.
-  \item 1 -- 9 December: report chapters 1--3; integration of P3; P2 models; seller history (SCD Type~2); incremental reload; seller facts; report chapters 5--6.
-\end{itemize}
-\TODO{Meeting dates and decisions, linked issues}
+\begin{table}[H]
+\centering
+\fontencoding{T5}\selectfont
+\renewcommand{\arraystretch}{1.2}
+\small
+\begin{tabularx}{\textwidth}{l X}
+\toprule
+\textbf{Date} & \textbf{Main decisions} \\
+\midrule
+30 Oct 2026 & Kick-off: Olist dataset chosen; An sets up the repository and the shared platform \\
+3 Nov 2026 & Profiling results reviewed; first warehouse and serving layer accepted as the base \\
+7 Nov 2026 & Business rules reset: three problems, one decision maker each; work split and claim rules for shared parts \\
+9 Nov 2026 & Shared staging and dimensions assigned; rules for seller history, regions and population agreed \\
+15 Nov 2026 & Facts of the three problems merged; in-class presentation prepared \\
+1 Dec 2026 & Report template agreed; chapters assigned \\
+9 Dec 2026 & Rules simplified (seller tier, opportunity score); remaining work and Power BI plan agreed \\
+13 Dec 2026 & Power BI report reduced to three pages; final report reviewed \\
+\bottomrule
+\end{tabularx}
+\caption{Main meetings and decisions.}
+\label{tab:meetings}
+\end{table}
 
 \subsection{Contribution Matrix}
 \begin{table}[H]
 \centering
 \fontencoding{T5}\selectfont
-\renewcommand{\arraystretch}{1.3}
+\renewcommand{\arraystretch}{1.2}
+\small
 \begin{tabularx}{\textwidth}{X c c c c}
 \toprule
 \textbf{Work item} & \textbf{An} & \textbf{Hiếu} & \textbf{Vinh} & \textbf{Cẩn} \\
 \midrule
-Shared staging, dimensions, facts & & & & \\
-Problem-specific KPIs, views, ML & & & & \\
-Power BI & & & & \\
-Report (chapters) & & & & \\
-Slides (in-class, final) & & & & \\
-Demo video & & & & \\
-Live presentation & & & & \\
+Dataset, repository, Docker, data lake, raw layer & $\bullet$ & & & \\
+Pipeline (Airflow, \texttt{make all}), data quality, metadata & $\bullet$ & $\circ$ & & \\
+Shared staging, dimensions and facts & $\circ$ & $\bullet$ & $\bullet$ & $\circ$ \\
+Problem KPIs, views and models & & P2 & P3 & P1 \\
+Power BI report & & $\bullet$ & $\circ$ & $\circ$ \\
+Report & Ch.~1--3 & Ch.~4--6 & P3 parts & P1 parts \\
+Slides, demo video and presentation & $\bullet$ & $\bullet$ & $\bullet$ & $\bullet$ \\
 \midrule
-\textbf{Total contribution (\%)} & & & & \\
+\textbf{Total contribution} & \textbf{25\%} & \textbf{25\%} & \textbf{25\%} & \textbf{25\%} \\
 \bottomrule
 \end{tabularx}
-\caption{Contribution of each member (fill in at the end; cross-check with the GitHub history).}
+\caption{Contribution of each member ($\bullet$ main responsibility, $\circ$ supporting role).}
 \label{tab:contribution}
 \end{table}
 
 \subsection{Difficulties and Lessons}
-\TODO{Teamwork difficulties and how they were solved}
+\begin{itemize}
+  \item \emph{Three problems, shared tables.} The three problems need the same orders, customers and products. At first members built similar tables separately. The claim rule (one owner per shared part) and the contracts in the issues removed the duplicated work.
+  \item \emph{Changing business rules.} After the first version, the rules for the three problems were reset and later simplified. Writing every rule once in the rule book, with its owner, kept code, dashboard and report consistent.
+  \item \emph{Power BI on macOS.} Power BI Desktop runs only on Windows, and most members use Macs. We used a Windows virtual machine and generated the report as code, with an offline copy that reads CSV files.
+  \item \emph{Lesson.} Agreeing on the grain, the definitions and the owner before coding saved more time than any tool.
+\end{itemize}
 \endgroup
