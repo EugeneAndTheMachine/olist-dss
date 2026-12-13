@@ -16,25 +16,9 @@ The decision maker is the \textbf{Logistics Manager}. The manager makes two deci
 The system should let the Logistics Manager achieve the following goals. Each goal is checked in Chapter~\ref{sec:05_evaluation}.
 
 \begin{description}
-  \item[G1.1] Measure the late rate, the late volume and the late density (late orders per $0.5^{\circ}\times0.5^{\circ}$ grid cell per month) for each state, postal-code region and grid cell, using one agreed definition of ``late''. Rank areas by late rate only when they have at least 20 delivered orders.
-  \item[G1.2] Decompose delivery time into approval, dispatch and transit, and show whether late deliveries in an area are mainly caused by sellers (dispatch late rate) or by carriers (transit share of delivery time).
+  \item[G1.1] Measure the late rate and the number of late orders by state and by month, with one agreed definition of ``late''. Rank states by late rate only when they have at least 20 delivered orders.
+  \item[G1.2] Show whether delivery time is spent mainly with the seller (dispatch) or with the carrier (transit share of delivery time).
   \item[G1.3] Quantify the cost of lateness as the gap between the average review score of on-time and late orders.
   \item[G1.4] Estimate how much the seller--customer distance and other order attributes explain late delivery, using a late-risk model that is compared with a baseline.
-  \item[G1.5] Compare hub scenarios for 1 to 8 hubs by average and 90th-percentile distance to customers, the share of demand within 300 km and an indicative predicted late rate, and rank areas for additional couriers by expected late orders under an adjustable courier productivity.
+  \item[G1.5] Compare hub scenarios for 1 to 8 hubs by distance to customers, the share of demand within 300~km and an indicative predicted late rate, and rank states for additional couriers by expected late orders.
 \end{description}
-
-\subsubsection{Decision Questions}
-
-\textit{Dashboard (intelligence).}
-\begin{itemize}
-  \item Which areas have the highest late rate and the largest number of late orders, and are these the same areas?
-  \item Is lateness in an area created at the seller (dispatch) or at the carrier (transit)?
-  \item How much lower is customer satisfaction when an order is late?
-\end{itemize}
-
-\textit{Models (design and choice).}
-\begin{itemize}
-  \item How much of the lateness is explained by distance, so that a closer hub would help?
-  \item If the company opens $k$ hubs, where should they be, and how do distance and the predicted late rate change with $k$?
-  \item In which areas should extra couriers be added first, given forecast demand and the current late rate?
-\end{itemize}

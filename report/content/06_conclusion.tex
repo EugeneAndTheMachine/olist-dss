@@ -4,26 +4,24 @@
 \subsection{Fulfillment of Project Requirements}
 \label{sub:fulfillment}
 
-Table~\ref{tab:requirements} maps each requirement of the assignment to the part of the project that meets it.
+Table~\ref{tab:requirements} checks the project against the project description of the course.
 
 \begin{table}[H]
 \centering
 \renewcommand{\arraystretch}{1.2}
 \small
-\begin{tabularx}{\textwidth}{l X l}
+\begin{tabularx}{\textwidth}{X X l}
 \toprule
 \textbf{Requirement} & \textbf{What we delivered} & \textbf{Where} \\
 \midrule
-Business problems & Three problems, each with a context, a decision maker and expected goals & Chapter~\ref{sec:02_business_problem} \\
-Data warehouse & Data lake, layered warehouse in PostgreSQL, star schema with seven facts and seven dimensions & Section~\ref{sub:dw_design} \\
-Data pipeline & Python ingestion, dbt transformations, Airflow orchestration, incremental reload & Section~\ref{sub:architecture} \\
-Analytics and models & Eight models, each compared with a baseline, and a shared table of recommendations & Sections~\ref{sub:analytics_ml}, \ref{sub:eval_models} \\
-Application & Power BI dashboards for the three managers & Chapter~\ref{sec:04_application} \\
-Evaluation & Tests, reconciliations, model results and goal review & Chapter~\ref{sec:05_evaluation} \\
-Teamwork & Roles, contributions and process & \ref{app:teamwork} \\
+Business problem with context, decision makers and expected goals & Three problems, one per manager, each with the three aspects and numbered goals & Chapter~\ref{sec:02_business_problem} \\
+Solution using a data warehouse or lake and data analytics & Data lake, layered PostgreSQL warehouse with a star schema, eight analytical models & Chapter~\ref{sec:03_proposed_solution} \\
+Application that runs, fits the problem and is interactive for the decision makers & Power BI report with one page per manager, filters on dimensions and what-if controls & Chapter~\ref{sec:04_application}, Section~\ref{sub:eval_app} \\
+Evaluation of the solution & Tests and reconciliations, models against baselines, goals and application checks & Chapter~\ref{sec:05_evaluation} \\
+Teamwork activities and contribution of each member & Roles, meetings and contribution matrix & \ref{app:teamwork} \\
 \bottomrule
 \end{tabularx}
-\caption{Assignment requirements and deliverables.}
+\caption{Requirements of the project description and where they are met.}
 \label{tab:requirements}
 \end{table}
 

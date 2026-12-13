@@ -128,7 +128,7 @@ Người dùng: trưởng bộ phận logistics.
 | Vị trí | Visual | Trường |
 | --- | --- | --- |
 | Slicer | Year · Customer region · Number of hubs (mặc định 5) | `v_dim_date[Year]`, `v_dim_state[region_name]`, `v_hub_scenario[Hub Count (k)]` |
-| Card | Orders · Late Rate · Score Late Orders · Hub Demand Within 300km | card hub lọc sẵn `Weight Basis = delivered_orders`, `Method = p_median_milp` |
+| Card | Orders · Late Rate · Transit Share · Score Late Orders · Hub Demand Within 300km | card hub lọc sẵn `Weight Basis = delivered_orders`, `Method = p_median_milp` |
 | Giữa trái | Bar: Late Rate theo bang | `v_dim_state[state_name]` |
 | Giữa | Line: Late Rate theo tháng | `v_dim_date[Year Month]` |
 | Giữa phải | Scatter làm bản đồ hub: x = kinh độ, y = vĩ độ, bong bóng = số đơn được phân | [Hub Lng], [Hub Lat], [Hub Assigned Orders]; cùng filter kịch bản như card |
@@ -146,7 +146,7 @@ Người dùng: trưởng bộ phận phát triển thị trường. Đây là t
 | --- | --- | --- |
 | Slicer | Customer region · Market segment | `v_dim_state[region_name]`, `v_area_segment[segment]` (thuộc tính của bang, nối 1–1 với `v_dim_state`) |
 | Slider (4) | Weight: Growth · Size · Supply Gap · On-time | bảng what-if, mặc định 0,30 / 0,30 / 0,25 / 0,15; bỏ chọn = mặc định |
-| Lớn trái | Bảng xếp hạng | `v_dim_state[state_code]`, `segment`, [Opportunity Rank (What-if)], [Opportunity Score (What-if)], `recommended_action`; filter `low_volume_flag = 0` |
+| Lớn trái | Bảng xếp hạng | `v_dim_state[state_code]`, `segment`, [Market GMV], [Opportunity Rank (What-if)], [Opportunity Score (What-if)], `recommended_action`; filter `low_volume_flag = 0` |
 | Phải trên | Line: GMV thực tế và dự báo 3 tháng; bấm một bang trong bảng để xem riêng bang đó | [Area Actual], [Area Forecast], [Area Forecast Low], [Area Forecast High]; filter `geo_level = state`, `metric = gmv` |
 | Phải dưới | Bar: 10 thị trường lớn nhất (theo Market GMV), tỷ lệ GMV mua từ seller bang khác | [Supply Gap Share] theo `v_dim_state[state_code]`, Top N = 10 theo [Market GMV] |
 

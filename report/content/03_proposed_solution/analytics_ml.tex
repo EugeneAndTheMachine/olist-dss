@@ -13,7 +13,7 @@ Each of the three managers receives one or more analytical models on top of the 
 \midrule
 ML-1a & Late-delivery risk & LightGBM classifier; label \texttt{is\_late} known only after delivery & Logistic regression & ROC-AUC, PR-AUC, recall at top 10\% \\
 ML-1b & Hub placement & Weighted k-means, then $p$-median integer program (PuLP), $k=1,\dots,8$ & k-means & Mean and 90th-percentile distance, demand within 300~km, predicted late rate \\
-ML-1c & Courier plan & Forecast of delivered orders per state $\times$ deliveries per courier per day (what-if) & none & Ranking by expected late orders \\
+ML-1c & Courier plan & Forecast of delivered orders per state $\times$ current late rate & Forecast baselines & Ranking by expected late orders \\
 ML-2a & Area forecast & ETS or a baseline, whichever is more accurate; per state and region & Naive, seasonal naive, moving average & sMAPE on 3 test months \\
 ML-2b & Area segments & K-means ($k$ by silhouette) with rule-based labels & none & Silhouette \\
 ML-2c & Opportunity score & Weighted sum of normalised indicators; weights are what-if parameters & none & Sensitivity of the ranking to weights \\
@@ -26,7 +26,7 @@ ML-3b & Portfolio classes & Growth--share with Pareto 80\% and a dead band; qual
 \end{table}
 
 \paragraph{Common protocol.}
-All models read from the \texttt{dw} and \texttt{bi} schemas. Data are split by time: training uses purchases from 2017-01 to 2018-05 and testing uses 2018-06 to 2018-08. Features use only information available before the purchase date, which prevents leakage; for example, the historical late rate of a seller is computed from earlier orders only, and the seller tier is the one valid on the purchase date. Every run writes append-only results with a \texttt{model\_run\_id} and a model version and is registered in \texttt{meta.model\_registry}. Because each monthly series has only about 20 points, simple models are the honest choice: complex forecasters would overfit, and a result that does not beat the seasonal-naive baseline is reported as such.
+All models read from the \texttt{dw} and \texttt{bi} schemas. Data are split by time: training uses purchases from 2017-01 to 2018-05 and testing uses 2018-06 to 2018-08. Features use only information available before the purchase date, which prevents leakage; for example, the historical late rate of a seller is computed from earlier orders only. Every run writes append-only results with a \texttt{model\_run\_id} and a model version and is registered in \texttt{meta.model\_registry}. Because each monthly series has only about 20 points, simple models are the honest choice: complex forecasters would overfit, and a result that does not beat the seasonal-naive baseline is reported as such.
 
 \subsubsection{Problem 1: Logistics Manager}
 \paragraph{ML-1a: late-delivery risk.}
@@ -50,7 +50,7 @@ where $w_i$ is the weight of demand point $i$, $d_{ij}$ the distance between dem
 Two assumptions are stated explicitly on the dashboard. First, goods are assumed to be pre-positioned at the hub, so the last-mile distance replaces the seller--customer distance. Second, the model minimises the weighted distance under these assumptions; it does not claim an optimal network, because costs, capacities and real road distances are not in the data.
 
 \paragraph{ML-1c: courier plan.}
-The number of delivered orders per state is forecast for the next three months with the method of ML-2a. Required couriers are the forecast daily deliveries divided by the number of deliveries a courier completes per day. The dataset has no courier data, so this productivity is a what-if parameter set by the manager. Areas are ranked by expected late orders, the forecast volume times the current late rate, and the share of delivery time spent in transit indicates whether extra couriers or seller action is the better remedy.
+The number of delivered orders per state is forecast for the next three months with the method of ML-2a. The expected late orders are the forecast volume times the current late rate, and states are ranked by expected late orders weighted by the share of delivery time spent in transit. The transit share also chooses the action: when most of the time is spent in transit, couriers and last-mile capacity are added; otherwise seller dispatch is fixed first. The dataset has no courier records, so the plan sets priorities, not a number of couriers.
 
 \subsubsection{Problem 2: Expansion Manager}
 \paragraph{ML-2a and ML-2b: forecast and segments.}

@@ -51,6 +51,20 @@
                       "Entity": "_Measures"
                     }
                   },
+                  "Property": "Market GMV"
+                }
+              },
+              "queryRef": "_Measures.Market GMV",
+              "nativeQueryRef": "Market GMV"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
                   "Property": "Opportunity Rank (What-if)"
                 }
               },

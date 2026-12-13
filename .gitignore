@@ -40,3 +40,5 @@ commit.txt
 Thumbs.db
 
 CLAUDE.md
+# Report build output
+report/build/

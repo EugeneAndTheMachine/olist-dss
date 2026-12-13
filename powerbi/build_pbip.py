@@ -534,9 +534,9 @@ def pages() -> list[Page]:
     p.slicer(year, 620, 10, title="Year", sync=True)
     p.slicer(region, 840, 10, title="Customer region", sync=True)
     p.slicer(C("v_hub_scenario", "Hub Count (k)"), 1060, 10, title="Number of hubs", default=5, single=True)
-    for i, m in enumerate(["Orders", "Late Rate", "Score Late Orders"]):
-        p.chart("card", {"Values": [M(m)]}, 20 + i * 310, 70, 300, 90)
-    p.chart("card", {"Values": [M("Hub Demand Within 300km")]}, 950, 70, 310, 90, filters=hub)
+    for i, m in enumerate(["Orders", "Late Rate", "Transit Share", "Score Late Orders"]):
+        p.chart("card", {"Values": [M(m)]}, 20 + i * 250, 70, 240, 90)
+    p.chart("card", {"Values": [M("Hub Demand Within 300km")]}, 1020, 70, 240, 90, filters=hub)
     p.chart("clusteredBarChart", {"Category": [C("v_dim_state", "state_name")], "Y": [M("Late Rate")]},
             20, 170, 400, 300, title="Late rate by state", sort=(M("Late Rate"), "Descending"))
     p.chart("lineChart", {"Category": [ym], "Y": [M("Late Rate")]}, 440, 170, 400, 300, title="Late rate by month")
@@ -562,7 +562,7 @@ def pages() -> list[Page]:
     p.slicer(region, 840, 10, title="Customer region", sync=True)
     p.slicer(C("v_area_segment", "segment"), 1060, 10, title="Market segment")
     p.text("Move the weights to re-rank. Click a state to see its forecast.", 800, 80, 460, 40)
-    p.chart("tableEx", {"Values": [state, C("v_area_opportunity", "segment"), M("Opportunity Rank (What-if)"),
+    p.chart("tableEx", {"Values": [state, C("v_area_opportunity", "segment"), M("Market GMV"), M("Opportunity Rank (What-if)"),
                                    M("Opportunity Score (What-if)"), C("v_area_opportunity", "recommended_action")]},
             20, 140, 760, 570, title="Expansion ranking",
             sort=(M("Opportunity Score (What-if)"), "Descending"),

@@ -2,10 +2,10 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
   "name": "p1_delivery_v07",
   "position": {
-    "x": 640,
+    "x": 520,
     "y": 70,
     "z": 7000,
-    "width": 300,
+    "width": 240,
     "height": 90,
     "tabOrder": 7000
   },
@@ -23,11 +23,11 @@
                       "Entity": "_Measures"
                     }
                   },
-                  "Property": "Score Late Orders"
+                  "Property": "Transit Share"
                 }
               },
-              "queryRef": "_Measures.Score Late Orders",
-              "nativeQueryRef": "Score Late Orders"
+              "queryRef": "_Measures.Transit Share",
+              "nativeQueryRef": "Transit Share"
             }
           ]
         }
