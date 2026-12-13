@@ -1,20 +1,10 @@
-\subsection{Dashboard P1: Logistics}
+\subsection{Page P1: Delivery}
 \label{sub:dash_p1}
-% ------------------------------------------------------------------
-% Owner: Cẩn
-% Mục đích: Trang P1: số liệu phân tích + cách decision maker dùng (thay mục 'Data Analytical Report' của template).
-% Lấy nội dung từ:
-%   - powerbi/work/p1.pbip
-%   - docs/kpi_dictionary.md mục P1
-%   - ml/p1_*/
-% Cần có:
-%   [ ] Ảnh chụp từng trang
-%   [ ] Visual → KPI → câu hỏi quyết định nó trả lời
-%   [ ] Phát hiện chính từ dữ liệu (analytical findings)
-%   [ ] Một kịch bản sử dụng từ đầu đến khuyến nghị
-% (Xoá khối comment này khi viết xong.)
-% ------------------------------------------------------------------
 
-\TODO{P1 dashboard walkthrough and findings}
+The page serves the Logistics Manager (Figure~\ref{fig:p1_main}). The cards show the number of orders, the late rate and the average review score of late orders; the fourth card shows the share of demand within 300~km of a hub for the chosen number of hubs. Below them, two charts show where and when orders are late, and a scatter chart shows the proposed hubs. The bottom tables give the courier plan for September 2018 and the recommendations for logistics.
 
-\NaviEdFigure{image/ch04/p1_page_main.png}{P1 dashboard: main page.}{fig:p1_main}
+\NaviEdFigure{image/ch04/p1_page_main.png}{Page P1 Delivery with five hubs selected.}{fig:p1_main}
+
+\paragraph{What the page shows.} In the analysis window 6.8\% of delivered orders were late, and late orders received an average review of 2.3 against 4.3 for orders delivered on time. The late rate rose from 5.6\% in 2017 to 7.7\% in 2018, with peaks in March 2018 (19\%), February 2018 and November 2017. Among states with at least 1{,}000 delivered orders, Ceará, Bahia and Rio de Janeiro have the highest late rate (12--14\%).
+
+\paragraph{Using the page.} The manager first selects a year or a region to find where lateness is a problem, then moves the \emph{number of hubs} slicer. The card shows how much demand gets closer: 41\% of demand is within 300~km with one hub and 73\% with five, after which each extra hub adds little. With five hubs the model places them in São Paulo, Rio de Janeiro, Rio Grande do Sul, Sergipe and Goiás. The text under the map repeats the two assumptions of the model (Section~\ref{sub:analytics_ml}). The courier table then ranks states for September 2018: São Paulo comes first because of its volume, with the advice to fix seller dispatch and carrier handover, followed by Rio de Janeiro, Minas Gerais, Bahia and Rio Grande do Sul, where couriers and last-mile capacity should be added.

@@ -1,7 +1,7 @@
 \subsection{Data Warehouse Design}
 \label{sub:dw_design}
 
-The warehouse follows Kimball's four-step process: choose the business processes, declare the grain of each, select the dimensions, and identify the measures \cite{kimball_toolkit}. It contains seven fact tables and seven dimensions. A payment fact was considered and left out, because none of the three decisions depends on how orders are paid. Table~\ref{tab:bus} shows which dimensions each fact uses (the bus matrix), Table~\ref{tab:facts} gives the type, grain and main measures of every fact, and Figure~\ref{fig:erd} shows the star around the central transaction fact. The complete column lists are in Appendix~\ref{app:dictionary}.
+The warehouse follows Kimball's four-step process: choose the business processes, declare the grain of each, select the dimensions, and identify the measures \cite{kimball_toolkit}. It contains seven fact tables and seven dimensions. A payment fact was considered and left out, because none of the three decisions depends on how orders are paid. Table~\ref{tab:bus} shows which dimensions each fact uses (the bus matrix), Table~\ref{tab:facts} gives the type, grain and main measures of every fact, and Figure~\ref{fig:erd} shows the star around the central transaction fact. The complete column lists are in \ref{app:dictionary}.
 
 \providecommand{\dotdag}{\makebox[0pt][c]{$\bullet$}\makebox[0pt][l]{\hspace{0.45em}\scriptsize$\dagger$}}
 \begin{table}[H]

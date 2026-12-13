@@ -132,6 +132,7 @@ Người dùng: trưởng bộ phận logistics.
 | Giữa trái | Bar: Late Rate theo bang | `v_dim_state[state_name]` |
 | Giữa | Line: Late Rate theo tháng | `v_dim_date[Year Month]` |
 | Giữa phải | Scatter làm bản đồ hub: x = kinh độ, y = vĩ độ, bong bóng = số đơn được phân | [Hub Lng], [Hub Lat], [Hub Assigned Orders]; cùng filter kịch bản như card |
+| Dưới bản đồ | Dòng ghi giả định: hàng đặt sẵn ở hub; model chỉ tối thiểu khoảng cách, không tính chi phí | textbox |
 | Dưới trái | Bảng courier tháng 09/2018 | `Priority Rank`, `State Code`, `Forecast Late Orders`, `Recommended Focus` |
 | Dưới phải | Bảng đề xuất | `v_recommendations` (decision_maker = logistics) |
 
@@ -147,7 +148,7 @@ Người dùng: trưởng bộ phận phát triển thị trường. Đây là t
 | Slider (4) | Weight: Growth · Size · Supply Gap · On-time | bảng what-if, mặc định 0,30 / 0,30 / 0,25 / 0,15; bỏ chọn = mặc định |
 | Lớn trái | Bảng xếp hạng | `v_dim_state[state_code]`, `segment`, [Opportunity Rank (What-if)], [Opportunity Score (What-if)], `recommended_action`; filter `low_volume_flag = 0` |
 | Phải trên | Line: GMV thực tế và dự báo 3 tháng; bấm một bang trong bảng để xem riêng bang đó | [Area Actual], [Area Forecast], [Area Forecast Low], [Area Forecast High]; filter `geo_level = state`, `metric = gmv` |
-| Phải dưới | Bar: tỷ lệ GMV mua từ seller bang khác (top 10) | [Supply Gap Share] theo `v_dim_state[state_code]` |
+| Phải dưới | Bar: 10 thị trường lớn nhất (theo Market GMV), tỷ lệ GMV mua từ seller bang khác | [Supply Gap Share] theo `v_dim_state[state_code]`, Top N = 10 theo [Market GMV] |
 
 Với trọng số mặc định, thứ tự phải giống cột `rank` của ML (PB, MG, PR, ES, DF).
 

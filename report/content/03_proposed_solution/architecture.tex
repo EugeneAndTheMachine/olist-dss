@@ -1,7 +1,7 @@
 \subsection{System Architecture}
 \label{sub:architecture}
 
-The system is a batch pipeline that turns the nine Olist CSV files into a dimensional warehouse, a set of analytical model outputs and a Power BI dashboard (Figure~\ref{fig:architecture}). Data are downloaded from Kaggle, stored unchanged in an object-storage data lake, loaded into PostgreSQL, transformed by dbt, and finally read by Power BI through a thin serving layer. Python programs train the analytical models from the warehouse and write their results back to a separate schema. Detailed per-layer diagrams are given in Chapter~\ref{sec:04_application}.
+The system is a batch pipeline that turns the nine Olist CSV files into a dimensional warehouse, a set of analytical model outputs and a Power BI dashboard (Figure~\ref{fig:architecture}). Data are downloaded from Kaggle, stored unchanged in an object-storage data lake, loaded into PostgreSQL, transformed by dbt, and finally read by Power BI through a thin serving layer. Python programs train the analytical models from the warehouse and write their results back to a separate schema.
 
 \NaviEdFigure{image/ch03/architecture_overview.png}{Simplified end-to-end architecture. Bronze, Silver and Gold refer to the medallion layers; \texttt{ml} and \texttt{meta} are side branches.}{fig:architecture}
 

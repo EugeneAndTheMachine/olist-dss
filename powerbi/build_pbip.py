@@ -542,7 +542,8 @@ def pages() -> list[Page]:
     p.chart("lineChart", {"Category": [ym], "Y": [M("Late Rate")]}, 440, 170, 400, 300, title="Late rate by month")
     p.chart("scatterChart", {"Category": [C("v_hub_location", "Geo Cell ID")], "Series": [C("v_hub_location", "State Code")],
                              "X": [M("Hub Lng")], "Y": [M("Hub Lat")], "Size": [M("Hub Assigned Orders")]},
-            860, 170, 400, 300, title="Proposed hubs (longitude, latitude)", filters=hub)
+            860, 170, 400, 266, title="Proposed hubs (longitude, latitude)", filters=hub)
+    p.text("Assumes stock is held at the hubs; the model minimises distance only, not cost.", 860, 440, 400, 30, size="9pt")
     p.chart("tableEx", {"Values": [C("v_courier_plan", "Priority Rank"), C("v_courier_plan", "State Code"),
                                    C("v_courier_plan", "Forecast Late Orders"), C("v_courier_plan", "Recommended Focus")]},
             20, 480, 620, 230, title="Where to add couriers, September 2018",
@@ -572,9 +573,9 @@ def pages() -> list[Page]:
             filters=[filt_in("v_area_forecast", "metric", ["gmv"], "f_metric"),
                      filt_in("v_area_forecast", "geo_level", ["state"], "f_level")])
     p.chart("clusteredBarChart", {"Category": [state], "Y": [M("Supply Gap Share")]},
-            800, 430, 460, 280, title="Share of GMV bought from other states (top 10)",
-            sort=(M("Supply Gap Share"), "Descending"),
-            filters=[filt_top("v_dim_state", "state_code", "Supply Gap Share", 10, "f_top10")])
+            800, 430, 460, 280, title="10 largest markets: share of GMV bought from other states",
+            sort=(M("Supply Gap Share"), "Ascending"),
+            filters=[filt_top("v_dim_state", "state_code", "Market GMV", 10, "f_top10")])
     out.append(p)
 
     # P3: ngành nào đẩy, ngành nào sửa.

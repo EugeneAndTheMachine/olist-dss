@@ -63,7 +63,7 @@
                 "Property": "Supply Gap Share"
               }
             },
-            "direction": "Descending"
+            "direction": "Ascending"
           }
         ],
         "isDefaultSort": false
@@ -83,7 +83,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Share of GMV bought from other states (top 10)'"
+                  "Value": "'10 largest markets: share of GMV bought from other states'"
                 }
               }
             }
@@ -151,7 +151,7 @@
                                 "Source": "m"
                               }
                             },
-                            "Property": "Supply Gap Share"
+                            "Property": "Market GMV"
                           }
                         }
                       }

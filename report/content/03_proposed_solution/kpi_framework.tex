@@ -1,7 +1,7 @@
 \subsection{KPI Framework}
 \label{sub:kpi}
 
-A single dictionary defines every indicator once, so that the dashboard, the models and this report use the same numbers. Each entry gives the business definition, the formula as numerator and denominator, the source fact, the filter and the DAX measure; the full dictionary with the problem-specific KPIs is in Appendix~\ref{app:kpi}. The following principles apply to all KPIs.
+A single dictionary defines every indicator once, so that the dashboard, the models and this report use the same numbers. Each entry gives the business definition, the formula as numerator and denominator, the source fact, the filter and the DAX measure; the full dictionary with the problem-specific KPIs is in \ref{app:kpi}. The following principles apply to all KPIs.
 \begin{itemize}[leftmargin=*,itemsep=1pt]
   \item \emph{Ratios are sums over sums.} A rate is $\sum \text{numerator}/\sum \text{denominator}$ over the selected rows; averaging pre-computed rates would weight a small state as much as a large one. Facts therefore store numerators and denominators, never percentages, and the ratio is computed as a DAX measure.
   \item \emph{What counts as a sale.} An order contributes to sales KPIs only if its status has \texttt{counts\_as\_sale = 1}. GMV is the value of goods and excludes freight.
@@ -31,7 +31,7 @@ Dispatch late rate & Share of orders handed to the carrier after the shipping li
 Cancel rate & Share of orders cancelled or unavailable & cancelled orders / all orders & fulfilment \\
 \bottomrule
 \end{tabularx}
-\caption{Shared KPIs. Full dictionary with DAX measures in Appendix~\ref{app:kpi}.}
+\caption{Shared KPIs. Full dictionary with DAX measures in \ref{app:kpi}.}
 \label{tab:kpi_shared}
 \end{table}
 
