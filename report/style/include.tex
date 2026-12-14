@@ -184,6 +184,11 @@
 \titleformat{\section}[display]{\normalfont\Huge\bfseries}{\ifappendixmode\thesection\else Chapter \thesection\fi}{0.5em}{}[\vspace{0.5em}]
 \titleformat{name=\section,numberless}[block]{\normalfont\Huge\bfseries}{}{0em}{}[\vspace{0.5em}]
 
+% Tables and figures use single line spacing inside (the body text keeps 1.25).
+\usepackage{etoolbox}
+\AtBeginEnvironment{table}{\setstretch{1.0}}
+\AtBeginEnvironment{figure}{\setstretch{1.0}}
+
 % Captions: bold label, normal text.
 \DeclareCaptionFormat{boldLabel}{\textbf{#1#2}#3}
 \captionsetup{format=boldLabel}
