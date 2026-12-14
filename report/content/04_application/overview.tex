@@ -1,17 +1,29 @@
 \subsection{Application Overview}
 \label{sub:app_overview}
-% ------------------------------------------------------------------
-% Owner: Người giữ olist_dw.pbip (C-B2)
-% Mục đích: Chứng minh ứng dụng phù hợp bối cảnh và tương tác được với decision maker (tiêu chí Exemplary, 50\% điểm).
-% Lấy nội dung từ:
-%   - powerbi/README.md
-%   - docs/PROJECT_PLAN.md mục 2.6
-% Cần có:
-%   [ ] Vì sao dashboard Power BI + khuyến nghị ML phù hợp 3 decision maker
-%   [ ] Sơ đồ 8 trang: Exec Overview, P1 (2--3), P2 (4--5), P3 (6--7), Data Quality
-%   [ ] Tính tương tác: slicer, drill-down region → state → zip, tooltip, bookmark
-%   [ ] Semantic model: bảng Date, relationship, measure chung và measure có tiền tố P1/P2/P3
-% (Xoá khối comment này khi viết xong.)
-% ------------------------------------------------------------------
 
-\TODO{Application design and interactivity}
+The application is one Power BI report with three pages, one for each manager (Table~\ref{tab:pages}). Every page answers one question and is read from top to bottom: a few headline numbers, then charts that explain them, then a table of actions taken from the models. The managers do not need to know SQL or the models; they choose filters, move sliders and read the recommended actions.
+
+\begin{table}[!htbp]
+\centering
+\renewcommand{\arraystretch}{1.2}
+\small
+\begin{tabularx}{\textwidth}{l l X X}
+\toprule
+\textbf{Page} & \textbf{Manager} & \textbf{Question on the page} & \textbf{Filters and what-if controls} \\
+\midrule
+P1 Delivery & Logistics & Where are deliveries late, and where should we add hubs? & Year, customer region; number of hubs \\
+P2 Expansion & Expansion & Which states should we expand into first? & Customer region, market segment; four score weights \\
+P3 Categories & Category & Which categories should we grow, and which should we fix? & Year, customer region, category group \\
+\bottomrule
+\end{tabularx}
+\caption{Pages of the Power BI report.}
+\label{tab:pages}
+\end{table}
+
+\paragraph{Semantic model.} Power BI imports the 23 views of the \texttt{bi} schema and keeps the star schema of the warehouse: each fact view is linked to its dimensions by many-to-one relationships that filter in one direction, from the dimension to the fact. The date view is marked as the date table, and a report-level filter keeps the analysis window (January 2017 to August 2018). All 71 measures are written once in DAX, in a separate measure table with one folder per problem, and follow the KPI dictionary of Section~\ref{sub:kpi}. For this reason the dashboard shows 97{,}905 orders: the orders in the window that count as a sale.
+
+\paragraph{Filters.} All filters come from dimensions, so one filter reaches every fact linked to that dimension. There are at most three filters per page. \emph{Year} (date dimension) and \emph{customer region} (state dimension) are synchronised: a choice made on one page is kept on the others. Results of the models, such as the hub plan or the ranking of states and categories, are calculated once for the whole platform. They are not recalculated for a year or a region: the year filter does not apply to them, and the region filter at most hides the rows of other states. In this way a model result is never shown for a period or an area it was not calculated for.
+
+\paragraph{Interaction with the manager.} Besides filters, each page has one control for the design phase of the decision: the number of hubs on P1, the four weights of the opportunity score on P2, and the portfolio classes in the legend of the P3 scatter chart. Clicking a bar, a row or a point filters the other visuals of the page. The map visuals of Power BI depend on an online map service, so the hub map is drawn as a scatter chart of longitude and latitude, which works offline.
+
+\paragraph{Report as code.} The report is saved in the Power BI project format (\texttt{.pbip}): the model and the pages are text files kept in Git. A script (\texttt{make pbip}) generates them from the \texttt{bi} schema and the measure file, so a change in the warehouse or in a measure reaches the report in one step and can be reviewed in a pull request.

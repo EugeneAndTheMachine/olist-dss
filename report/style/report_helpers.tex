@@ -5,18 +5,12 @@
 \DeclareUnicodeCharacter{2264}{\ensuremath{\leq}}
 \DeclareUnicodeCharacter{2265}{\ensuremath{\geq}}
 \numberwithin{table}{section}
-\captionsetup[table]{position=bottom,labelfont=bf}
+\captionsetup[table]{position=bottom}
 \setlength{\LTleft}{\fill}
 \setlength{\LTright}{\fill}
-% Display chapter labels without changing existing heading fonts or sizes.
-\makeatletter
-\newif\ifappendixmode
-\renewcommand{\@seccntformat}[1]{%
-  \ifstrequal{#1}{section}{\ifappendixmode\thesection.\else Chapter \thesection.\fi\quad}{\csname the#1\endcsname\quad}}
-\makeatother
 % Missing images are safe: replace each frame by adding its mapped JPG file.
 \newcommand{\NaviEdFigure}[3]{%
-  \begin{figure}[H]
+  \begin{figure}[!htbp]
     \centering
     \IfFileExists{#1}{%
       \includegraphics[width=0.98\linewidth,height=0.70\textheight,keepaspectratio]{#1}%
@@ -48,6 +42,13 @@
 
 % Appendices are numbered "Appendix 1.", "Appendix 2." (the assignment asks for "Appendix 1. Teamwork report").
 \usepackage{tocloft}
+% List of figures / tables: entries read "Figure 2.1", "Table A1.3", as in the capstone template.
+\renewcommand{\cftfigpresnum}{\figurename~}
+\renewcommand{\cfttabpresnum}{\tablename~}
+\setlength{\cftfignumwidth}{5.6em}
+\setlength{\cfttabnumwidth}{5.6em}
+\setlength{\cftfigindent}{0pt}
+\setlength{\cfttabindent}{0pt}
 \newcommand{\startappendices}{%
   \clearpage
   \phantomsection

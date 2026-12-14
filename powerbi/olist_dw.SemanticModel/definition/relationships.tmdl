@@ -1,0 +1,75 @@
+relationship c65a853b-8687-5028-82cf-f5f59899c408
+	fromColumn: v_fact_fulfillment.purchase_date_key
+	toColumn: v_dim_date.date_key
+
+relationship 77e5948a-93cf-530f-94cd-46b0cd6dc987
+	fromColumn: v_fact_review.review_creation_date_key
+	toColumn: v_dim_date.date_key
+
+relationship 98355a92-d773-57e6-847d-68c38837c039
+	fromColumn: v_fact_geo_month.month_date_key
+	toColumn: v_dim_date.date_key
+
+relationship e37991db-c3b0-5b83-b8ae-b66583e4969f
+	fromColumn: v_fact_category_month.month_date_key
+	toColumn: v_dim_date.date_key
+
+relationship a681727b-7f83-54ab-9820-3c3239a80f49
+	fromColumn: v_fact_fulfillment.customer_geo_key
+	toColumn: v_dim_customer_geo.geo_key
+
+relationship 3f8760a7-69ef-506f-a1de-07c280f7698d
+	fromColumn: v_fact_geo_month.geo_key
+	toColumn: v_dim_customer_geo.geo_key
+
+relationship 0da29481-dac0-5565-acba-18668e032ab0
+	fromColumn: v_dim_customer_geo.state_code
+	toColumn: v_dim_state.state_code
+
+relationship 67a862f6-d0a0-5c77-b652-1ee00208c6c5
+	fromColumn: v_fact_category_month.customer_state_code
+	toColumn: v_dim_state.state_code
+
+relationship 2d9b579b-21a2-5db1-b0ab-e8dab5247856
+	fromCardinality: one
+	crossFilteringBehavior: bothDirections
+	fromColumn: v_area_segment.state_code
+	toColumn: v_dim_state.state_code
+
+relationship c2d44212-ee29-5946-9b23-3d55b4be6094
+	fromCardinality: one
+	crossFilteringBehavior: bothDirections
+	fromColumn: v_area_opportunity.state_code
+	toColumn: v_dim_state.state_code
+
+relationship 4c26ce59-a71b-5e9e-b3e6-5164ba13bc7d
+	fromColumn: v_area_forecast.state_code
+	toColumn: v_dim_state.state_code
+
+relationship 0f7d8433-6920-5b22-9802-1511b570ee70
+	fromColumn: v_courier_plan.'State Code'
+	toColumn: v_dim_state.state_code
+
+relationship 285c9ae0-c34a-5bcb-a367-79f9665d029e
+	fromColumn: v_fact_fulfillment.order_status_key
+	toColumn: v_dim_order_status.order_status_key
+
+relationship 43486140-e029-56c0-91f9-5d13844f4636
+	fromColumn: v_order_late_risk.'Order ID'
+	toColumn: v_fact_fulfillment.'Order ID'
+
+relationship bb14ef9b-dfcf-58af-89bd-bc4d70ce7c51
+	fromColumn: v_hub_location.'Scenario ID'
+	toColumn: v_hub_scenario.'Scenario ID'
+
+relationship a4856f32-e6f3-58b0-9128-28e746a7c3ed
+	fromColumn: v_fact_category_month.category_key
+	toColumn: v_dim_category.category_key
+
+relationship bd6f3803-96fe-5ed4-bd36-a89d3e43017e
+	fromColumn: v_category_opportunity.category_key
+	toColumn: v_dim_category.category_key
+
+relationship bcdbbac0-ec6e-5178-9af6-d89b7cb86fc3
+	fromColumn: v_category_forecast.category_key
+	toColumn: v_dim_category.category_key

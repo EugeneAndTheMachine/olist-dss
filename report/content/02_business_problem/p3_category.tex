@@ -1,11 +1,13 @@
 \subsection{Problem 3: Category Demand}
 \label{sub:p3}
 
+\noindent\textbf{The problem in one sentence.} The platform sells more than 70 categories that differ in size, growth, customer satisfaction and dependence on a few sellers, and the Category Manager must decide which categories to grow, which to fix first and which only to maintain, without reading growth separately from quality.
+
 \subsubsection{Context in the Organisation}
 
 The platform sells products in 73 categories (plus a group of products without a category), which we map to about 11 category groups. Categories differ in size, growth, customer satisfaction, delivery performance and dependence on a few sellers. Seller concentration can be high: in the last 12 months of the window, the Herfindahl--Hirschman index (HHI) of seller GMV was 0.555 for computers and 0.426 for office furniture, which means that a small number of sellers dominate these categories. A category may therefore sell well and still be risky or poorly rated.
 
-Two features of the data limit the analysis. First, orders contain 1.14 items on average, so there are too few multi-category baskets for market-basket analysis, and we do not attempt cross-selling rules. Second, the dataset has no cost data, so profit cannot be measured. We use the freight-to-price ratio and the average order value as rough proxies. About 1.4\% of items belong to products without a category; we show them on the dashboard but do not rank them.
+Two features of the data limit the analysis. First, orders contain 1.14 items on average, so there are too few multi-category baskets for market-basket analysis, and we do not attempt cross-selling rules. Second, the dataset has no cost data, so profit cannot be measured. We use the freight-to-price ratio and the average order value as rough proxies. About 1.4\% of items belong to products without a category; we keep them in the totals but do not rank them.
 
 \subsubsection{Decision Makers}
 
@@ -14,25 +16,9 @@ The decision maker is the \textbf{Category Manager}, who decides which categorie
 \subsubsection{Expected Goals}
 
 \begin{description}
-  \item[G3.1] Rank categories by GMV, orders, GMV share and growth, and show seasonality and the category-by-region matrix.
-  \item[G3.2] Show customer satisfaction (average review score and low-score rate) and late rate for every category, so that growth is never read without quality.
+  \item[G3.1] Rank categories by GMV, share and growth, for the whole platform or for a chosen year and region.
+  \item[G3.2] Show the review score of categories and flag categories with poor reviews or many late deliveries, so that growth is never read without quality.
   \item[G3.3] Forecast monthly demand for categories with enough history and for category groups otherwise, and compare the forecasts with simple baselines.
   \item[G3.4] Classify categories with enough volume into four portfolio classes (grow, invest selectively, maintain, review) by GMV share and growth (we require at least 100 delivered orders in 12 months; smaller categories are labelled as low volume), and flag categories that need quality improvement first or that depend on a few sellers.
   \item[G3.5] Check how stable the classification is by changing its thresholds and by testing it on a past date.
 \end{description}
-
-\subsubsection{Decision Questions}
-
-\textit{Dashboard (intelligence).}
-\begin{itemize}
-  \item Which categories generate most GMV, and which ones grow fastest?
-  \item Are the fast-growing categories also well rated and delivered on time?
-  \item How concentrated is the supply in each category?
-\end{itemize}
-
-\textit{Models (design and choice).}
-\begin{itemize}
-  \item Which categories are expected to grow in the next three months?
-  \item Which categories should be grown, which should be maintained and which should be reviewed?
-  \item Where should the platform fix quality before investing, and where should it recruit more sellers?
-\end{itemize}

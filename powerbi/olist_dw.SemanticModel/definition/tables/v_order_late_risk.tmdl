@@ -1,0 +1,37 @@
+table v_order_late_risk
+
+	column 'Order ID'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Order ID
+
+	column 'Late Risk Score'
+		dataType: double
+		summarizeBy: none
+		sourceColumn: Late Risk Score
+
+	column 'Late Risk Band'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Late Risk Band
+
+	column 'Model Version'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Model Version
+
+	column 'Scored At'
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		summarizeBy: none
+		sourceColumn: Scored At
+
+	partition v_order_late_risk = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database(Server, Database),
+				    View = Source{[Schema="bi",Item="v_order_late_risk"]}[Data],
+				    Selected = Table.SelectColumns(View, {"Order ID", "Late Risk Score", "Late Risk Band", "Model Version", "Scored At"})
+				in
+				    Selected

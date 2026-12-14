@@ -1,0 +1,32 @@
+table v_dim_order_status
+
+	column order_status_key
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: order_status_key
+
+	column 'Order Status'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Order Status
+
+	column 'Status Group'
+		dataType: string
+		summarizeBy: none
+		sourceColumn: Status Group
+
+	column 'Counts As Sale'
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: Counts As Sale
+
+	partition v_dim_order_status = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database(Server, Database),
+				    View = Source{[Schema="bi",Item="v_dim_order_status"]}[Data],
+				    Selected = Table.SelectColumns(View, {"order_status_key", "Order Status", "Status Group", "Counts As Sale"})
+				in
+				    Selected

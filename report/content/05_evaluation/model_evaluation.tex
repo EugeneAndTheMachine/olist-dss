@@ -7,7 +7,7 @@ Every model was trained on purchases up to May 2018 and tested on June to August
 
 \paragraph{Late-risk model (ML-1a).} Table~\ref{tab:eval_late} compares LightGBM with logistic regression. LightGBM is only slightly better. Among the 10\% of orders it marks as riskiest, it finds 23\% of the late orders, while a random choice would find 10\%. The model is good enough to rank areas by risk, but not to predict single orders. The most important features are the past late rate of the route, the promised delivery time and the month; distance comes after them.
 
-\begin{table}[H]
+\begin{table}[!htbp]
 \centering
 \renewcommand{\arraystretch}{1.2}
 \small
@@ -25,7 +25,7 @@ LightGBM & 0.677 & 22.9\% \\
 
 \paragraph{Hub placement (ML-1b).} Table~\ref{tab:eval_hub} shows how distance to customers falls as hubs are added. The gain is large up to five hubs and small after that. With five hubs, the average distance drops from 523 to 224~km and 73\% of demand is within 300~km. The predicted late rate falls from 7.6\% to 5.4\%; this is only an indication, because it assumes that goods are stored at the hubs.
 
-\begin{table}[H]
+\begin{table}[!htbp]
 \centering
 \renewcommand{\arraystretch}{1.15}
 \small
@@ -39,7 +39,7 @@ LightGBM & 0.677 & 22.9\% \\
 8 & 161 & 80\% & 5.0\% \\
 \bottomrule
 \end{tabular}
-\caption{Hub scenarios (selected values of $k$; the full table is in the dashboard).}
+\caption{Hub scenarios (selected values of $k$; every $k$ from 1 to 8 can be selected on dashboard page P1).}
 \label{tab:eval_hub}
 \end{table}
 
@@ -49,7 +49,7 @@ LightGBM & 0.677 & 22.9\% \\
 
 \paragraph{Forecast (ML-2a).} The three-month average was chosen because it was the most accurate on earlier months, and it stays close to the best model on the test months (Table~\ref{tab:eval_area_fc}). The trend model did not do better, so it is not used. The typical error is about 26\% for a state's GMV and 16\% for a region's orders.
 
-\begin{table}[H]
+\begin{table}[!htbp]
 \centering
 \renewcommand{\arraystretch}{1.15}
 \small

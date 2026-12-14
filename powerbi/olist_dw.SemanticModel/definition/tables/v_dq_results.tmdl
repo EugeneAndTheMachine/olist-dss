@@ -1,0 +1,53 @@
+table v_dq_results
+
+	column run_id
+		dataType: string
+		isHidden
+		summarizeBy: none
+		sourceColumn: run_id
+
+	column test_name
+		dataType: string
+		summarizeBy: none
+		sourceColumn: test_name
+
+	column test_type
+		dataType: string
+		summarizeBy: none
+		sourceColumn: test_type
+
+	column model
+		dataType: string
+		summarizeBy: none
+		sourceColumn: model
+
+	column status
+		dataType: string
+		summarizeBy: none
+		sourceColumn: status
+
+	column failures
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: failures
+
+	column executed_at
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		summarizeBy: none
+		sourceColumn: executed_at
+
+	column is_latest_run
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: is_latest_run
+
+	partition v_dq_results = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database(Server, Database),
+				    View = Source{[Schema="bi",Item="v_dq_results"]}[Data],
+				    Selected = Table.SelectColumns(View, {"run_id", "test_name", "test_type", "model", "status", "failures", "executed_at", "is_latest_run"})
+				in
+				    Selected

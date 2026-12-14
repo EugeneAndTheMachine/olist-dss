@@ -1,15 +1,18 @@
-\documentclass[a4paper]{article}
+\documentclass[a4paper,12pt]{article}
 \input{style/include.tex}
 % Draft mode (red TODO notes visible). Set \draftfalse for the version you submit.
-\drafttrue
+\draftfalse
 
 \begin{document}
 \selectlanguage{english}
 \input{style/header_footer.tex}
 \input{style/cover.tex}
 
-% --- Front matter
+% --- Front matter: roman page numbers, line spacing 1.25 as in the capstone template
 \pagenumbering{roman}
+\pagestyle{frontmatterstyle}
+\tocloftpagestyle{frontmatterstyle}
+\setstretch{1.25}
 
 % --- Member contributions (summary; full report is Appendix 1)
 \section*{Team Member Contributions}
@@ -17,14 +20,21 @@
 \clearpage
 
 % --- Table of contents, list of figures and tables
+\begingroup
+\setlength{\parskip}{0pt plus 1pt}
+\begingroup\setstretch{1.1}
 \tableofcontents
+\endgroup
 \clearpage
 \listoffigures
+\clearpage
 \listoftables
 \clearpage
+\endgroup
 
 % --- Main report: 6 chapters required by the project description
 \pagenumbering{arabic}
+\pagestyle{mainbodystyle}
 \input{content/content.tex}
 
 % --- References
@@ -34,9 +44,14 @@
 % Remove \nocite once these entries are cited in the text.
 \nocite{olist_dataset,kimball_toolkit,dbt_docs}
 \bibliography{style/references}
+\label{mainbodyend}
 \clearpage
 
-% --- Appendices (Appendix 1 = Teamwork report is mandatory)
+% --- Appendices (Appendix 1 = Teamwork report is mandatory): pages A-1, A-2, ...
+\pagestyle{appendixstyle}
+\setcounter{page}{1}
+\renewcommand{\thepage}{A-\arabic{page}}
+\addtocontents{toc}{\protect\setcounter{tocdepth}{1}}
 \startappendices
 \input{content/appendices.tex}
 

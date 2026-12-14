@@ -1,0 +1,12 @@
+table 'W Growth'
+
+	column Value
+		dataType: double
+		isNameInferred
+		formatString: 0.00
+		summarizeBy: none
+		sourceColumn: [Value]
+
+	partition 'W Growth' = calculated
+		mode: import
+		source = GENERATESERIES ( 0, 1, 0.05 )

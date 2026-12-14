@@ -1,9 +1,9 @@
 \subsection{Data Quality and Reconciliation}
 \label{sub:eval_dq}
 
-Every build of the warehouse runs a set of automatic tests. A dashboard number is only published from a build in which all tests passed. The last full build (9 December 2026) created 53 models and ran 321 tests; all of them passed (Table~\ref{tab:dbt_build}).
+Every build of the warehouse runs a set of automatic tests. A dashboard number is only published from a build in which all tests passed. The last full build (13 December 2026) built 56 models and ran 326 tests; all of them passed (Table~\ref{tab:dbt_build}).
 
-\begin{table}[H]
+\begin{table}[!htbp]
 \centering
 \renewcommand{\arraystretch}{1.2}
 \small
@@ -11,22 +11,22 @@ Every build of the warehouse runs a set of automatic tests. A dashboard number i
 \toprule
 \textbf{Test type} & \textbf{Count} & \textbf{What it checks} \\
 \midrule
-Not null, unique & 201 & Keys exist and are not duplicated \\
+Not null, unique & 206 & Keys exist and are not duplicated \\
 Relationships & 48 & Every fact row points to an existing dimension row \\
 Accepted values & 32 & Flags, tiers, segments and actions only take allowed values \\
-Grain checks & 25 & One row per declared grain \\
+Grain and range checks & 25 & One row per declared grain; values in a valid range \\
 Business rules & 15 & Reconciliations between tables (Table~\ref{tab:recon}) \\
 \midrule
-\textbf{Total} & \textbf{321} & All passed \\
+\textbf{Total} & \textbf{326} & All passed \\
 \bottomrule
 \end{tabularx}
-\caption{Tests in the last full build (9 December 2026).}
+\caption{Tests in the last full build (13 December 2026).}
 \label{tab:dbt_build}
 \end{table}
 
 The most important tests compare two tables that should agree. If they did not, two dashboards could show two different numbers for the same thing. Table~\ref{tab:recon} lists these checks.
 
-\begin{table}[H]
+\begin{table}[!htbp]
 \centering
 \renewcommand{\arraystretch}{1.2}
 \small

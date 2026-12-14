@@ -63,7 +63,8 @@
 - [ ] A1: vai trò của An, nhật ký họp, ma trận + tỷ lệ đóng góp — **cả nhóm chốt**
 - [ ] Chờ Power BI: Ch.4.1–4.5, Ch.5.4, A3
 - [x] Spec Power BI (11/12): `powerbi/dashboard_spec.md`, `powerbi/measures.dax`; view `bi.v_dq_results`, `v_etl_run_log`, `v_model_registry` cho trang Data Quality
-- [ ] Dựng `powerbi/olist_dw.pbip` theo spec (máy ảo Windows trên Mac)
+- [x] Sinh `powerbi/olist_dw.pbip` bằng `make pbip` (TMDL + PBIR, validate theo JSON schema của Microsoft)
+- [ ] Mở thử trong Power BI Desktop (VM Windows 11 ARM, VMware Fusion), Refresh, sửa lỗi nếu có, chụp ảnh
 - [x] Cập nhật trạng thái trong `README.md`
 
 ### Bước 6 — Kiểm tra cuối & dọn repo

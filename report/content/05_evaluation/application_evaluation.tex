@@ -1,16 +1,27 @@
 \subsection{Application Evaluation}
 \label{sub:eval_app}
-% ------------------------------------------------------------------
-% Owner: Người giữ Power BI + cả nhóm
-% Mục đích: Đánh giá ứng dụng: chạy đúng, phù hợp bài toán, tương tác với decision maker (rubric 50\%).
-% Lấy nội dung từ:
-%   - Bản demo; phản hồi người dùng thử (nếu có)
-%   - Thời gian tải trang, kích thước model
-% Cần có:
-%   [ ] Checklist chức năng theo từng decision maker
-%   [ ] Hiệu năng (thời gian refresh, tải trang)
-%   [ ] Phản hồi từ người dùng thử, nếu có
-% (Xoá khối comment này khi viết xong.)
-% ------------------------------------------------------------------
 
-\TODO{Functional, interactivity and usability evaluation}
+The application was checked in three ways: whether it shows the right numbers, whether each manager can complete the decision on the page, and whether it runs on an ordinary computer. Table~\ref{tab:eval_app} summarises the checks.
+
+\begin{table}[!htbp]
+\centering
+\renewcommand{\arraystretch}{1.2}
+\small
+\begin{tabularx}{\textwidth}{l X X}
+\toprule
+\textbf{Check} & \textbf{How it was checked} & \textbf{Result} \\
+\midrule
+Numbers & Main measures recomputed with SQL on the same \texttt{bi} views & Orders 97{,}905, GMV R\$13.45 million, late rate 6.8\%, average review 4.09: equal \\
+What-if score & Score with the default weights compared with the score of ML-2c & Largest difference below $10^{-15}$; same ranking \\
+Report files & Generated pages and visuals validated against Microsoft's published file schemas; every field used by a visual checked against the model & No errors \\
+P1 task & Find late areas, choose a number of hubs, read the courier plan & Possible on one page \\
+P2 task & Change the weights, compare rankings, read the forecast of one state & Possible on one page \\
+P3 task & Filter a category group, read class, quality flag and action & Possible on one page \\
+Data volume & Size of the data imported by Power BI & 23 views, 58 MB as CSV, largest view 99{,}441 rows \\
+\bottomrule
+\end{tabularx}
+\caption{Evaluation of the Power BI application.}
+\label{tab:eval_app}
+\end{table}
+
+Two limitations remain. First, the pages were tested by the team only; they were not tried by real managers, so we cannot report how long a manager needs to reach a decision. Second, Power BI Desktop runs only on Windows, and on a Mac it must run in a virtual machine, where a refresh is slower than on a Windows computer.

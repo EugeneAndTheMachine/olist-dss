@@ -1,0 +1,37 @@
+table v_dim_state
+
+	column state_code
+		dataType: string
+		summarizeBy: none
+		sourceColumn: state_code
+
+	column state_name
+		dataType: string
+		summarizeBy: none
+		sourceColumn: state_name
+
+	column region_name
+		dataType: string
+		summarizeBy: none
+		sourceColumn: region_name
+
+	column ibge_state_id
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: ibge_state_id
+
+	column state_population
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: state_population
+
+	partition v_dim_state = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database(Server, Database),
+				    View = Source{[Schema="bi",Item="v_dim_state"]}[Data],
+				    Selected = Table.SelectColumns(View, {"state_code", "state_name", "region_name", "ibge_state_id", "state_population"})
+				in
+				    Selected

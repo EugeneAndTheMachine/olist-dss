@@ -1,20 +1,10 @@
-\subsection{Dashboard P3: Category}
+\subsection{Page P3: Categories}
 \label{sub:dash_p3}
-% ------------------------------------------------------------------
-% Owner: Vinh
-% Mục đích: Trang P3: số liệu phân tích + cách decision maker dùng (thay mục 'Data Analytical Report' của template).
-% Lấy nội dung từ:
-%   - powerbi/work/p3.pbip
-%   - docs/kpi_dictionary.md mục P3
-%   - ml/p3_*/
-% Cần có:
-%   [ ] Ảnh chụp từng trang
-%   [ ] Visual → KPI → câu hỏi quyết định nó trả lời
-%   [ ] Phát hiện chính từ dữ liệu (analytical findings)
-%   [ ] Một kịch bản sử dụng từ đầu đến khuyến nghị
-% (Xoá khối comment này khi viết xong.)
-% ------------------------------------------------------------------
 
-\TODO{P3 dashboard walkthrough and findings}
+The page serves the Category Manager (Figure~\ref{fig:p3_main}). The cards show GMV, the average review score and how many categories are marked \emph{Grow} or have a quality problem. The scatter chart places each category by its share of GMV and its growth compared with the platform, coloured by portfolio class; the bar chart lists the 15 categories with the highest GMV. The table at the bottom gives the rank, class, quality flag and recommended action of every category with enough orders.
 
-\NaviEdFigure{image/ch04/p3_page_main.png}{P3 dashboard: main page.}{fig:p3_main}
+\NaviEdFigure{image/ch04/p3_page_main.png}{Page P3 Categories without filters.}{fig:p3_main}
+
+\paragraph{What the page shows.} Health and beauty, watches and gifts, and bed, bath and table are the three largest categories by GMV; home and furniture is the largest category group. Of the 49 classified categories, six grow faster than the platform and are marked \emph{Grow}, led by health and beauty and by watches and gifts. Four categories, among them office furniture and audio, have a clearly lower review score or a higher late rate than average.
+
+\paragraph{Using the page.} The manager selects a category group, then reads the scatter chart: categories in the upper right are large and growing, categories at the bottom are losing share. Clicking a class in the legend highlights the categories of that class. The table gives the next step for each category: invest in \emph{Grow} categories, fix quality first where the quality flag is set, and recruit more sellers where a few sellers hold most of the sales. Year and region change the cards and the bar chart, so the manager can check, for example, whether a category sells well in the North-East; the classes themselves are calculated for the whole platform.

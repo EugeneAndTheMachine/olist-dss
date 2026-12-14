@@ -1,10 +1,10 @@
 \subsection{Data Warehouse Design}
 \label{sub:dw_design}
 
-The warehouse follows Kimball's four-step process: choose the business processes, declare the grain of each, select the dimensions, and identify the measures \cite{kimball_toolkit}. It contains seven fact tables and seven dimensions. A payment fact was considered and left out, because none of the three decisions depends on how orders are paid. Table~\ref{tab:bus} shows which dimensions each fact uses (the bus matrix), Table~\ref{tab:facts} gives the type, grain and main measures of every fact, and Figure~\ref{fig:erd} shows the star around the central transaction fact. The complete column lists are in Appendix~\ref{app:dictionary}.
+The warehouse follows Kimball's four-step process: choose the business processes, declare the grain of each, select the dimensions, and identify the measures \cite{kimball_toolkit}. It contains seven fact tables and seven dimensions. A payment fact was considered and left out, because none of the three decisions depends on how orders are paid. Table~\ref{tab:bus} shows which dimensions each fact uses (the bus matrix), Table~\ref{tab:facts} gives the type, grain and main measures of every fact, and Figure~\ref{fig:erd} shows the star around the central transaction fact.
 
 \providecommand{\dotdag}{\makebox[0pt][c]{$\bullet$}\makebox[0pt][l]{\hspace{0.45em}\scriptsize$\dagger$}}
-\begin{table}[H]
+\begin{table}[!htbp]
 \centering
 \renewcommand{\arraystretch}{1.25}
 \footnotesize
@@ -22,11 +22,11 @@ Regional market            & \texttt{fact\_geo\_month}                & $\bullet
 Category demand            & \texttt{fact\_category\_month}           & $\bullet$ &           & \dotdag   &           & \dotdag   &           & P3 \\
 \bottomrule
 \end{tabularx}
-\caption{Enterprise bus matrix: rows are business processes, columns are conformed dimensions, and a dot means that the process uses the dimension. The first three rows are event-level processes; the last four are snapshots at month grain, one of them factless. Columns: Date = \texttt{dim\_date}, Cust. = \texttt{dim\_customer}, Prod. = \texttt{dim\_product} (with \texttt{dim\_category}), Seller = \texttt{dim\_seller}, Geo. = \texttt{dim\_geography}, Status = \texttt{dim\_order\_status}. Used by: P1 = Logistics Manager, P2 = Expansion Manager, P3 = Category Manager. $^{\dagger}$Used at a rolled-up level (category and state), a conformed subset of the full dimension. Order-level facts use the primary seller of the order.}
+\caption[Enterprise bus matrix.]{Enterprise bus matrix: rows are business processes, columns are conformed dimensions, and a dot means that the process uses the dimension. The first three rows are event-level processes; the last four are snapshots at month grain, one of them factless. Columns: Date = \texttt{dim\_date}, Cust. = \texttt{dim\_customer}, Prod. = \texttt{dim\_product} (with \texttt{dim\_category}), Seller = \texttt{dim\_seller}, Geo. = \texttt{dim\_geography}, Status = \texttt{dim\_order\_status}. Used by: P1 = Logistics Manager, P2 = Expansion Manager, P3 = Category Manager. $^{\dagger}$Used at a rolled-up level (category and state), a conformed subset of the full dimension. Order-level facts use the primary seller of the order.}
 \label{tab:bus}
 \end{table}
 
-\begin{table}[H]
+\begin{table}[!htbp]
 \centering
 \renewcommand{\arraystretch}{1.2}
 \small
@@ -45,11 +45,11 @@ Category demand            & \texttt{fact\_category\_month}           & $\bullet
 \label{tab:roles}
 \end{table}
 
-\begin{table}[H]
+\begin{table}[!htbp]
 \centering
 \renewcommand{\arraystretch}{1.2}
-\small
-\begin{tabularx}{\textwidth}{l l X X}
+\footnotesize
+\begin{tabularx}{\textwidth}{l >{\raggedright\arraybackslash}p{2.1cm} >{\raggedright\arraybackslash}p{3cm} X}
 \toprule
 \textbf{Fact} & \textbf{Type} & \textbf{Grain (one row per \dots)} & \textbf{Main measures and additivity} \\
 \midrule
@@ -69,9 +69,9 @@ Category demand            & \texttt{fact\_category\_month}           & $\bullet
 \NaviEdFigure{image/ch03/erd_star_schema.png}{Star schema around \texttt{fact\_order\_item}, showing the role-playing date and geography dimensions and the snowflaked category.}{fig:erd}
 
 \paragraph{Dimension highlights.}
-Each dimension is described only by its design decision; columns are listed in the appendix.
+Each dimension is described only by its design decision; column descriptions are published in the dbt documentation.
 \begin{itemize}[leftmargin=*,itemsep=1pt]
-  \item \texttt{dim\_date} is a calendar spine from 2016-01-01 to 2019-12-31 with weekend and Black Friday week flags. It plays up to five roles in the fulfilment fact. Its key is \texttt{YYYYMMDD}, and the unknown key $-1$ means that the event has not happened yet (for example, an order not yet delivered).
+  \item \texttt{dim\_date} is a calendar spine from 2016-01-01 to 2019-12-31 with weekend and Black Friday week flags. It plays up to five roles in the fulfilment fact (Table~\ref{tab:roles}). Its key is \texttt{YYYYMMDD}, and the unknown key $-1$ means that the event has not happened yet (for example, an order not yet delivered).
   \item \texttt{dim\_geography} is the union of the zip prefixes in the geolocation, customer and seller tables. It has the hierarchy zip prefix $\rightarrow$ three-digit prefix $\rightarrow$ two-digit prefix $\rightarrow$ state $\rightarrow$ region, and a $0.5^{\circ}$ grid cell identifier used for hub placement. It plays two roles, customer and seller, so one fact can compare the two ends of a delivery.
   \item \texttt{dim\_customer} is keyed on \texttt{customer\_unique\_id} (96,096 people) and keeps the location of the person's first order, so repeat customers are counted once.
   \item \texttt{dim\_product} references \texttt{dim\_category} (category names in two languages, a group and a ranking flag). This one-level snowflake is intentional: the category is a unit of analysis in Problem~3 and its attributes would otherwise be repeated for every product.
@@ -80,9 +80,9 @@ Each dimension is described only by its design decision; columns are listed in t
 \end{itemize}
 
 \paragraph{Slowly changing seller tier.}
-Problem~1 explains dispatch delays by the quality of the seller, and Problem~2 counts good sellers by area. Both need the tier a seller had \emph{at the time of the order}, not the current one, so \texttt{dim\_seller} keeps one row per seller and tier period (SCD Type~2). Validity intervals are closed: the first version starts on 1900-01-01, the current version ends on 9999-12-31, and each new version starts one day after the previous one ends. A fact is joined with the condition \texttt{purchase\_date BETWEEN valid\_from AND valid\_to}, which returns exactly one version and avoids gaps and overlaps. The tier is based on the seller's sales in the last three months (Gold, Silver, Bronze, or Inactive without sales) and is updated once a month. A new tier applies from the next month, so an order never uses information from the future. Table~\ref{tab:scd2} illustrates the result for one seller with invented values.
+The tier of a seller changes over time, and an analysis by tier needs the tier the seller had \emph{at the time of the order}, not the current one. \texttt{dim\_seller} therefore keeps one row per seller and tier period (SCD Type~2). Validity intervals are closed: the first version starts on 1900-01-01, the current version ends on 9999-12-31, and each new version starts one day after the previous one ends. A fact is joined with the condition \texttt{purchase\_date BETWEEN valid\_from AND valid\_to}, which returns exactly one version and avoids gaps and overlaps. The tier is based on the seller's sales in the last three months (Gold, Silver, Bronze, or Inactive without sales) and is updated once a month. A new tier applies from the next month, so an order never uses information from the future. Table~\ref{tab:scd2} illustrates the result for one seller with invented values.
 
-\begin{table}[H]
+\begin{table}[!htbp]
 \centering
 \renewcommand{\arraystretch}{1.2}
 \small

@@ -1,20 +1,10 @@
-\subsection{Dashboard P2: Regional Market}
+\subsection{Page P2: Expansion}
 \label{sub:dash_p2}
-% ------------------------------------------------------------------
-% Owner: Hiếu
-% Mục đích: Trang P2: số liệu phân tích + cách decision maker dùng (thay mục 'Data Analytical Report' của template).
-% Lấy nội dung từ:
-%   - powerbi/work/p2.pbip
-%   - docs/kpi_dictionary.md mục P2
-%   - ml/p2_*/
-% Cần có:
-%   [ ] Ảnh chụp từng trang
-%   [ ] Visual → KPI → câu hỏi quyết định nó trả lời
-%   [ ] Phát hiện chính từ dữ liệu (analytical findings)
-%   [ ] Một kịch bản sử dụng từ đầu đến khuyến nghị
-% (Xoá khối comment này khi viết xong.)
-% ------------------------------------------------------------------
 
-\TODO{P2 dashboard walkthrough and findings}
+The page serves the Expansion Manager and is the main what-if page of the application (Figure~\ref{fig:p2_main}). Four sliders set the weights of the opportunity score (growth, size, supply gap and on-time delivery; default 0.30, 0.30, 0.25 and 0.15). The table on the left ranks the 23 states with enough orders and gives the segment, the market size (GMV) and the recommended action of each. On the right, a line chart shows the actual GMV of the test months and the forecast for the next three months with its range, and a bar chart shows, for the ten largest markets, the share of GMV bought from sellers in other states.
 
-\NaviEdFigure{image/ch04/p2_page_main.png}{P2 dashboard: main page.}{fig:p2_main}
+\NaviEdFigure{image/ch04/p2_page_main.png}{Page P2 Expansion with the default weights.}{fig:p2_main}
+
+\paragraph{What the page shows.} São Paulo is the only large market served mainly by its own sellers: 31\% of its GMV comes from other states. In the other nine largest markets the share is between 84\% and almost 100\%, so demand there depends on sellers far away.
+
+\paragraph{Using the page.} With the default weights the ranking equals the one of the model: Paraíba, Minas Gerais, Paraná, Espírito Santo and the Federal District. The manager can then test other priorities. With a weight of 0.7 on size and 0.1 on the others, São Paulo, Minas Gerais and Rio de Janeiro lead; with 0.7 on supply gap instead, Paraíba, the Federal District, Espírito Santo and Goiás lead. The rank shown is always the rank among all states, so filtering on a region or a segment hides rows but does not change the numbers. Clicking a state shows its own forecast in the line chart. The actions come from the segments and do not change with the weights: Paraíba (\emph{Emerging}) gets a marketing test because it is small, the established markets get the advice to recruit local sellers, and underserved states such as Bahia are linked to the logistics plan of page P1.

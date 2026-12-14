@@ -1,0 +1,42 @@
+table v_dim_category
+
+	column category_key
+		dataType: int64
+		isHidden
+		summarizeBy: none
+		sourceColumn: category_key
+
+	column category_pt
+		dataType: string
+		summarizeBy: none
+		sourceColumn: category_pt
+
+	column category_en
+		dataType: string
+		summarizeBy: none
+		sourceColumn: category_en
+
+	column category_name
+		dataType: string
+		summarizeBy: none
+		sourceColumn: category_name
+
+	column category_group
+		dataType: string
+		summarizeBy: none
+		sourceColumn: category_group
+
+	column is_rankable
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: is_rankable
+
+	partition v_dim_category = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database(Server, Database),
+				    View = Source{[Schema="bi",Item="v_dim_category"]}[Data],
+				    Selected = Table.SelectColumns(View, {"category_key", "category_pt", "category_en", "category_name", "category_group", "is_rankable"})
+				in
+				    Selected

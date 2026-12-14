@@ -1,0 +1,37 @@
+table v_model_registry
+
+	column model_name
+		dataType: string
+		summarizeBy: none
+		sourceColumn: model_name
+
+	column model_version
+		dataType: string
+		summarizeBy: none
+		sourceColumn: model_version
+
+	column trained_at
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		summarizeBy: none
+		sourceColumn: trained_at
+
+	column train_window
+		dataType: string
+		summarizeBy: none
+		sourceColumn: train_window
+
+	column metrics
+		dataType: string
+		summarizeBy: none
+		sourceColumn: metrics
+
+	partition v_model_registry = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database(Server, Database),
+				    View = Source{[Schema="bi",Item="v_model_registry"]}[Data],
+				    Selected = Table.SelectColumns(View, {"model_name", "model_version", "trained_at", "train_window", "metrics"})
+				in
+				    Selected

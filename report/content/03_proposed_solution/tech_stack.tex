@@ -3,7 +3,7 @@
 
 The stack (Table~\ref{tab:stack}) uses open-source components that run on a laptop in containers, so that each team member can rebuild the whole system with the same commands, and cloud storage can be switched on with one configuration change.
 
-\begin{table}[H]
+\begin{table}[!htbp]
 \centering
 \renewcommand{\arraystretch}{1.2}
 \small
@@ -20,11 +20,11 @@ Language and environment & Python 3.11 with \texttt{uv} & Ingestion, model train
 Orchestration & Apache Airflow \cite{airflow_docs} & Schedules and monitors the pipeline DAG & Explicit task dependencies, retries and a run history \\
 Automation & GNU Make & One command per step, including \texttt{make all} & Same entry point with or without Airflow \\
 Machine learning & LightGBM \cite{ke_lightgbm}, scikit-learn \cite{pedregosa_sklearn}, statsmodels \cite{seabold_statsmodels}, PuLP \cite{pulp} & Classification, clustering, forecasting, optimisation & Small, well-documented libraries that suit short series and tabular data \\
-Business intelligence & Power BI \cite{powerbi}, Import mode & Dashboards, DAX measures, what-if parameters & Required by the course; a read-only database role gives access to the \texttt{bi} schema only \\
+Business intelligence & Power BI \cite{powerbi}, Import mode & Dashboards, DAX measures, what-if parameters & Interactive filters and what-if parameters without programming; a read-only database role gives access to the \texttt{bi} schema only \\
 \bottomrule
 \end{tabularx}
 \caption{Technology stack and reasons for the choices. }
 \label{tab:stack}
 \end{table}
 
-Alternatives were considered and not chosen. MinIO was dropped as the local data lake because its community container image is no longer released, and Azurite provides the same object-storage interface with Azure compatibility. A cloud data warehouse would add cost without benefit at this data size, and a streaming layer is unnecessary for a static historical dataset, as discussed in Section~\ref{sub:theory}.
+Alternatives were considered and not chosen. MinIO was dropped as the local data lake because its community container image is no longer released, and Azurite provides the same object-storage interface with Azure compatibility. A cloud data warehouse would add cost without benefit at this data size, and a streaming layer is unnecessary for a static historical dataset.

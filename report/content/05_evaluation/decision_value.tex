@@ -3,7 +3,7 @@
 
 For each manager, this section follows one decision from the question to the recommendation. The recommendations are stored in \texttt{ml.recommendations} (83 in the last run). The manager decides whether to accept them; the system only supports the decision.
 
-\paragraph{Logistics Manager.} Half of all late orders are in São Paulo and Rio de Janeiro, but for different reasons: São Paulo has many orders and a low late rate, Rio de Janeiro has a high late rate (12\%). Most of the delivery time is spent with the carrier, not with the seller. Late orders also hurt customers: they receive an average review score of 2.3, against 4.3 for on-time orders. The system recommends five hubs and more couriers in the ten states with the most expected late orders.
+\paragraph{Logistics Manager.} Half of all late orders are in São Paulo and Rio de Janeiro, but for different reasons: São Paulo has many orders and a low late rate, Rio de Janeiro has a high late rate (12\%). Most of the delivery time is spent with the carrier, not with the seller. Late orders also hurt customers: they receive an average review score of 2.3, against 4.3 for on-time orders. The system proposes five hubs, which bring 73\% of demand within 300~km. For September 2018 it advises more couriers in Rio de Janeiro, Minas Gerais, Bahia and Rio Grande do Sul, and better seller dispatch in São Paulo.
 
 \paragraph{Expansion Manager.} Outside São Paulo, almost all orders are shipped by sellers from other states. Large markets such as Paraná and Minas Gerais therefore have demand that local sellers could serve, and the system recommends recruiting local sellers there. Paraíba ranks first because it grows fastest, but it is small, so a marketing test is proposed rather than a large investment. Underserved states are linked to the hub plan of the Logistics Manager.
 
@@ -11,7 +11,7 @@ For each manager, this section follows one decision from the question to the rec
 
 \paragraph{Goals.} Table~\ref{tab:goals} compares the goals of Chapter~\ref{sec:02_business_problem} with the results. All goals are met. Two models (late risk and category forecast) add little over their baselines; we report this openly.
 
-\begin{table}[H]
+\begin{table}[!htbp]
 \centering
 \renewcommand{\arraystretch}{1.2}
 \small
