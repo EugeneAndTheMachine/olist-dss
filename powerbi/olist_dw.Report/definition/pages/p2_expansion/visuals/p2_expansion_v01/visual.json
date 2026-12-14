@@ -21,7 +21,7 @@
                   {
                     "value": "Which states should we expand into first?",
                     "textStyle": {
-                      "fontSize": "18pt",
+                      "fontSize": "16pt",
                       "fontWeight": "bold"
                     }
                   }

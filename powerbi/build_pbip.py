@@ -134,7 +134,8 @@ def table_tmdl(table: str, cols: list[tuple[str, str]]) -> str:
         body = [
             f'Csv.Document(File.Contents(DataFolder & "\\{table}.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),',
             "Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),",
-            f'Selected = Table.TransformColumnTypes(Promoted, {{{types}}}, "en-US")',
+            'Nulls = Table.ReplaceValue(Promoted, "", null, Replacer.ReplaceValue, Table.ColumnNames(Promoted)),',
+            f'Selected = Table.TransformColumnTypes(Nulls, {{{types}}}, "en-US")',
         ]
     else:
         body = [
@@ -430,7 +431,7 @@ class Page:
         self.filters: list[dict] = []
         self.no_filter: list[tuple[str, str]] = []
         self.n = 0
-        self.text(question, 20, 10, 590, 50, size="18pt", bold=True)
+        self.text(question, 20, 10, 590, 50, size="16pt", bold=True)
 
     def _add(self, visual: dict, x, y, w, h, filters=None) -> str:
         self.n += 1
@@ -566,7 +567,8 @@ def pages() -> list[Page]:
                                    M("Opportunity Score (What-if)"), C("v_area_opportunity", "recommended_action")]},
             20, 140, 760, 570, title="Expansion ranking",
             sort=(M("Opportunity Score (What-if)"), "Descending"),
-            filters=[filt_in("v_area_opportunity", "low_volume_flag", [0], "f_lowvol")])
+            filters=[filt_in("v_area_opportunity", "low_volume_flag", [0], "f_lowvol")],
+            objects={"total": [{"properties": {"totals": prop_lit(False)}}]})
     p.chart("lineChart", {"Category": [C("v_area_forecast", "month")],
                           "Y": [M("Area Actual"), M("Area Forecast"), M("Area Forecast Low"), M("Area Forecast High")]},
             800, 140, 460, 280, title="GMV: actual and 3-month forecast",
@@ -598,7 +600,8 @@ def pages() -> list[Page]:
                                    C("v_category_opportunity", "recommended_action")]},
             20, 480, 1240, 230, title="Category ranking",
             sort=(C("v_category_opportunity", "rank"), "Ascending"),
-            filters=[filt_in("v_category_opportunity", "low_volume_flag", [0], "f_lowvol")])
+            filters=[filt_in("v_category_opportunity", "low_volume_flag", [0], "f_lowvol"),
+                     filt_not_blank("v_category_opportunity", "portfolio_class", "f_class")])
     out.append(p)
     return out
 

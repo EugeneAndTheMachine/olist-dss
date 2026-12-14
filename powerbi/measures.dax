@@ -195,16 +195,30 @@ RETURN
         )
     )
 
-// Hạng trên toàn bộ bang (giống cột rank của ML); slicer vùng / phân khúc chỉ ẩn bớt dòng, không đổi hạng.
+// Hạng trên toàn bộ bang (giống cột rank của ML): 1 + số bang có điểm cao hơn. Không dùng RANKX + REMOVEFILTERS(v_dim_state):
+// quan hệ 1-1 làm REMOVEFILTERS xoá luôn filter của v_area_opportunity nên mọi bang ra cùng một điểm.
 Opportunity Rank (What-if) =
-IF (
-    NOT ISBLANK ( [Opportunity Score (What-if)] ),
-    RANKX (
-        ALL ( v_area_opportunity ),
-        CALCULATE ( [Opportunity Score (What-if)], REMOVEFILTERS ( v_dim_state ), REMOVEFILTERS ( v_area_segment ) ),
-        [Opportunity Score (What-if)], DESC, DENSE
+VAR wg = [W Growth Value]
+VAR ws = [W Size Value]
+VAR wp = [W Supply Gap Value]
+VAR wt = [W On-time Value]
+VAR tot = wg + ws + wp + wt
+VAR cur = [Opportunity Score (What-if)]
+RETURN
+    IF (
+        NOT ISBLANK ( cur ),
+        1 + COUNTROWS (
+            FILTER (
+                ALL ( v_area_opportunity ),
+                v_area_opportunity[low_volume_flag] = 0
+                    && DIVIDE (
+                        wg * v_area_opportunity[c_growth] + ws * v_area_opportunity[c_size]
+                            + wp * v_area_opportunity[c_supply_gap] + wt * v_area_opportunity[c_ontime],
+                        tot
+                    ) > cur
+            )
+        )
     )
-)
 
 // Dương = lên hạng so với xếp hạng mặc định của ML.
 Rank Change vs ML =

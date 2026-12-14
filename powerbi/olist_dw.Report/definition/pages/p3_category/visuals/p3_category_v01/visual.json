@@ -21,7 +21,7 @@
                   {
                     "value": "Which categories should we grow, and which should we fix?",
                     "textStyle": {
-                      "fontSize": "18pt",
+                      "fontSize": "16pt",
                       "fontWeight": "bold"
                     }
                   }
