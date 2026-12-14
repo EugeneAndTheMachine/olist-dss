@@ -20,7 +20,7 @@ Language and environment & Python 3.11 with \texttt{uv} & Ingestion, model train
 Orchestration & Apache Airflow \cite{airflow_docs} & Schedules and monitors the pipeline DAG & Explicit task dependencies, retries and a run history \\
 Automation & GNU Make & One command per step, including \texttt{make all} & Same entry point with or without Airflow \\
 Machine learning & LightGBM \cite{ke_lightgbm}, scikit-learn \cite{pedregosa_sklearn}, statsmodels \cite{seabold_statsmodels}, PuLP \cite{pulp} & Classification, clustering, forecasting, optimisation & Small, well-documented libraries that suit short series and tabular data \\
-Business intelligence & Power BI \cite{powerbi}, Import mode & Dashboards, DAX measures, what-if parameters & Required by the course; a read-only database role gives access to the \texttt{bi} schema only \\
+Business intelligence & Power BI \cite{powerbi}, Import mode & Dashboards, DAX measures, what-if parameters & Interactive filters and what-if parameters without programming; a read-only database role gives access to the \texttt{bi} schema only \\
 \bottomrule
 \end{tabularx}
 \caption{Technology stack and reasons for the choices. }

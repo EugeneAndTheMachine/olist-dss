@@ -1,13 +1,12 @@
 \subsection{System Architecture}
 \label{sub:architecture}
 
-The system is a batch pipeline that turns the nine Olist CSV files into a dimensional warehouse, a set of analytical model outputs and a Power BI dashboard (Figure~\ref{fig:architecture}). Data are downloaded from Kaggle, stored unchanged in an object-storage data lake, loaded into PostgreSQL, transformed by dbt, and finally read by Power BI through a thin serving layer. Python programs train the analytical models from the warehouse and write their results back to a separate schema.
+The system is a batch pipeline that turns the nine Olist CSV files into a dimensional warehouse, a set of model results and a Power BI report (Figure~\ref{fig:architecture}). The figure is read from left to right. The CSV files are downloaded from Kaggle and kept unchanged in a data lake. They are loaded into the \texttt{raw} schema of PostgreSQL (Bronze), cleaned in \texttt{stg} (Silver) and modelled as a star schema in \texttt{dw} (Gold) by dbt. Power BI reads only the \texttt{bi} views. Two side branches complete the picture: Python models read \texttt{dw} and write their results to \texttt{ml}, which \texttt{bi} also exposes, and every run writes its log and test results to \texttt{meta}. Airflow runs all steps in order, and Docker Compose provides the same environment on every machine.
 
 \NaviEdFigure{image/ch03/architecture_overview.png}{Simplified end-to-end architecture. Bronze, Silver and Gold refer to the medallion layers; \texttt{ml} and \texttt{meta} are side branches.}{fig:architecture}
 
-Figure~\ref{fig:architecture_details} expands this overview to show how orchestration, storage and analytics fit together. Airflow coordinates the batch workflow: source files are retained in the lake, loaded into PostgreSQL's \texttt{raw} schema, and transformed by dbt through the staging and warehouse layers. Power BI reads the curated data through the thin \texttt{bi} views, while Python model packages read from the warehouse and write their outputs to \texttt{ml}; run logs and data-quality results are recorded separately in \texttt{meta}. This separation keeps the source data reproducible, the reporting interface simple and the analytical outputs traceable.
+Figure~\ref{fig:architecture_details} shows the same flow in more detail: the seven stages from source to decision maker, the label of each arrow (what it carries), the reference files loaded with \texttt{dbt seed}, and four concerns that apply to every stage (orchestration, data quality, security and tooling). The separation into schemas keeps the source data reproducible, the reporting interface simple and the model results traceable.
 
-\NaviEdFigure{image/ch03/architecture_gen.png}{Detailed system architecture showing orchestration, data movement, warehouse transformations, reporting and analytical outputs.}{fig:architecture_details}
 
 Table~\ref{tab:layers} lists the layers in the order that data flow through them. Data enter the system only through the lake, and every raw row keeps its batch identifier, load time and source file, so any load can be replayed or traced.
 
@@ -35,15 +34,22 @@ Metadata & \texttt{meta} & table & \texttt{etl\_run\_log}, \texttt{dq\_results},
 
 The staging models apply a small set of rules, each defined once as a reusable dbt macro. Empty and whitespace-only strings become \texttt{NULL}. Zip prefixes are left-padded to five digits, because 23,995 customers have prefixes that start with zero and lose it when read as numbers. City names are lowercased and stripped of accents (8,011 raw spellings reduce to 5,969), and state codes are upper-cased. Duplicate rows are removed by keeping the most recently loaded row per natural key. Derived flags such as \texttt{is\_delivered}, \texttt{is\_late} and \texttt{delay\_days} are computed once in staging so that every fact uses the same definition. Rows with impossible values are never deleted: the value is set to \texttt{NULL} only where it is impossible, and the row is marked in \texttt{\_dq\_issue}, which \texttt{meta.dq\_issue\_summary} then counts.
 
-Five principles guide the implementation.
+Besides \emph{flag, do not delete} (Section~\ref{sub:dataset_eda}) and \emph{ratios are sums over sums} (Section~\ref{sub:kpi}), three principles guide the implementation.
 \begin{itemize}[leftmargin=*,itemsep=1pt]
-  \item \emph{Flag, do not delete.} Quality problems are recorded and counted, never silently removed.
   \item \emph{Idempotent and replay-safe.} Reloading the same files or rebuilding a layer gives the same result; raw data are kept so that downstream layers can always be rebuilt.
   \item \emph{Hashed surrogate keys.} Each key is a hash of the natural key, so that facts and dimensions can be built independently and rebuilt without key drift.
-  \item \emph{Ratios are sums over sums.} Facts store numerators and denominators; a rate is always the sum of the numerator divided by the sum of the denominator.
   \item \emph{No KPI logic in the serving layer.} KPIs are defined once as DAX measures in Power BI, from the dictionary in Section~\ref{sub:kpi}.
 \end{itemize}
 
 Transformations run inside PostgreSQL with dbt rather than in an external ETL program. The dataset is small enough for the database engine to handle every transformation, SQL is the common skill of all four team members, and keeping the raw copy makes every rule reviewable and reversible. dbt adds version-controlled models, declarative tests and generated documentation with lineage \cite{dbt_docs}, which an ad-hoc script would have to reproduce by hand.
 
 For orchestration, an Apache Airflow DAG named \texttt{olist\_pipeline} runs the whole chain in one fixed order: download the dataset, upload it to the lake, load \texttt{raw}, install dbt dependencies, load seed tables, run \texttt{dbt build} (staging, warehouse, serving views, with tests), run the three problem-specific model packages in parallel, write the shared recommendations, publish metadata, and generate the dbt documentation. The same sequence is available on the command line as \texttt{make all}, so the pipeline can be run without Airflow during development. Counts of models and tests are reported after the final build in Chapter~\ref{sec:05_evaluation}.
+
+\begin{landscape}
+\begin{figure}[p]
+  \centering
+  \includegraphics[width=\linewidth]{image/ch03/architecture_gen.png}
+  \caption{Detailed system architecture: stages from source to decision maker (top), metadata and model results (middle), and concerns shared by all stages (bottom).}
+  \label{fig:architecture_details}
+\end{figure}
+\end{landscape}

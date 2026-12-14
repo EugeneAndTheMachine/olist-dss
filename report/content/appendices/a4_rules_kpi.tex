@@ -19,7 +19,7 @@ Customer & A customer is a \texttt{customer\_unique\_id}; their area is the area
 Seller of an order & For orders with several sellers, the seller of the most expensive item. \\
 Seller tier & Gold, Silver, Bronze or Inactive from sales in the last three months; updated monthly; history kept (SCD Type~2). \\
 Local order & The seller is in the same state as the customer. \\
-Minimum volume & Rates are ranked only for areas with at least 20 orders and categories with at least 100 delivered orders. \\
+Minimum volume & Rates are ranked only for areas with at least 20 delivered orders and categories with at least 100 delivered orders in 12 months. \\
 Growth & Last three months against the same three months a year earlier. For categories, relative to the platform. \\
 Analysis window & January 2017 to August 2018; models train up to May 2018 and test on June--August 2018. \\
 \bottomrule
@@ -41,7 +41,7 @@ All rates are a sum divided by a sum, never an average of rates.
 All & GMV, Orders, AOV & Sales value; orders with at least one item; GMV per order \\
 All & Late rate & Late orders / delivered orders \\
 All & Average review score & Sum of scores / number of reviews \\
-P1 & Late volume, late density & Late orders; late orders per grid cell per month \\
+P1 & Late orders & Delivered orders that arrived after the estimated date \\
 P1 & Transit share & Time with the carrier / total delivery time \\
 P1 & Review gap & Average score of on-time orders minus that of late orders \\
 P2 & Market size, new customers & GMV and first-time customers of the area \\
