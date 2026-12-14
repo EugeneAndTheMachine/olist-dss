@@ -3,11 +3,11 @@
 
 The project uses a single public dataset, the Brazilian e-commerce data published by Olist \cite{olist_dataset}. It contains the orders of a marketplace that connects small sellers with customers across Brazil, from the first purchase in September 2016 to the last in October 2018. The data are delivered as nine CSV files (Table~\ref{tab:sources}); together they cover the order life cycle (purchase, payment, shipment, delivery, review), the products, and the locations of customers and sellers.
 
-\begin{table}[H]
+\begin{table}[!htbp]
 \centering
 \renewcommand{\arraystretch}{1.2}
 \small
-\begin{tabularx}{\textwidth}{l r l X}
+\begin{tabularx}{\textwidth}{l r >{\raggedright\arraybackslash}p{3.7cm} X}
 \toprule
 \textbf{Source table} & \textbf{Rows} & \textbf{Key} & \textbf{Content and remark} \\
 \midrule
@@ -28,7 +28,7 @@ The project uses a single public dataset, the Brazilian e-commerce data publishe
 
 Profiling the raw tables before modelling revealed several properties that shape the cleaning rules in the staging layer (Table~\ref{tab:dq}). The guiding rule is to \emph{flag, not delete}: a suspicious row is kept and marked, so that the effect of each rule can be measured and reversed.
 
-\begin{table}[H]
+\begin{table}[!htbp]
 \centering
 \renewcommand{\arraystretch}{1.2}
 \small
@@ -36,7 +36,7 @@ Profiling the raw tables before modelling revealed several properties that shape
 \toprule
 \textbf{Finding} & \textbf{Evidence} & \textbf{Consequence for the model} \\
 \midrule
-\texttt{customer\_id} is not a person & 99,441 values, but 96,096 distinct \texttt{customer\_unique\_id}; a new \texttt{customer\_id} is issued per order & \texttt{dim\_customer} is keyed on \texttt{customer\_unique\_id} \\
+\texttt{customer\_id} is not a person & 99,441 values, but 96,096 distinct \path{customer_unique_id}; a new \texttt{customer\_id} is issued per order & \texttt{dim\_customer} is keyed on \texttt{customer\_unique\_id} \\
 Repeated review identifiers & 99,224 rows but 98,410 distinct \texttt{review\_id}; some orders have several reviews & Only the latest review of an order is used (\texttt{is\_latest\_for\_order}) \\
 Several points per zip prefix & 1,000,163 geolocation rows for 19,015 prefixes; some points lie outside Brazil & One representative location per prefix \\
 Zip prefixes without coordinates & Some customer and seller prefixes are absent from \texttt{geolocation} & Mapped to the unknown member; distance is null \\

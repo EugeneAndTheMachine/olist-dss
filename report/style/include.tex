@@ -2,6 +2,7 @@
 \usepackage[utf8]{inputenc}
 \usepackage[T5]{fontenc}
 \usepackage{lmodern}
+\usepackage{mathptmx} % Times for text and maths, as in the faculty capstone template
 \usepackage[english,vietnamese]{babel}
 
 % --- Packages: math and symbols
@@ -11,15 +12,14 @@
 \usepackage[makeroom]{cancel}
 
 % --- Packages: layout and spacing
-\usepackage{a4wide}
-% \usepackage{geometry}
+% Page layout of the faculty capstone template: A4, text block 160 x 240 mm.
 \usepackage[
     a4paper,
-    % bindingoffset=1cm, % Khoảng cách chừa ra để đóng gáy sách
-    left=1.8cm,
-    right=1.8cm,
-    top=2.5cm,
-    bottom=3.5cm
+    total={160mm,240mm},
+    left=30mm,
+    right=20mm,
+    top=20mm,
+    bottom=20mm
 ]{geometry}
 
 \usepackage{setspace}
@@ -43,6 +43,7 @@
 % --- Packages: tables and columns
 \usepackage{array}
 \usepackage{tabularx}
+\renewcommand{\tabularxcolumn}[1]{>{\raggedright\arraybackslash}p{#1}}
 \usepackage{multirow}
 \usepackage{multicol}
 \usepackage{makecell}
@@ -172,8 +173,28 @@
 \usepackage{float}
 \pgfplotsset{compat=1.18}
 
-\setlength{\parskip}{0.8em}
+\setlength{\parskip}{10pt plus 2pt minus 1pt}
 \setlength{\parindent}{0pt}
+\setlength{\emergencystretch}{3em}
+\raggedbottom
+
+% Chapter headings as in the capstone template: "Chapter N" (or "Appendix N") on its own line, title below, Huge bold.
+\usepackage{titlesec}
+\newif\ifappendixmode
+\titleformat{\section}[display]{\normalfont\Huge\bfseries}{\ifappendixmode\thesection\else Chapter \thesection\fi}{0.5em}{}[\vspace{0.5em}]
+\titleformat{name=\section,numberless}[block]{\normalfont\Huge\bfseries}{}{0em}{}[\vspace{0.5em}]
+
+% Captions: bold label, normal text.
+\DeclareCaptionFormat{boldLabel}{\textbf{#1#2}#3}
+\captionsetup{format=boldLabel}
+\numberwithin{table}{section}
+
+% Float placement of the template.
+\makeatletter
+\setlength{\@fptop}{0pt}\setlength{\@fpsep}{16pt}\setlength{\@fpbot}{0pt plus 1fil}
+\makeatother
+\renewcommand{\topfraction}{0.9}\renewcommand{\bottomfraction}{0.6}
+\renewcommand{\textfraction}{0.07}\renewcommand{\floatpagefraction}{0.75}
 
 % Report conversion helpers (no font, size, margin or cover changes).
 \input{style/report_helpers.tex}

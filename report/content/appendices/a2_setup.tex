@@ -22,7 +22,7 @@ cp .env.example .env
 \centering
 \renewcommand{\arraystretch}{1.2}
 \small
-\begin{tabular}{l l l}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{3.2cm} X >{\raggedright\arraybackslash}p{4cm}}
 \toprule
 \textbf{Service} & \textbf{Address} & \textbf{Login} \\
 \midrule
@@ -32,7 +32,7 @@ Azurite (data lake) & \texttt{http://127.0.0.1:10000}, container \texttt{olist-l
 Airflow & \texttt{http://localhost:8080} & \texttt{admin} / \texttt{admin} \\
 dbt documentation & \texttt{http://localhost:8081} (\texttt{make docs-serve}) & -- \\
 \bottomrule
-\end{tabular}
+\end{tabularx}
 \caption{Services and default logins.}
 \end{table}
 

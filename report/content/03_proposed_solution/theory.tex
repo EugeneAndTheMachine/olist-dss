@@ -18,7 +18,7 @@ A decision support system (DSS) helps a manager choose among alternatives by com
 \paragraph{Analytical techniques.}
 \emph{Gradient-boosted decision trees} build an ensemble of shallow trees in which each tree corrects the errors of the previous ones; LightGBM is an efficient implementation for tabular data \cite{ke_lightgbm}. \emph{K-means} partitions points into $k$ groups by minimising the within-group squared distance to the group centre \cite{macqueen_1967}, and the \emph{silhouette} coefficient compares within-group and between-group distances to help choose $k$ \cite{rousseeuw_1987}. The \emph{$p$-median} problem, a classic facility-location model, selects $p$ sites from a set of candidates to minimise the demand-weighted distance to the nearest selected site \cite{hakimi_1964}. \emph{Exponential smoothing} (ETS) forecasts a series from weighted averages of past values, with optional trend and seasonal components \cite{hyndman_ets,hyndman_fpp3}. The \emph{growth--share matrix} classifies items by market share and growth into four portfolio classes \cite{henderson_1970}, and the \emph{Herfindahl--Hirschman index} (HHI) measures concentration as the sum of squared shares \cite{rhoades_1993}.
 
-\begin{table}[H]
+\begin{table}[!htbp]
 \centering
 \renewcommand{\arraystretch}{1.2}
 \small

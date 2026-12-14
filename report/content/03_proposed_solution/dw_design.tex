@@ -4,7 +4,7 @@
 The warehouse follows Kimball's four-step process: choose the business processes, declare the grain of each, select the dimensions, and identify the measures \cite{kimball_toolkit}. It contains seven fact tables and seven dimensions. A payment fact was considered and left out, because none of the three decisions depends on how orders are paid. Table~\ref{tab:bus} shows which dimensions each fact uses (the bus matrix), Table~\ref{tab:facts} gives the type, grain and main measures of every fact, and Figure~\ref{fig:erd} shows the star around the central transaction fact. Row counts of all tables are in \ref{app:dictionary}.
 
 \providecommand{\dotdag}{\makebox[0pt][c]{$\bullet$}\makebox[0pt][l]{\hspace{0.45em}\scriptsize$\dagger$}}
-\begin{table}[H]
+\begin{table}[!htbp]
 \centering
 \renewcommand{\arraystretch}{1.25}
 \footnotesize
@@ -26,7 +26,7 @@ Category demand            & \texttt{fact\_category\_month}           & $\bullet
 \label{tab:bus}
 \end{table}
 
-\begin{table}[H]
+\begin{table}[!htbp]
 \centering
 \renewcommand{\arraystretch}{1.2}
 \small
@@ -45,11 +45,11 @@ Category demand            & \texttt{fact\_category\_month}           & $\bullet
 \label{tab:roles}
 \end{table}
 
-\begin{table}[H]
+\begin{table}[!htbp]
 \centering
 \renewcommand{\arraystretch}{1.2}
-\small
-\begin{tabularx}{\textwidth}{l l X X}
+\footnotesize
+\begin{tabularx}{\textwidth}{l >{\raggedright\arraybackslash}p{2.1cm} >{\raggedright\arraybackslash}p{3cm} X}
 \toprule
 \textbf{Fact} & \textbf{Type} & \textbf{Grain (one row per \dots)} & \textbf{Main measures and additivity} \\
 \midrule
@@ -82,7 +82,7 @@ Each dimension is described only by its design decision; column descriptions are
 \paragraph{Slowly changing seller tier.}
 The tier of a seller changes over time, and an analysis by tier needs the tier the seller had \emph{at the time of the order}, not the current one. \texttt{dim\_seller} therefore keeps one row per seller and tier period (SCD Type~2). Validity intervals are closed: the first version starts on 1900-01-01, the current version ends on 9999-12-31, and each new version starts one day after the previous one ends. A fact is joined with the condition \texttt{purchase\_date BETWEEN valid\_from AND valid\_to}, which returns exactly one version and avoids gaps and overlaps. The tier is based on the seller's sales in the last three months (Gold, Silver, Bronze, or Inactive without sales) and is updated once a month. A new tier applies from the next month, so an order never uses information from the future. Table~\ref{tab:scd2} illustrates the result for one seller with invented values.
 
-\begin{table}[H]
+\begin{table}[!htbp]
 \centering
 \renewcommand{\arraystretch}{1.2}
 \small

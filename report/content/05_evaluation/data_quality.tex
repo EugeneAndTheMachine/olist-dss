@@ -3,7 +3,7 @@
 
 Every build of the warehouse runs a set of automatic tests. A dashboard number is only published from a build in which all tests passed. The last full build (13 December 2026) built 56 models and ran 326 tests; all of them passed (Table~\ref{tab:dbt_build}).
 
-\begin{table}[H]
+\begin{table}[!htbp]
 \centering
 \renewcommand{\arraystretch}{1.2}
 \small
@@ -26,7 +26,7 @@ Business rules & 15 & Reconciliations between tables (Table~\ref{tab:recon}) \\
 
 The most important tests compare two tables that should agree. If they did not, two dashboards could show two different numbers for the same thing. Table~\ref{tab:recon} lists these checks.
 
-\begin{table}[H]
+\begin{table}[!htbp]
 \centering
 \renewcommand{\arraystretch}{1.2}
 \small
